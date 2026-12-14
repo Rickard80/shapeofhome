@@ -1,0 +1,89 @@
+export const repeat = (count, draw) => Array.from({ length: count }, (_, index) => draw(index)).join('')
+
+export function seedFor(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+}
+
+export function heroShape(damage) {
+  return damage >= 3 ? 'triangle' : damage === 2 ? 'square' : 'circle'
+}
+
+export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0 } = {}, moodStr = '') {
+  const shapeStr = roleStr === 'mentor' ? 'square' : roleStr === 'guard' ? 'triangle' : 'circle'
+  const formStr = roleStr === 'hero' ? heroShape(damage) : shapeStr
+  const cracks = damage >= 3 ? triangleHits : damage
+  return `<i class="actor ${roleStr} ${formStr} ${moodStr}" data-damage="${cracks}">
+    <i class="shoe"></i><i class="shoe other"></i>
+    <i class="body">
+      <i class="skin">
+        ${cracks || roleStr === 'mentor' ? '<i class="cracks"></i>' : ''}
+        ${triangleHits >= 2 ? '<i class="fractures"></i>' : ''}
+        ${triangleHits >= 3 ? '<i class="fractures mirrored"></i>' : ''}
+      </i>
+      <i class="face"><i class="eyes"></i><i class="mouth"></i></i>
+      <i class="scarf"><i></i></i><i class="sprig"></i>
+    </i>
+  </i>`
+}
+
+export function cottage(isMill = false) {
+  return `<i class="cottage ${isMill ? 'mill' : ''}">
+    <i class="chimney"></i><i class="roof"></i><i class="door"></i>
+    ${isMill ? '<i class="sails"><i></i><i></i></i>' : '<i class="window"></i>'}
+  </i>`
+}
+
+export function flowers(count, seed, height = 100) {
+  const random = seedFor(seed)
+  return repeat(count, () => {
+    const bottom = random() * height
+    const size = (0.3 + random()) * (1.3 - (bottom / height) * 0.8)
+    return `<i class="bloom tint${Math.floor(random() * 6)}" style="left:${random() * 100}%;bottom:${bottom}%;font-size:${size}em;rotate:${random() * 50 - 25}deg;animation-delay:-${random() * 5}s"></i>`
+  })
+}
+
+function grove(left, bottom, size) {
+  const random = seedFor(left + 81)
+  return `<i class="grove" style="left:${left}%;bottom:${bottom}%;font-size:${size}em">
+    ${repeat(7, (index) => `<i class="poplar" style="left:${index * 16}%;height:${2 + random() * 4}em"></i>`)}
+  </i>`
+}
+
+function ridge(index) {
+  const random = seedFor(index * 31)
+  return `<i class="ridge range${index}">
+    ${repeat(34, (tree) => `<i style="left:${3 * tree}%;height:${20 + random() * 95}%"></i>`)}
+  </i>`
+}
+
+export function sky() {
+  return `<i class="sky">
+    ${repeat(7, (index) => `<i class="cloud cloud${index}"></i>`)}
+    <i class="flock">${repeat(5, (index) => `<i style="left:${[0, 4, 8, -3, 6][index]}em;top:${[3, 1, 2, 1, -1][index]}em"></i>`)}</i>
+    ${repeat(3, ridge)}
+  </i>`
+}
+
+export function drift() {
+  return `<i class="drift">${repeat(18, (index) => `<i style="left:${index * 6}%;animation-delay:-${index * 5.7}s;animation-duration:${9 + (index % 7)}s"></i>`)}</i>`
+}
+
+export function village() {
+  return `<valley-art>
+    ${sky()}
+    <i class="meadow"></i><i class="river"></i>
+    <i class="bank left-bank"></i><i class="bank right-bank"></i>
+    ${grove(70, 36, 1.3)}${grove(4, 32, 1.7)}${grove(23, 31, 1.1)}
+    <i class="hamlet">
+      ${cottage(true)}${cottage()}${cottage()}${cottage()}${cottage()}
+    </i>
+    <i class="near-bank"></i>
+    <i class="slope"><i class="track"></i>${flowers(235, 21, 97)}</i>
+    <i class="hilltop">${flowers(260, 42, 97)}</i>
+    <i class="foreground">${flowers(115, 32, 95)}</i>
+    ${drift()}
+  </valley-art>`
+}

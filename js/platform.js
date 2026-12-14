@@ -1,0 +1,142 @@
+const melody = [0, 4, 7, 9, 7, 4, 2, 0, 4, 7, 12, 11, 7, 4, 2, -3]
+const cues = {
+  walk: [112, 0.05],
+  dash: [720, 0.22],
+  land: [180, 0.11],
+  hit: [135, 0.35],
+  shatter: [85, 0.55],
+  charge: [415, 0.45],
+  burst: [98, 0.27],
+  push: [170, 0.18],
+  star: [985, 0.45],
+  shot: [365, 0.09],
+  pause: [594, 0.2],
+  panel: [425, 0.16],
+  goal: [790, 0.64],
+}
+
+export class Soundtrack {
+  muted = false
+  musicMuted = false
+  index = 0
+  next = 0
+  enable() {
+    if (this.muted || !window.AudioContext) return
+    if (!this.ctx) {
+      this.ctx = new AudioContext()
+      this.score = this.ctx.createGain()
+      this.score.gain.value = this.musicMuted ? 0 : 1
+      this.score.connect(this.ctx.destination)
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {})
+  }
+  toggle() {
+    this.muted = !this.muted
+    if (this.muted) this.ctx?.suspend()
+    else this.enable()
+  }
+  toggleMusic() {
+    this.musicMuted = !this.musicMuted
+    this.score?.gain.setTargetAtTime(this.musicMuted ? 0 : 1, this.ctx.currentTime, 0.008)
+  }
+  giggle() {
+    if (this.muted || !this.ctx) return
+    const ctx = this.ctx
+    const start = ctx.currentTime
+    // Three voiced syllables, each rising and falling with a bounce.
+    for (const [index, pitch] of [440, 523, 466].entries()) {
+      const time = start + index * 0.16
+      const voice = ctx.createOscillator()
+      voice.type = 'triangle'
+      voice.frequency.setValueAtTime(pitch * 0.82, time)
+      voice.frequency.exponentialRampToValueAtTime(pitch * 1.24, time + 0.044)
+      voice.frequency.exponentialRampToValueAtTime(pitch * 0.76, time + 0.14)
+      const envelope = ctx.createGain()
+      envelope.gain.setValueAtTime(0, time)
+      envelope.gain.linearRampToValueAtTime(0.115, time + 0.029)
+      envelope.gain.exponentialRampToValueAtTime(0.0001, time + 0.15)
+      const vowel = ctx.createBiquadFilter()
+      vowel.type = 'peaking'
+      vowel.frequency.value = 1650
+      vowel.gain.value = 10
+      voice.connect(vowel).connect(envelope).connect(ctx.destination)
+      voice.start(time)
+      voice.stop(time + 0.15)
+    }
+  }
+  tone({ pitch, length, volume, type = 'sine', end = pitch }, output = this.ctx?.destination) {
+    if (this.muted || this.ctx?.state !== 'running') return
+    const osc = this.ctx.createOscillator()
+    const envelope = this.ctx.createGain()
+    const now = this.ctx.currentTime
+    osc.type = type
+    osc.frequency.setValueAtTime(pitch, now)
+    osc.frequency.exponentialRampToValueAtTime(end, now + length)
+    envelope.gain.setValueAtTime(0.0001, now)
+    envelope.gain.exponentialRampToValueAtTime(volume, now + 0.017)
+    envelope.gain.exponentialRampToValueAtTime(0.0001, now + length)
+    osc.connect(envelope).connect(output)
+    osc.start()
+    osc.stop(now + length)
+  }
+  cue(nameStr) {
+    const [pitch, length] = cues[nameStr]
+    this.tone({
+      pitch,
+      length,
+      volume: nameStr === 'shot' ? 0.008 : 0.047,
+      type: 'triangle',
+      end: nameStr === 'charge' ? 1250 : pitch * 0.55,
+    })
+    if (nameStr === 'hit' || nameStr === 'shatter') {
+      for (const frequency of [1360, 1722, 2095])
+        this.tone({ pitch: frequency, length: 0.35, volume: 0.017, end: frequency * 0.51 })
+    }
+    if (nameStr === 'goal' || nameStr === 'star') this.tone({ pitch: pitch * 1.5, length: 1, volume: 0.04 })
+  }
+  // A filtered noise bed changes from wind to water or the rumble of machinery.
+  ambience(stage) {
+    if (stage === this.ambientStage) return
+    this.ambientStage = stage
+    const ctx = this.ctx
+    if (!this.noise) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate)
+      const samples = buffer.getChannelData(0)
+      for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1
+      this.noise = ctx.createBufferSource()
+      this.noise.buffer = buffer
+      this.noise.loop = true
+      this.filter = ctx.createBiquadFilter()
+      this.filter.type = 'lowpass'
+      this.level = ctx.createGain()
+      this.level.gain.value = 0
+      this.noise.connect(this.filter).connect(this.level).connect(ctx.destination)
+      this.noise.start()
+    }
+    const river = [3, 5, 8, 15].includes(stage)
+    const factory = stage >= 10 && stage < 20
+    const frequency = river ? 1050 : factory ? 120 : 420
+    this.filter.frequency.setTargetAtTime(frequency, ctx.currentTime, 0.5)
+    this.level.gain.setTargetAtTime(factory ? 0.042 : river ? 0.021 : 0.009, ctx.currentTime, 0.7)
+    this.index = 0
+  }
+  music(stage, damage) {
+    if (this.ctx?.state !== 'running' || this.muted) return
+    this.ambience(stage)
+    if (this.musicMuted || this.ctx.currentTime < this.next) return
+    const dark = stage >= 10 && stage < 20
+    const endingDamage = stage === 20 ? damage : 0
+    const beat = this.index++ % melody.length
+    const base = dark ? 196 : 261.63
+    const minor = dark || endingDamage >= 3
+    const note = melody[beat]
+    const pitch = base * 2 ** ((minor && [4, 9, 11].includes(note) ? note - 1 : note) / 12)
+    const noteOn = (options) => this.tone(options, this.score)
+    noteOn({ pitch, length: 1.75, volume: 0.027, type: dark ? 'triangle' : 'sine' })
+    if (!(beat % 4)) noteOn({ pitch: base / (beat % 8 ? 3 : 2), length: 3, volume: 0.025 })
+    if (endingDamage === 2) noteOn({ pitch: pitch * 0.75, length: 1.8, volume: 0.02 })
+    if (!dark && beat === 5) noteOn({ pitch: 1490, end: 2220, length: 0.23, volume: 0.009 })
+    if (dark && !(beat % 2)) noteOn({ pitch: 104, end: 49, length: 0.27, volume: 0.032, type: 'triangle' })
+    this.next = this.ctx.currentTime + (dark ? 0.32 : stage === 20 ? 0.65 : 0.49)
+  }
+}

@@ -1,0 +1,429 @@
+button.traveller {
+  position: absolute;
+  left: 73%;
+  top: 73%;
+  translate: -50% -100%;
+  width: 1em;
+  height: 1em;
+  font-size: min(12vw, 19vh);
+  background: transparent;
+  box-shadow: none;
+  rotate: -5deg;
+}
+.traveller .actor {
+  left: 0;
+}
+.traveller.giggling {
+  animation: giggle 0.16s ease-in-out 3;
+}
+.giggling .eyes {
+  animation: none;
+}
+.giggling .eyes::before,
+.giggling .eyes::after {
+  top: 48%;
+  height: 42%;
+  background: transparent;
+  border-top: 0.031em solid currentColor;
+}
+.giggling .mouth {
+  height: 22%;
+  background: radial-gradient(ellipse at 50% 110%, #ff8880 45%, transparent 48%), #602433;
+}
+@keyframes giggle {
+  25% {
+    transform: scale(1.05, 0.91);
+  }
+  60% {
+    transform: translateY(-13%) scale(0.96, 1.06) rotate(5deg);
+  }
+}
+.actor {
+  --color: #ffbf30;
+  --line: #57302a;
+  width: 1em;
+  height: 1em;
+  bottom: 0;
+  left: -0.5em;
+  color: var(--line);
+  animation: breathe 2.8s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.actor::before {
+  content: '';
+  position: absolute;
+  bottom: -0.06em;
+  left: 0;
+  width: 100%;
+  height: 0.18em;
+  background: #24372f52;
+  border-radius: 50%;
+  filter: blur(0.014em);
+}
+@keyframes breathe {
+  50% {
+    transform: scale(0.982, 1.023);
+  }
+}
+.shoe {
+  left: 12%;
+  bottom: 0;
+  width: 28%;
+  height: 22%;
+  border-radius: 60% 48% 42% 42%;
+  rotate: -10deg;
+  background: linear-gradient(#854127, #723926 66%, #4c2829 67%);
+  border: 0.024em solid var(--line);
+}
+.other {
+  left: 60%;
+  rotate: 10deg;
+}
+.body {
+  inset: -10% 0 10%;
+  transform-origin: 50% 90%;
+}
+.skin {
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 25% 19%, #fff8ac 0 3%, transparent 4%),
+    radial-gradient(circle at 34% 27%, #ffef85, var(--color) 54%, #f68629 82%);
+  border: 0.025em solid var(--line);
+  box-shadow:
+    inset 0.025em 0.047em #fff7c17a,
+    inset -0.035em -0.075em #b24b2540;
+}
+.face {
+  inset: 14% 12% 21%;
+  background:
+    radial-gradient(ellipse 11% 8% at 12% 72%, #fc6554ba 82%, transparent),
+    radial-gradient(ellipse 11% 8% at 88% 72%, #fc6554ba 82%, transparent);
+}
+.traveller .face {
+  translate: -9% 0;
+  rotate: 3deg;
+}
+.eyes {
+  top: 40%;
+  width: 100%;
+  height: 27%;
+  animation: blink 4.2s infinite;
+}
+.eyes::before,
+.eyes::after {
+  content: '';
+  position: absolute;
+  left: 21%;
+  width: 12%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 24%, white 0 10%, transparent 12%), #3d2426;
+}
+.eyes::after {
+  left: 67%;
+}
+@keyframes blink {
+  0%,
+  45%,
+  48%,
+  100% {
+    scale: 1;
+  }
+  46%,
+  47% {
+    scale: 1 0.07;
+  }
+}
+.mouth {
+  top: 64%;
+  width: 21%;
+  height: 12%;
+  left: 39%;
+  border: 0.022em solid;
+  border-top: 0;
+  border-radius: 0 0 1em 1em;
+}
+.scarf {
+  display: none;
+  top: 81%;
+  left: 13%;
+  height: 16%;
+  width: 77%;
+  background: #df3c25;
+  border: 0.02em solid #863328;
+  border-radius: 35% 20% 60% 50%;
+  box-shadow:
+    inset 0 0.036em #ff6933,
+    inset 0 -0.03em #ae2720;
+  rotate: -5deg;
+}
+.hero .scarf,
+.mentor .scarf {
+  display: block;
+}
+.scarf i {
+  left: 88%;
+  top: -20%;
+  height: 160%;
+  width: 95%;
+  transform-origin: left center;
+  animation: flutter 2s infinite alternate ease-in-out;
+}
+.scarf i::before,
+.scarf i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(165deg, #b12725 22%, #ed4122 23%, #fb5423 56%, #c52922 59%);
+  clip-path: polygon(0 26%, 22% 5%, 65% 18%, 100% 0, 87% 39%, 96% 65%, 67% 84%, 32% 71%, 0 85%);
+  transform-origin: left;
+}
+.scarf i::after {
+  rotate: 26deg;
+  scale: 0.74;
+  filter: brightness(0.85);
+}
+.scarf::after {
+  content: '';
+  position: absolute;
+  width: 25%;
+  aspect-ratio: 1;
+  right: -6%;
+  top: -23%;
+  background: #ed432b;
+  border-radius: 50%;
+  box-shadow: inset -0.025em -0.04em #be2c26;
+}
+@keyframes flutter {
+  from {
+    transform: rotate(-10deg) skewY(-6deg);
+  }
+  to {
+    transform: rotate(5deg) skewY(2deg) scaleX(0.9);
+  }
+}
+.actor:not(.hero) .skin,
+.square .skin,
+.triangle .skin {
+  background:
+    radial-gradient(circle at 35% 20%, #fff5, transparent 58%),
+    linear-gradient(145deg, transparent 48%, #40234936 95%), var(--color);
+}
+.square .skin {
+  border-radius: 15%;
+}
+.mentor {
+  --color: #81b650;
+  --line: #284b39;
+}
+.mentor .scarf {
+  filter: hue-rotate(135deg) saturate(0.4);
+}
+.mentor .eyes {
+  border-top: 0.045em solid #f3ead4;
+  border-radius: 32%;
+}
+.triangle {
+  --line: #283450;
+}
+.triangle .skin {
+  inset: -11% -8% 0;
+  clip-path: polygon(48% 3%, 52% 3%, 99% 94%, 97% 98%, 3% 98%, 1% 94%);
+  border-radius: 0;
+  border: 0;
+}
+.triangle .body {
+  filter: drop-shadow(0 0.022em var(--line)) drop-shadow(0.012em 0 var(--line))
+    drop-shadow(-0.012em 0 var(--line));
+}
+.triangle .face {
+  inset: 31% 17% 18%;
+}
+.triangle .scarf {
+  top: 89%;
+  width: 94%;
+  left: 3%;
+}
+.guard {
+  --color: #5494da;
+}
+.guard .mouth {
+  height: 0.06em;
+  border: none;
+  border-bottom: 0.03em solid;
+  border-radius: 0;
+}
+.guard .shoe {
+  background: #294868;
+  border-color: #173758;
+}
+.guard .eyes {
+  border-top: 0.042em solid;
+  border-radius: 40%;
+}
+.child {
+  --color: #ffa35c;
+}
+.sprig {
+  width: 0.44em;
+  height: 0.34em;
+  top: -0.23em;
+  right: 22%;
+  display: none;
+  transform-origin: bottom;
+  animation: sway 2s infinite alternate;
+}
+.child .sprig,
+h1 .sprig,
+.gardener .sprig {
+  display: block;
+}
+.sprig::before,
+.sprig::after {
+  content: '';
+  position: absolute;
+  width: 61%;
+  height: 90%;
+  border-radius: 0 100%;
+  background: #368458;
+  box-shadow: inset -0.04em 0.04em #9db93c;
+  bottom: 0;
+  left: -6%;
+}
+.sprig::after {
+  background: #77a637;
+  left: 47%;
+  scale: -1 0.76;
+  rotate: 12deg;
+}
+.parent {
+  --color: #ff8c84;
+}
+.parent .body::after,
+.elder .body::after {
+  content: '';
+  position: absolute;
+  top: -4%;
+  width: 95%;
+  height: 25%;
+  background: #ffe192;
+  border-radius: 50%;
+  box-shadow: inset 0 -0.06em #b56a3e;
+}
+.elder {
+  --color: #ffc494;
+  rotate: -6deg;
+}
+.elder .body::after {
+  background: #fff1cf;
+  width: 65%;
+  left: 13%;
+  height: 18%;
+  box-shadow: -0.12em 0.07em #fff1cf;
+  rotate: -15deg;
+}
+.elder .eyes,
+.sleep .eyes {
+  scale: 1 0.15;
+  animation: none;
+}
+.gardener {
+  --color: #f17e47;
+}
+.gardener .sprig {
+  rotate: 38deg;
+  filter: hue-rotate(-85deg);
+}
+.sad .mouth,
+.fear .mouth {
+  rotate: 180deg;
+}
+.fear .eyes,
+.surprise .eyes {
+  scale: 1.2;
+}
+.fear .mouth,
+.surprise .mouth {
+  height: 21%;
+  width: 14%;
+  left: 43%;
+  border-radius: 50%;
+  background: var(--line);
+}
+.fear {
+  animation: tremble 0.13s infinite;
+}
+@keyframes tremble {
+  50% {
+    translate: 3% 0;
+  }
+}
+.wave .body::after {
+  content: '';
+  position: absolute;
+  right: -12%;
+  top: 47%;
+  width: 21%;
+  height: 25%;
+  background: var(--color);
+  border: 0.025em solid var(--line);
+  border-radius: 50%;
+  transform-origin: 0 100%;
+  animation: wave 0.5s infinite alternate;
+}
+@keyframes wave {
+  to {
+    rotate: -44deg;
+  }
+}
+.cracks,
+.cracks::before,
+.cracks::after {
+  width: 0.23em;
+  height: 0.37em;
+  background: #592a3cc4;
+  top: -2%;
+  left: 46%;
+  clip-path: polygon(55% 0, 23% 38%, 71% 53%, 34% 100%, 92% 52%, 48% 33%, 81% 0);
+}
+.square .cracks,
+.triangle .cracks {
+  inset: 0;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  background: none;
+}
+.square .cracks::before,
+.square .cracks::after {
+  content: '';
+  position: absolute;
+  left: 25%;
+}
+.cracks::after {
+  left: 71% !important;
+  rotate: 25deg;
+}
+.triangle .cracks {
+  background: #361841b5;
+  clip-path: polygon(48% 0, 44% 30%, 52% 35%, 46% 52%, 56% 34%, 48% 28%, 52% 0);
+}
+@media (max-aspect-ratio: 1) {
+  button.traveller {
+    font-size: 19vw;
+    top: 72%;
+  }
+}
+.fractures {
+  inset: 0;
+  background: #592a3cc4;
+  clip-path: polygon(0 95%, 26% 74%, 20% 73%, 29% 60%, 17% 75%, 22% 76%, 0 90%);
+}
+.fractures.mirrored {
+  scale: -1 1;
+}
+.charging .fractures {
+  background: white;
+}
