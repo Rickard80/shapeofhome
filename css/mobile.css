@@ -1,0 +1,117 @@
+.touch-icon {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 760px), (max-width: 960px) and (max-height: 500px) {
+  stage-view {
+    --arrow: clamp(42px, 12vmin, 58px);
+    --action: clamp(56px, 16vmin, 76px);
+    --pad: calc(3 * var(--arrow) + 12px);
+    --pad-inset: max(14px, 2vmin);
+    --pad-bottom: max(var(--pad-inset), env(safe-area-inset-bottom));
+  }
+
+  /* Reserve the two thumb areas, keeping the whole board touchable. */
+  @media (orientation: landscape) {
+    stage-view {
+      --board-width: calc(100vw - var(--action) - var(--pad) - 2 * var(--pad-inset) - 48px);
+      --cell: min(var(--board-width) / var(--cols), 78dvh / var(--rows));
+    }
+    .field {
+      left: calc(50% + (var(--action) - var(--pad)) / 2);
+      margin-top: 0;
+    }
+  }
+
+  @media (orientation: portrait) {
+    stage-view {
+      --above: calc(2 * var(--gap) + var(--control) + 14px);
+      --below: calc(var(--pad) + var(--pad-bottom) + 12px);
+      --board-height: calc(100dvh - var(--above) - var(--below));
+      --cell: min(86vw / var(--cols), var(--board-height) / var(--rows));
+    }
+    .field {
+      top: calc(var(--above) + var(--board-height) / 2);
+      margin-top: 0;
+    }
+  }
+
+  .key-label,
+  .ability::before {
+    display: none;
+  }
+  .touch-icon {
+    display: inline-block;
+    line-height: 1;
+  }
+  stage-controls nav {
+    display: grid;
+    grid-template-areas:
+      '.    up      .'
+      'left confirm right'
+      '.    down    .';
+    grid-template-columns: repeat(3, var(--arrow));
+    grid-template-rows: repeat(3, var(--arrow));
+    gap: 6px;
+    left: auto;
+    right: max(var(--pad-inset), env(safe-area-inset-right));
+    bottom: var(--pad-bottom);
+    translate: none;
+  }
+  stage-controls nav button {
+    display: grid;
+    place-items: center;
+    width: var(--arrow);
+    height: var(--arrow);
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: calc(var(--arrow) * 0.6);
+    line-height: 1;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 3px #d6be8f, 0 5px 9px #193f4644;
+  }
+  stage-controls [data-dir='0'] { grid-area: right; }
+  stage-controls [data-dir='1'] { grid-area: down; }
+  stage-controls [data-dir='2'] { grid-area: left; }
+  stage-controls [data-dir='3'] { grid-area: up; }
+  stage-controls .commit { grid-area: confirm; }
+
+  stage-controls nav :is(.pause, .ability) {
+    display: grid;
+    position: fixed;
+    left: max(var(--pad-inset), env(safe-area-inset-left));
+    width: var(--action);
+    height: var(--action);
+    font-size: calc(var(--action) * 0.49);
+  }
+  stage-controls nav .ability {
+    bottom: calc(var(--pad-bottom) + var(--action) + 12px);
+  }
+  stage-controls nav .pause {
+    bottom: var(--pad-bottom);
+  }
+  stage-controls nav button:hover {
+    scale: 1;
+    filter: none;
+  }
+  stage-controls nav button:active {
+    scale: 0.91;
+    translate: 0 3px;
+  }
+  .pause.resume i,
+  .pause.cancel i {
+    animation: pause-pop 180ms ease-out;
+  }
+  .ability:is(.cooling, .loading, [aria-pressed='true']) .touch-icon {
+    animation: ability-pop 260ms ease-out;
+  }
+}
+
+@keyframes pause-pop {
+  from { transform: scale(0.65) rotate(-18deg); }
+}
+@keyframes ability-pop {
+  45% { transform: scale(1.24) rotate(12deg); }
+}

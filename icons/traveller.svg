@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>The little traveller</title>
+  <g stroke="#482934" stroke-width="3" stroke-linejoin="round">
+    <path fill="#f54232" d="M37 47Q47 47 62 38L58 48 62 54Q48 57 37 53Z"/>
+    <circle cx="27" cy="29" r="25" fill="#ffb629"/>
+    <path fill="#ff4934" d="M10 48Q26 54 46 45L48 53Q32 64 11 57Z"/>
+  </g>
+  <ellipse cx="25" cy="26" rx="21" ry="19" fill="#ffda54"/>
+  <path d="M11 18Q14 13 20 12" fill="none" stroke="#fff5ac" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#ff8271">
+    <ellipse cx="11" cy="36" rx="5" ry="3"/>
+    <ellipse cx="40" cy="36" rx="5" ry="3"/>
+  </g>
+  <g stroke="#482934" stroke-width="5.5" stroke-linecap="round" fill="none">
+    <path d="M16 26v5m19-5v5"/>
+    <path stroke-width="3" d="M22 35q3.5 6 7 0"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Sleepy cottage</title>
+  <g stroke="#482934" stroke-width="3.5" stroke-linejoin="round">
+    <path fill="#ffa94c" d="M43 32V12h10v20"/>
+    <path fill="#ffecac" d="M9 29 32 9l23 20v26q0 4-4 4H13q-4 0-4-4Z"/>
+    <path fill="#ff7051" d="M2 28 28 6q4-3 8 0l26 22-6 8L32 16 8 36Z"/>
+    <path fill="none" stroke-linecap="round" d="M16 40q4 6 9 0m14 0q5 6 9 0"/>
+  </g>
+  <path fill="#e84b46" d="M32 54c-15-9-4-15 0-9 4-6 15 0 0 9Z"/>
+  <g fill="#ff9c78">
+    <ellipse cx="18" cy="48" rx="4" ry="2.5"/>
+    <ellipse cx="46" cy="48" rx="4" ry="2.5"/>
+  </g>
+</svg>
