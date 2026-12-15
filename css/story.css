@@ -197,15 +197,132 @@ story-panel nav .current {
   }
 }
 .prop.brook {
-  top: 75%;
-  left: 70%;
-  width: 28%;
-  height: 70%;
-  rotate: 16deg;
+  top: 62.5%;
+  left: 44%;
+  translate: none;
+  width: 52%;
+  height: 38%;
+}
+.rescue .brook {
+  left: 34%;
+  width: 34%;
+}
+/* The exposed bank follows the same bends as the water. */
+.brook::before,
+.brook .flow {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    61% 0, 31% 14%, 25% 22%, 30% 31%, 47% 47%, 44% 56%, 0 100%,
+    73% 100%, 88% 64%, 86% 47%, 76% 37%, 48% 21%, 50% 15%, 68% 0
+  );
+  clip-path: shape(
+    from 61% 0,
+    curve to 25% 22% with 55% 8% / 25% 9%,
+    curve to 47% 50% with 25% 35% / 47% 37%,
+    curve to 0 100% with 47% 65% / 10% 75%,
+    hline to 73%,
+    curve to 88% 56% with 77% 87% / 88% 76%,
+    curve to 48% 19% with 88% 32% / 48% 31%,
+    curve to 68% 0 with 48% 11% / 65% 9%,
+    close
+  );
+}
+.brook::before {
+  scale: 1.08 1;
+  transform-origin: 64% top;
+  background: linear-gradient(#abc767, #bd994f 45%, #815d3c);
+}
+.brook .flow {
   background:
-    repeating-linear-gradient(175deg, transparent 0 4em, #fff8 4em 4.2em),
-    linear-gradient(90deg, #50aebe, #9ce0d4);
-  border-radius: 45% 45% 0 0;
+    radial-gradient(ellipse at 42% 52%, #137e9e, transparent 30%),
+    radial-gradient(ellipse at 88% 62%, #b8f5de, transparent 32%),
+    linear-gradient(#fffac4, #86e1d8 22%, #31b6c8 57%, #2288ae);
+}
+.brook .flow i {
+  --drift: -55%;
+  top: calc(6% + var(--n) * 10%);
+  left: 51%;
+  width: calc(5% + var(--n) * 1.25%);
+  height: 0.26em;
+  border-radius: 50%;
+  background: #f1fff0;
+  box-shadow: 1.5em 0.6em #d9fffa99;
+  animation: ripple 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--n) * -1.1s);
+}
+.brook .flow i:nth-child(2),
+.brook .flow i:nth-child(3),
+.brook .flow i:nth-child(8) {
+  left: 33%;
+}
+.brook .flow i:nth-child(n + 3):nth-child(-n + 5) {
+  --drift: 60%;
+}
+.brook .flow i:nth-child(5),
+.brook .flow i:nth-child(7) {
+  left: 65%;
+}
+@keyframes ripple {
+  0% {
+    opacity: 0;
+    scale: 0.6 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--drift) 1.6em;
+  }
+}
+.brook .pebbles {
+  width: 4em;
+  height: 2em;
+  translate: -50% -50%;
+  border-radius: 65% 45% 36% 35% / 95% 70% 30% 25%;
+  background: #a4ab91;
+  box-shadow:
+    inset 0.25em 0.35em #d6d5aa,
+    inset -0.5em -0.45em #627975,
+    0 0.35em 0 -0.08em #30696080;
+}
+.pebbles::before,
+.pebbles::after {
+  content: '';
+  position: absolute;
+}
+.pebbles::before {
+  inset: 50% 72% -10% -30%;
+  border-radius: inherit;
+  background: #d3c898;
+  box-shadow: inset -0.25em -0.35em #798275;
+}
+.pebbles::after {
+  bottom: 8%;
+  left: 75%;
+  width: 2.8em;
+  height: 3.2em;
+  background: linear-gradient(110deg, #40894b 48%, #266e51 48%);
+  clip-path: polygon(28% 100%, 0 38%, 34% 64%, 42% 0, 57% 64%, 100% 24%, 65% 98%);
+}
+.pebbles.far {
+  left: 25%;
+  top: 24%;
+  font-size: 0.52em;
+  scale: -1 1;
+}
+.pebbles.bend {
+  left: 87%;
+  top: 50%;
+  font-size: 0.85em;
+}
+.pebbles.near {
+  left: 16%;
+  top: 80%;
+  scale: -1 1;
+  font-size: 1.2em;
 }
 .prop.gem {
   top: 66%;
@@ -263,6 +380,88 @@ kbd {
   63%,
   88% {
     transform: translate(130%, 0);
+  }
+}
+.together .windtrail {
+  top: 21%;
+}
+.together .cast {
+  --cycle: 4s;
+  justify-content: center;
+  gap: 2em;
+  animation: dash-across var(--cycle) linear infinite;
+}
+.together .cast .performer:first-child {
+  margin: 0;
+  animation: approach-child var(--cycle) ease-in-out infinite;
+}
+.together .performer:last-child {
+  animation: none;
+}
+.together .cast .performer .actor {
+  rotate: 0deg;
+  animation: shared-jump var(--cycle) ease-in-out infinite;
+}
+.together .scarf {
+  scale: -1 1;
+}
+/* Keep both shadows on the ground while the actors rise. */
+.together .actor::before {
+  display: none;
+}
+.together .performer::before {
+  content: '';
+  position: absolute;
+  inset: 91% 0 -6%;
+  background: #24372f52;
+  border-radius: 50%;
+}
+@keyframes approach-child {
+  0%, 12% {
+    translate: -44% 0;
+  }
+  22% {
+    translate: -22% -6%;
+  }
+  32%, 100% {
+    translate: 0 0;
+  }
+}
+@keyframes dash-across {
+  0%, 100% { opacity: 0; }
+  8%, 90% { opacity: 1; }
+  0%, 45% { translate: -15em 0; }
+  65%, 100% { translate: 17em 0; }
+}
+@keyframes shared-jump {
+  39%, 72% {
+    transform: none;
+  }
+  45%, 68% {
+    transform: scale(1.08, 0.8);
+  }
+  45% {
+    filter: none;
+    animation-timing-function: ease-out;
+  }
+  55% {
+    transform: translateY(calc(-10 * var(--unit))) scale(1.08, 0.96);
+    filter: drop-shadow(-0.12em 0.08em #fff7);
+    animation-timing-function: ease-in;
+  }
+  65% {
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .together .cast,
+  .together .cast .performer:first-child,
+  .together .cast .performer .actor {
+    animation: none;
+  }
+  .together .performer .actor {
+    translate: 0 calc(-10 * var(--unit));
   }
 }
 .leafrain i,
@@ -350,7 +549,7 @@ kbd {
 }
 .prop.waterwheel {
   left: 69%;
-  top: 48%;
+  top: calc(73% - 10.5em);
   width: 21em;
   height: 21em;
   border-radius: 50%;
@@ -450,7 +649,12 @@ kbd {
   top: 47%;
   background: repeating-linear-gradient(73deg, #b2bcca 0 3em, #56678f 3em 4em);
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
-  animation: tremble 0.12s infinite;
+  animation: drill-stroke 1.6s linear infinite;
+}
+@keyframes drill-stroke {
+  90% {
+    transform: translateX(20%);
+  }
 }
 .prop.chart {
   width: 40em;
@@ -620,6 +824,9 @@ kbd {
   story-panel {
     --unit: 1.33vw;
   }
+  story-panel.together {
+    --unit: 1.1vw;
+  }
   .performer {
     font-size: 16em;
   }
@@ -708,5 +915,197 @@ kbd {
   }
   .prop.doll {
     top: 50%;
+  }
+}
+
+/* The warrior's speech bubble and practice pieces share the cast's ground line. */
+story-panel.training {
+  --unit: min(1.05vw, 1.8dvh);
+  --cycle: 4s;
+}
+.training .cast,
+.prop.practice {
+  inset: auto 0 18%;
+  margin: auto;
+  width: 90em;
+  height: 0;
+  padding: 0;
+  translate: none;
+}
+.training .performer {
+  position: absolute;
+  bottom: 0;
+  font-size: 15em;
+  margin: 0;
+  animation: none;
+}
+.training .performer:first-child {
+  left: 4%;
+  font-size: 17em;
+  animation: arrive 0.65s ease-out both;
+}
+.training .performer:nth-child(2) {
+  left: 38%;
+}
+.training .performer:nth-child(3) {
+  left: 78%;
+}
+.training .performer .actor.hero {
+  rotate: 0deg;
+  scale: 1;
+}
+.training .scarf {
+  scale: -1 1;
+}
+.training .hero .face {
+  translate: 8% 0;
+}
+.practice .prompt {
+  display: flex;
+  gap: 0.5em;
+  left: 12%;
+  bottom: 7em;
+  padding: 0.62em 0.85em 0.76em;
+  border-radius: 1.3em;
+  background: var(--cream);
+  box-shadow: 0 0.14em #193f463d;
+  font: bold 3.2em system-ui;
+}
+.practice .prompt::before {
+  content: '';
+  position: absolute;
+  top: 96%;
+  left: 1.25em;
+  width: 1.15em;
+  height: 0.95em;
+  background: var(--cream);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+@media (orientation: portrait) {
+  .practice .prompt {
+    font-size: 5.2em;
+    bottom: 4.85em;
+    left: 7%;
+  }
+}
+.practice kbd {
+  background: var(--honey);
+  animation: press-key var(--cycle) infinite;
+}
+@keyframes press-key {
+  0%, 15%, 29%, 100% { transform: none; }
+  18%, 25% { transform: translateY(9%); box-shadow: none; }
+}
+.practice .piece {
+  font-size: 16em;
+  inset: auto auto 0 54%;
+}
+.haul kbd:nth-child(2) {
+  animation-delay: 0.85s;
+}
+.haul kbd:last-child {
+  animation-delay: 2.2s;
+}
+.haul .performer:nth-child(2),
+.haul .crate {
+  animation: move-crate var(--cycle) ease-in-out infinite;
+}
+.haul .crate i {
+  animation: grip var(--cycle) infinite;
+}
+@keyframes grip {
+  0%, 17%, 76%, 100% { translate: none; outline: 0 solid transparent; }
+  22%, 72% { translate: 0 -7%; outline: 0.045em solid var(--cream); }
+}
+@keyframes move-crate {
+  0%, 25%, 70%, 100% { translate: 0; }
+  47% { translate: calc(15 * var(--unit)); }
+}
+.training:is(.reflect, .smash) {
+  --cycle: 3s;
+}
+.reflect .bullet {
+  animation: return-shot var(--cycle) linear infinite;
+}
+.reflect .bullet i {
+  animation: turn-red var(--cycle) steps(1) infinite;
+}
+@keyframes return-shot {
+  0% { translate: 100%; }
+  20% { translate: -15%; }
+  48%, 100% { translate: 107%; }
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+@keyframes turn-red {
+  20% {
+    background: #f21832;
+    border-color: #fff3da;
+    box-shadow: 0 0 0 0.04em #a50d29, 0 0 0.16em 0.06em #ff3039;
+  }
+}
+.reflect .guard {
+  animation: knocked-back var(--cycle) infinite;
+}
+@keyframes knocked-back {
+  0%, 48%, 96%, 100% { translate: 0; opacity: 1; }
+  63%, 72% { translate: 70% -30%; opacity: 0; }
+}
+.smash .fragile {
+  left: 73%;
+}
+.smash .hero,
+.reflect .hero {
+  animation: charge-up var(--cycle) infinite;
+}
+@keyframes charge-up {
+  0%, 14%, 35%, 100% { transform: none; filter: none; }
+  24% { transform: scale(1.12); filter: drop-shadow(0 0 0.12em white); }
+}
+.smash .piece i {
+  animation: break-block var(--cycle) infinite;
+}
+@keyframes break-block {
+  0%, 27%, 96%, 100% { scale: 1; opacity: 1; }
+  40%, 80% { scale: 0; opacity: 0; }
+}
+.smash .piece::after {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  clip-path: polygon(50% 0, 61% 29%, 90% 10%, 71% 40%, 100% 50%, 71% 60%,
+    90% 90%, 61% 71%, 50% 100%, 39% 71%, 10% 90%, 29% 60%, 0 50%, 29% 40%, 10% 10%, 39% 29%);
+  background: radial-gradient(white 20%, #ffdf51 40%, #ff6232 70%);
+  animation: practice-burst var(--cycle) ease-out infinite;
+}
+@keyframes practice-burst {
+  0%, 26%, 51%, 100% { scale: 0; opacity: 0; }
+  33% { scale: 1; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .haul .crate i {
+    outline: 0.045em solid var(--cream);
+  }
+  .smash .piece::after {
+    animation: none;
+    opacity: 0.8;
+  }
+  .reflect .bullet {
+    translate: 42%;
+  }
+  .reflect .bullet::before,
+  .reflect .bullet::after {
+    content: '←';
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    font: bold 0.6em/0.55 system-ui;
+    color: var(--ink);
+    text-shadow: 0 0 0.1em white;
+  }
+  .reflect .bullet::after {
+    content: '→';
+    top: 65%;
+    color: #b51a32;
   }
 }

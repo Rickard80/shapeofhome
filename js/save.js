@@ -1,14 +1,16 @@
+import { TRIANGLE_DAMAGE } from './forms.js'
+
 const saveName = 'shape-of-home-v2'
 const legacyKeys = ['shape-of-home-v1', 'home-quiet', 'home-music-quiet']
 export const shapes = ['circle', 'square', 'triangle']
 
 export function checkpoint(stage = 1, damage = 0, seen = 0) {
-  return { stage, damage, seen }
+  return { stage, damage, seen, damageVersion: 3 }
 }
 
 function validate(data) {
   if (data.record !== null) {
-    const { stage, damage, seen } = data.record
+    const { stage, damage, seen, entryShape } = data.record
     if (
       !Number.isInteger(stage) ||
       stage < 1 ||
@@ -16,6 +18,7 @@ function validate(data) {
       !Number.isSafeInteger(damage) ||
       damage < 0 ||
       damage > Number.MAX_SAFE_INTEGER - 10000 ||
+      (entryShape !== undefined && !shapes.includes(entryShape)) ||
       !Number.isInteger(seen) ||
       seen < 0 ||
       seen > stage
@@ -28,6 +31,13 @@ function validate(data) {
     !shapes.every((shape) => Number.isSafeInteger(data.wins[shape]) && data.wins[shape] >= 0)
   ) {
     throw Error('Invalid player profile')
+  }
+  // Preserve the shape and triangle colour from both earlier hit thresholds.
+  if (data.record && (data.record.damageVersion ?? 1) < 3) {
+    const { stage, damage, seen, damageVersion } = data.record
+    const oldThreshold = damageVersion === 2 ? 4 : 3
+    const adjusted = damage >= oldThreshold ? TRIANGLE_DAMAGE + (damage - oldThreshold) : damage
+    data.record = checkpoint(stage, adjusted, seen)
   }
   return data
 }

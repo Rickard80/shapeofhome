@@ -1,46 +1,9 @@
+import { TRIANGLE_DAMAGE } from './forms.js'
 import { abilityName, actor, controlLabel, cottage, drift, flowers, repeat, sky } from './art.js'
+import { scenes } from './scenes.js'
 import { palette, colors } from './stage.js'
 
-// Each line is a shot, with the cast ordered from left to right.
-const introductions = [
-  ['morning hero.sleep', 'welcome gardener.wave hero.wave elder', 'worry hero.surprise parent.sad'],
-  ['missing parent.sad hero.sad', 'tracks hero'],
-  ['trinket child.surprise', 'rescue hero.wave child.wave'],
-  ['recognition hero mentor.surprise', 'lesson mentor hero'],
-  ['crossing mentor hero.surprise', 'lesson hero child'],
-  ['leaves mentor.sleep hero', 'vision mentor hero'],
-  ['marks hero.surprise', 'watch hero.fear'],
-  ['wheel hero.surprise', 'current hero'],
-  ['first hero.surprise guard'],
-  ['eye hero', 'alarm hero.fear guard guard'],
-  ['fields guard guard', 'stumps hero.sad'],
-  ['rock guard', 'crushed hero.fear'],
-  ['map hero', 'route hero.surprise', 'memory hero.sad'],
-  ['factory guard guard', 'drilling hero.surprise'],
-  ['pipes hero', 'power guard'],
-  ['remains hero.sad', 'toy hero.sad', 'memory hero'],
-  ['convoy guard guard', 'chase hero child gardener'],
-  ['opening hero.surprise'],
-  ['collapse hero.fear'],
-  ['welcome hero.wave'],
-]
-const interludes = {
-  5: ['rescue hero.wave child.wave'],
-  9: ['panorama'],
-  18: ['shutdown hero', 'relief hero.sleep', 'signal'],
-  19: ['sealed guard.sad guard', 'retreat', 'valley hero'],
-}
-const endings = [
-  ['reunion hero.wave child.wave parent', 'offering child hero', 'rest hero.sleep'],
-  ['scars mentor hero', 'tea mentor hero', 'sunset mentor hero'],
-  ['drop parent.fear hero', 'shutters hero.sad', 'goodbye child.wave hero.sad'],
-]
-
-export function scenes(w, isAfter = false) {
-  if (isAfter && w.stage === 20) return endings[w.damage < 2 ? 0 : w.damage === 2 ? 1 : 2]
-  if (isAfter) return interludes[w.stage] ?? []
-  return introductions[w.stage - 1]
-}
+export { scenes }
 
 function skyline() {
   return `<i class="skyline">${repeat(15, (index) => `<i style="left:${index * 7}%;height:${28 + ((index * 29) % 66)}%"></i>`)}</i>`
@@ -56,6 +19,10 @@ const props = {
   rescue: 'brook gem',
   recognition: 'gem distress',
   lesson: 'stones windtrail',
+  haul: 'practice',
+  reflect: 'practice',
+  smash: 'practice',
+  together: 'stones windtrail',
   crossing: 'stones',
   leaves: 'leafrain',
   vision: 'timegrid',
@@ -101,8 +68,30 @@ const props = {
   goodbye: 'doorway',
 }
 
-function prop(kindStr, damage) {
+const instructions = {
+  haul: 'Face a crate. Press Shift or tap Push to grab it, move to push or pull, then use Push again to let go.',
+  reflect: 'Face an incoming shot. Press Shift or tap Push to send it back at an enemy.',
+  smash: 'Press Shift or tap Destroy to charge up and break crates and cracked walls in the two tiles ahead.',
+}
+
+function practice(sceneStr, damage) {
+  const action = `<kbd>${controlLabel('Shift', abilityName(damage))}</kbd>`
+  const crate = '<i class="piece crate"><i></i></i>'
+  const targets = {
+    haul: crate,
+    reflect: '<i class="piece bullet"><i></i></i>',
+    smash: crate + '<i class="piece fragile"><i></i></i>',
+  }
+  return `
+    <i class="prompt" aria-hidden="true">
+      ${action}${sceneStr === 'haul' ? `<kbd>↔</kbd>${action}` : ''}
+    </i>
+    ${targets[sceneStr]}`
+}
+
+function prop(kindStr, damage, sceneStr) {
   const parts = {
+    practice: () => practice(sceneStr, damage),
     home: () => cottage() + cottage(true) + cottage(),
     towers: skyline,
     dream: () => actor('child'),
@@ -111,6 +100,11 @@ function prop(kindStr, damage) {
     timegrid: () => `<kbd>${controlLabel('Space', 'pause')}</kbd><kbd>→</kbd><kbd>${controlLabel('Enter', 'confirm')}</kbd>`,
     windtrail: () => `<kbd>${controlLabel('Shift', abilityName(damage))}</kbd>`,
     cups: () => '<i></i><i></i>',
+    brook: () => `
+      <i class="flow">${repeat(9, (index) => `<i style="--n:${index}"></i>`)}</i>
+      <i class="pebbles far"></i>
+      <i class="pebbles bend"></i>
+      <i class="pebbles near"></i>`,
     waterwheel: () => '<i class="sails"><i></i><i></i></i>',
     gift: () => '<i class="bloom"></i>',
     doll: () => actor('child'),
@@ -127,13 +121,15 @@ class StoryPanel extends HTMLElement {
     const [scene, ...roles] = list[index].split(' ')
     const isCity =
       w.stage >= 9 && w.stage < 20 && !['first', 'valley', 'memory', 'retreat', 'sealed'].includes(scene)
-    this.className = palette(w) + ' ' + scene
-    this.style.setProperty('--hue', colors[Math.min(w.damage - 3, 6)] ?? '#ffbf30')
-    this.innerHTML = `<section class="shot" aria-label="${w.name}, panel ${index + 1} of ${list.length}">
-      ${sky()}
+    const hint = instructions[scene]
+    this.className = palette(w) + ' ' + scene + (hint ? ' training' : '')
+    this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
+    const sceneProps = props[scene].split(' ')
+    this.innerHTML = `<section class="shot" aria-label="${w.name}, panel ${index + 1} of ${list.length}${hint ? '. ' + hint : ''}">
+      ${sky(sceneProps.includes('sun'))}
       ${isCity ? skyline() : ''}
       <i class="earth">${isCity ? '' : flowers(95, 21, 80)}</i>
-      ${props[scene].split(' ').map((kind) => prop(kind, w.damage)).join('')}
+      ${sceneProps.filter((kind) => kind !== 'sun').map((kind) => prop(kind, w.damage, scene)).join('')}
       <i class="cast">
         ${roles
           .map((roleStr) => {

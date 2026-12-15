@@ -216,7 +216,7 @@ class HomeJourney extends HTMLElement {
     this.inspection = null
     history.replaceState(null, '', '#journey')
     this.record = record
-    this.world = createWorld(record.stage, record.damage)
+    this.world = createWorld(record.stage, record.damage, record.entryShape)
     this.paused = true
     this.held.clear()
     this.buffer = null
@@ -277,13 +277,14 @@ class HomeJourney extends HTMLElement {
   }
 
   async retryStage() {
-    const { stage, damage, patrolHit } = this.world
+    const { stage, damage, patrolHit, entryShape } = this.world
     const previous = this.view
     this.freeze()
     if (patrolHit) this.music.cue('hit')
     await previous.transitionRetry('close', patrolHit ? '.patrol' : '.player')
     if (this.view !== previous) return
-    this.start(checkpoint(stage, damage, stage))
+    // A retry keeps damage, but the lesson still belongs to the whole stage.
+    this.start({ ...checkpoint(stage, damage, stage), entryShape })
     await this.view.transitionRetry('open', '.player')
   }
 
@@ -456,7 +457,7 @@ class HomeJourney extends HTMLElement {
     if (!this.plan?.future) return
     if (this.plan.useAbility) {
       const { damage } = this.world
-      this.music.cue(damage < 2 ? 'dash' : damage === 2 ? 'push' : 'charge')
+      this.music.cue(damage < 2 ? 'dash' : heroShape(damage) === 'square' ? 'push' : 'charge')
     }
     this.world = this.plan.future
     this.cues()
@@ -465,6 +466,11 @@ class HomeJourney extends HTMLElement {
   }
 
   cues() {
+    if (this.world.theme === 'village') {
+      for (const obj of this.world.objects) {
+        if (obj.giggleTick === this.world.tick) this.music.giggle()
+      }
+    }
     for (const effect of this.world.effects) {
       if (effect.life === CLICK) this.music.cue(effect.kind)
     }

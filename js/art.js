@@ -1,3 +1,6 @@
+import { heroShape } from './forms.js'
+export { heroShape, abilityName } from './forms.js'
+
 export const repeat = (count, draw) => Array.from({ length: count }, (_, index) => draw(index)).join('')
 
 export function seedFor(seed) {
@@ -5,14 +8,6 @@ export function seedFor(seed) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 4294967296
   }
-}
-
-export function heroShape(damage) {
-  return damage >= 3 ? 'triangle' : damage === 2 ? 'square' : 'circle'
-}
-
-export function abilityName(damage) {
-  return damage < 2 ? 'dash' : damage === 2 ? 'push' : 'destroy'
 }
 
 const actionIcons = { dash: '💨', push: '✋', destroy: '💥', pause: '⏸︎', confirm: '✓' }
@@ -24,7 +19,7 @@ export function controlLabel(key, action) {
 export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0 } = {}, moodStr = '') {
   const shapeStr = roleStr === 'mentor' ? 'square' : roleStr === 'guard' ? 'triangle' : 'circle'
   const formStr = roleStr === 'hero' ? heroShape(damage) : shapeStr
-  const cracks = damage >= 3 ? triangleHits : damage
+  const cracks = formStr === 'triangle' ? triangleHits : formStr === 'square' ? Math.max(0, damage - 2) : damage
   return `<i class="actor ${roleStr} ${formStr} ${moodStr}" data-damage="${cracks}">
     <i class="shoe"></i><i class="shoe other"></i>
     <i class="body">
@@ -70,8 +65,9 @@ function ridge(index) {
   </i>`
 }
 
-export function sky() {
+export function sky(withSun = false) {
   return `<i class="sky">
+    ${withSun ? '<i class="prop sun"></i>' : ''}
     ${repeat(7, (index) => `<i class="cloud cloud${index}"></i>`)}
     <i class="flock">${repeat(5, (index) => `<i style="left:${[0, 4, 8, -3, 6][index]}em;top:${[3, 1, 2, 1, -1][index]}em"></i>`)}</i>
     ${repeat(3, ridge)}

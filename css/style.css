@@ -84,7 +84,7 @@ finish-tally {
   position: absolute;
   top: calc(2 * var(--gap));
   left: calc(2 * var(--gap));
-  display: flex;
+  display: none;
   padding: 0.32em;
   gap: 0.32em;
   font-size: calc(0.31 * var(--control));
@@ -95,8 +95,8 @@ finish-tally {
   box-shadow: 0 3px #31474445;
   pointer-events: none;
 }
-main:has(stage-view) + finish-tally {
-  left: calc(3 * var(--gap) + var(--control));
+main:has(> title-screen) + finish-tally {
+  display: flex;
 }
 finish-tally span {
   display: grid;

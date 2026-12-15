@@ -27,12 +27,18 @@ Open [The Shape of Home](http://127.0.0.1:8419/) to start the journey. The [play
 
 Abilities appear in stage 4. From stage 6, pause and choose a direction to preview a move. Confirm it or cancel with the pause button. While paused, you can also tap or click an enemy to see what it does.
 
+When you finish a stage in a new shape, the warrior returns before the next comic to show you its ability. If you go from circle to triangle in one stage, you’ll see just the triangle lesson.
+
+As a square, press **Shift** or tap **✋** to send shots in front of you flying in the direction you face. They turn red and can hit enemies.
+
+Face an adjacent crate and use Push to grab it. The crate stays on that side as you walk, so you can push, pull or sidestep. Use Push again to let go. If something blocks the crate, it stays on its last clear tile and releases automatically.
+
 ## How it was made
 
-The game uses HTML, CSS and plain JavaScript with native Web Components. All of the artwork, music and game logic run in the browser.
+The game uses HTML, CSS and plain JavaScript with native Web Components. All of the artwork are made purely by CSS.
 
 - **World and characters** — [art.js](js/art.js) builds the scenery and cast from HTML elements. [CSS](css/) draws and animates them with gradients, shadows, transforms and keyframes. The [traveller favicon](icons/traveller.svg) is an SVG.
-- **Story and stages** — [story.js](js/story.js) arranges the illustrated scenes. [levels.js](js/levels.js) defines the maps, obstacles and objectives.
+- **Story and stages** — [scenes.js](js/scenes.js) chooses the panels and [story.js](js/story.js) draws them. [levels.js](js/levels.js) defines the maps, obstacles and objectives.
 - **Movement and puzzles** — [simulation.js](js/simulation.js) advances the world 60 times a second. A planned move runs the same rules on a copy of the world, so you can see the outcome before committing.
 - **Rendering and input** — [app.js](js/app.js) handles the game loop, keyboard and touch input. [stage.js](js/stage.js) updates the playing field and controls.
 - **Sound** — [platform.js](js/platform.js) uses the Web Audio API to synthesise the music, effects and ambient sounds.

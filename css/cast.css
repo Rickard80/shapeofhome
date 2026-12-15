@@ -13,7 +13,8 @@ button.traveller {
 .traveller .actor {
   left: 0;
 }
-.traveller.giggling {
+.traveller.giggling,
+.villager .actor.giggling {
   animation: giggle 0.16s ease-in-out 3;
 }
 .giggling .eyes {
@@ -397,7 +398,8 @@ h1 .sprig,
   background: none;
 }
 .square .cracks::before,
-.square .cracks::after {
+.square[data-damage="2"] .cracks::after,
+.mentor .cracks::after {
   content: '';
   position: absolute;
   left: 25%;

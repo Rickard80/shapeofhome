@@ -1,3 +1,5 @@
+import { heroShape } from './forms.js'
+
 // Coordinates are zero-based, with the origin at the upper left.
 // Switches and rescues form an ordered route. The remaining objects are independent.
 const layouts = [
@@ -309,7 +311,7 @@ const layouts = [
     route: [
       [2, 8],
       [7, 2],
-      [12, 8],
+      [8, 8],
     ],
   },
   {
@@ -650,7 +652,7 @@ const layouts = [
   },
 ]
 
-export function createWorld(stage, damage = 0) {
+export function createWorld(stage, damage = 0, entryShape = heroShape(damage)) {
   const {
     name,
     theme,
@@ -674,6 +676,7 @@ export function createWorld(stage, damage = 0) {
     width,
     height,
     damage,
+    entryShape,
     triangleHits: 0,
     patrolHit: false,
     objects,

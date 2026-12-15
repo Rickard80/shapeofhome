@@ -1,12 +1,12 @@
+import { TRIANGLE_DAMAGE } from './forms.js'
 import { abilityName, actor, controlLabel, cottage, repeat, drift, flowers, seedFor } from './art.js'
-import { enemies, sources, ready, abilityReady, canPlan, CLICK } from './simulation.js'
+import { enemies, sources, ready, abilityReady, canPlan, gridDistance, TICKS_PER_SECOND, CLICK } from './simulation.js'
 
 export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
 const townsfolk = ['parent', 'elder', 'gardener', 'child']
 const staticKinds = new Set([
   'wall',
   'tree',
-  'crate',
   'fragile',
   'portal',
   'mirror',
@@ -84,7 +84,7 @@ function setPressed(button, pressed) {
   if (button.getAttribute('aria-pressed') !== value) button.setAttribute('aria-pressed', value)
 }
 
-function icon(obj, w) {
+function icon(obj, w, reaction) {
   const kind = obj.kind
   if (enemies.has(kind)) {
     if (w.stage < 9) return '<i class="bug"></i>'
@@ -93,8 +93,7 @@ function icon(obj, w) {
   if (kind === 'mentor' || kind === 'child' || kind === 'gardener') return actor(kind)
   if (kind === 'villager') {
     const role = townsfolk[(obj.id - 4) % 4]
-    const mood = w.stage === 20 && w.damage >= 3 ? 'fear' : role === 'elder' ? 'sleep' : 'wave'
-    return actor(role, {}, mood)
+    return actor(role, {}, reaction ?? (role === 'elder' ? 'sleep' : 'wave'))
   }
   if (kind === 'hero' || kind === 'stand-in') return actor('hero', w)
   if (kind === 'beam') return '<i class="laser"></i><i class="core"></i>'
@@ -111,13 +110,15 @@ function stateOf(obj, w) {
     if (w.immune) state.push('immune')
     if (w.move) state.push(w.move.dash ? 'jumping' : 'walking')
     if (w.charge) state.push('charging')
-    if (w.immune > CLICK * 8) state.push(w.damage > 3 ? 'shattering' : 'changing')
+    if (w.immune > CLICK * 8) state.push(w.damage > TRIANGLE_DAMAGE ? 'shattering' : 'changing')
   }
   if (obj.active) state.push('active')
   if (obj.warn || (obj.kind === 'crumble' && obj.timer)) state.push('warning')
   if (obj.alert) state.push('alert')
   if (obj.search) state.push('searching')
   if (obj.friendly) state.push('deflected')
+  if (obj.pushed) state.push('pushed')
+  if (obj === w.carried) state.push('carried')
   if (obj.kind === 'mirror' && obj.a < 0) state.push('reverse')
   return state.join(' ')
 }
@@ -160,7 +161,9 @@ export class StageView extends HTMLElement {
 
   draw(obj, w, layerStr = 'tile') {
     const key = layerStr + obj.id
-    const category = sources.has(obj.kind) ? 'source' : enemies.has(obj.kind) ? 'enemy' : layerStr
+    // Split, bounce and returning shots share their kind with the emitter.
+    const source = layerStr === 'tile' && sources.has(obj.kind)
+    const category = source ? 'source' : enemies.has(obj.kind) ? 'enemy' : layerStr
     const inspectable = layerStr === 'tile' && (category === 'enemy' || category === 'source')
     let node = this.nodes.get(key)
     if (!node) {
@@ -177,13 +180,27 @@ export class StageView extends HTMLElement {
       setPressed(node, obj.id === this.selectedId)
     }
     node.live = true
-    const version = obj.kind === 'hero' ? `hero-${w.damage}-${w.triangleHits}` : obj.kind
-    if (node.version !== version) {
-      node.innerHTML = icon(obj, w)
-      node.version = version
-      if (obj.kind === 'hero') node.style.setProperty('--hue', colors[Math.min(w.damage - 3, 6)] ?? '#ffbf30')
+    let version = obj.kind
+    let reaction
+    if (obj.kind === 'hero') version = `hero-${w.damage}-${w.triangleHits}`
+    if (obj.kind === 'villager') {
+      if (obj.giggleTick != null && w.tick - obj.giggleTick < 0.48 * TICKS_PER_SECOND) {
+        reaction = 'giggling'
+        version = `giggle-${obj.giggleTick}`
+      } else if (w.stage === 20 && w.damage >= TRIANGLE_DAMAGE && gridDistance(w, obj) <= 2) {
+        reaction = 'fear'
+        version = 'villager-fear'
+      }
     }
-    position(node, obj)
+    if (node.version !== version) {
+      node.innerHTML = layerStr === 'bullet' ? '<i></i>' : icon(obj, w, reaction)
+      node.version = version
+      if (obj.kind === 'hero') node.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
+    }
+    const cargo = w.move?.cargo
+    if (obj === cargo?.crate) {
+      position(node, { x: w.x + cargo.to.x - w.move.to.x, y: w.y + cargo.to.y - w.move.to.y })
+    } else position(node, obj)
     const cls = `piece ${category} ${stateOf(obj, w)}${layerStr === 'preview' ? ' preview' : ''}`
     if (node.className !== cls) node.className = cls
     if (obj.kind === 'beam') node.style.setProperty('--angle', obj.angle + 'rad')
@@ -224,9 +241,7 @@ export class StageView extends HTMLElement {
         this.draw(inspection.origin, w)
         this.draw(obj, w, 'preview')
       } else if (staticKinds.has(obj.kind) && this.nodes.get('tile' + obj.id)?.version === obj.kind) {
-        const node = this.nodes.get('tile' + obj.id)
-        node.live = true
-        if (obj.kind === 'crate') position(node, obj)
+        this.nodes.get('tile' + obj.id).live = true
       } else this.draw(obj, w)
       if (obj.warn && obj.last && (!inspection || obj.id === this.selectedId)) {
         this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')
@@ -314,12 +329,13 @@ class StageControls extends HTMLElement {
     this.ability.toggleAttribute('disabled', isPaused && (!planning || !abilityReady(w)))
     if (planning) setPressed(this.ability, !!plan?.useAbility)
     else this.ability.removeAttribute('aria-pressed')
-    const state = w.cooldown ? 'cooling' : w.charge ? 'loading' : ''
+    const state = w.carried ? 'carrying' : w.cooldown ? 'cooling' : w.charge ? 'loading' : ''
     const name = abilityName(w.damage)
     const cls = 'ability ' + state + ' ' + name
     if (this.ability.className !== cls) this.ability.className = cls
-    if (this.ability.getAttribute('aria-label') !== name) {
-      this.ability.setAttribute('aria-label', name)
+    const action = w.carried ? 'Drop crate' : name
+    if (this.ability.getAttribute('aria-label') !== action) {
+      this.ability.setAttribute('aria-label', action)
       this.ability.innerHTML = controlLabel('Shift', name)
     }
   }

@@ -1,3 +1,5 @@
+import { heroShape } from './forms.js'
+
 // Most mobile browsers require a user gesture and fullscreen before locking.
 export async function preferLandscape() {
   if (!matchMedia('(pointer: coarse)').matches || !screen.orientation?.lock) return
@@ -136,16 +138,16 @@ export class Soundtrack {
     this.ambience(stage)
     if (this.musicMuted || this.ctx.currentTime < this.next) return
     const dark = stage >= 10 && stage < 20
-    const endingDamage = stage === 20 ? damage : 0
+    const endingShape = stage === 20 ? heroShape(damage) : null
     const beat = this.index++ % melody.length
     const base = dark ? 196 : 261.63
-    const minor = dark || endingDamage >= 3
+    const minor = dark || endingShape === 'triangle'
     const note = melody[beat]
     const pitch = base * 2 ** ((minor && [4, 9, 11].includes(note) ? note - 1 : note) / 12)
     const noteOn = (options) => this.tone(options, this.score)
     noteOn({ pitch, length: 1.75, volume: 0.027, type: dark ? 'triangle' : 'sine' })
     if (!(beat % 4)) noteOn({ pitch: base / (beat % 8 ? 3 : 2), length: 3, volume: 0.025 })
-    if (endingDamage === 2) noteOn({ pitch: pitch * 0.75, length: 1.8, volume: 0.02 })
+    if (endingShape === 'square') noteOn({ pitch: pitch * 0.75, length: 1.8, volume: 0.02 })
     if (!dark && beat === 5) noteOn({ pitch: 1490, end: 2220, length: 0.23, volume: 0.009 })
     if (dark && !(beat % 2)) noteOn({ pitch: 104, end: 49, length: 0.27, volume: 0.032, type: 'triangle' })
     this.next = this.ctx.currentTime + (dark ? 0.32 : stage === 20 ? 0.65 : 0.49)

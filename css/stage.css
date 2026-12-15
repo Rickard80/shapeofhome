@@ -495,7 +495,7 @@ stage-view[data-retry='open'] {
 .goal .actor {
   font-size: 0.5em;
 }
-.villager:nth-child(even) .actor {
+.villager:nth-child(even) .actor:where(.wave, .sleep) {
   animation: walk 1.6s infinite;
 }
 .piece.tree i {
@@ -558,6 +558,14 @@ stage-view[data-retry='open'] {
     0 0.09em #8a5032,
     inset 0 0 0 0.04em #915230;
   inset: 6% 9% 12%;
+}
+.piece.crate.carried i {
+  translate: 0 -6%;
+  outline: 0.045em solid var(--cream);
+  box-shadow:
+    0 0.09em #8a5032,
+    inset 0 0 0 0.04em #915230,
+    0 0 0.2em 0.06em var(--honey);
 }
 .piece.gate:not(.active) i {
   opacity: 0.34;
@@ -1075,6 +1083,7 @@ button.home i {
 }
 .pause.resume,
 .commit,
+.ability.carrying,
 .ability.loading,
 .ability[aria-pressed='true'] {
   background: var(--honey);
@@ -1278,6 +1287,13 @@ button.home i {
 .piece.bullet.fast i {
   inset: 32%;
   border-width: 0.07em;
+}
+.piece.bullet.pushed i {
+  background: #f21832;
+  border-color: #fff3da;
+  box-shadow:
+    0 0 0 0.04em #a50d29,
+    0 0 0.16em 0.06em #ff3039;
 }
 .piece.source.warning:not(.spinner) .core::after {
   content: '';
