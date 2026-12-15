@@ -326,6 +326,7 @@ stage-view[data-retry='open'] {
   height: calc(var(--cell) * var(--rows));
   isolation: isolate;
   margin-top: -1.6vh;
+  animation: var(--impact-shake, none), var(--preview-fade, none);
 }
 .ground {
   inset: -0.26em;
@@ -789,15 +790,15 @@ button.piece * {
   cursor: zoom-out;
   z-index: 7;
 }
-/* One shared fade keeps new shots in phase with their source. */
+/* Share the fade only with preview pieces, leaving the scenery and terrain alone. */
 @property --preview-alpha {
   syntax: '<number>';
-  inherits: true;
+  inherits: false;
   initial-value: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  stage-view[inspecting] {
-    animation: preview-fade 0.8s ease-in-out infinite alternate;
+  [inspecting] .field {
+    --preview-fade: preview-fade 0.8s ease-in-out infinite alternate;
   }
 }
 @keyframes preview-fade {
@@ -809,6 +810,7 @@ button.piece * {
   }
 }
 [inspecting] .piece:is([aria-pressed='true'], .preview, .bullet, .fx, .aim, .sight, .fuse, .blast) {
+  --preview-alpha: inherit;
   opacity: var(--preview-alpha, 1);
 }
 [inspecting] button.enemy[aria-pressed='true'] {
@@ -821,6 +823,7 @@ button.piece * {
   animation-play-state: running;
 }
 .piece.stand-in {
+  --preview-alpha: inherit;
   opacity: calc(var(--preview-alpha, 1) * 0.56);
   filter: brightness(1.6);
   z-index: 6;
@@ -1284,7 +1287,7 @@ button.home i {
   border: 0.045em solid #ffefb5;
 }
 [impact] .field {
-  animation: impact 0.15s ease-out;
+  --impact-shake: impact 0.15s ease-out;
 }
 @keyframes impact {
   20% {

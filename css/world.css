@@ -450,8 +450,14 @@ valley-art,
   background: #34763e;
   border-radius: 100%;
   transform-origin: bottom;
-  animation: sway 3.7s ease-in-out infinite alternate;
   color: #fffbe0;
+}
+/* Keep the meadow dense without animating hundreds of stems at once. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(#intro, valley-art) .bloom.large,
+  :is(stage-view, story-panel) .bloom:nth-child(5n) {
+    animation: sway 3.7s ease-in-out infinite alternate;
+  }
 }
 .bloom::before {
   content: '';

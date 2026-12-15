@@ -1,4 +1,4 @@
-import { actor, cottage, drift, flowers, repeat, sky } from './art.js'
+import { abilityName, actor, controlLabel, cottage, drift, flowers, repeat, sky } from './art.js'
 import { palette, colors } from './stage.js'
 
 // Each line is a shot, with the cast ordered from left to right.
@@ -101,15 +101,15 @@ const props = {
   goodbye: 'doorway',
 }
 
-function prop(kindStr) {
+function prop(kindStr, damage) {
   const parts = {
     home: () => cottage() + cottage(true) + cottage(),
     towers: skyline,
     dream: () => actor('child'),
     train: () => repeat(5, () => '<i></i>'),
     chart: () => '<i></i><i></i><i></i>',
-    timegrid: () => '<kbd>Space</kbd><kbd>→</kbd><kbd>Enter</kbd>',
-    windtrail: () => '<kbd>Shift</kbd>',
+    timegrid: () => `<kbd>${controlLabel('Space', 'pause')}</kbd><kbd>→</kbd><kbd>${controlLabel('Enter', 'confirm')}</kbd>`,
+    windtrail: () => `<kbd>${controlLabel('Shift', abilityName(damage))}</kbd>`,
     cups: () => '<i></i><i></i>',
     waterwheel: () => '<i class="sails"><i></i><i></i></i>',
     gift: () => '<i class="bloom"></i>',
@@ -133,7 +133,7 @@ class StoryPanel extends HTMLElement {
       ${sky()}
       ${isCity ? skyline() : ''}
       <i class="earth">${isCity ? '' : flowers(95, 21, 80)}</i>
-      ${props[scene].split(' ').map(prop).join('')}
+      ${props[scene].split(' ').map((kind) => prop(kind, w.damage)).join('')}
       <i class="cast">
         ${roles
           .map((roleStr) => {

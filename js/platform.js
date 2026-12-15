@@ -1,3 +1,14 @@
+// Most mobile browsers require a user gesture and fullscreen before locking.
+export async function preferLandscape() {
+  if (!matchMedia('(pointer: coarse)').matches || !screen.orientation?.lock) return
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.()
+    await screen.orientation.lock('landscape')
+  } catch {
+    // The portrait layout stays playable when locking is unavailable.
+  }
+}
+
 const melody = [0, 4, 7, 9, 7, 4, 2, 0, 4, 7, 12, 11, 7, 4, 2, -3]
 const cues = {
   walk: [112, 0.05],

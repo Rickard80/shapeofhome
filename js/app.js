@@ -14,7 +14,7 @@ import {
   CLICK,
   DIRECTIONS,
 } from './simulation.js'
-import { Soundtrack } from './platform.js'
+import { preferLandscape, Soundtrack } from './platform.js'
 import { checkpoint, openProfile, shapes } from './save.js'
 import { scenes } from './story.js'
 import './stage.js'
@@ -76,6 +76,8 @@ const keys = new Map([
   ['KeyW', 3],
 ])
 const frameTime = 1000 / TICKS_PER_SECOND
+// Allow 1 ms for rounded frame timestamps. Still deduct a full tick to avoid drift.
+const tickThreshold = frameTime - 1
 
 class HomeJourney extends HTMLElement {
   music = new Soundtrack()
@@ -122,7 +124,7 @@ class HomeJourney extends HTMLElement {
     this.confirm.addEventListener(
       'close',
       () => {
-        if (this.confirm.returnValue === 'new') this.start(checkpoint())
+        if (this.confirm.returnValue === 'new') this.beginJourney(checkpoint())
       },
       options,
     )
@@ -157,6 +159,7 @@ class HomeJourney extends HTMLElement {
     )
     this.last = performance.now()
     this.frame = requestAnimationFrame((time) => this.loop(time))
+    this.setAttribute('ready', '')
   }
 
   disconnectedCallback() {
@@ -204,6 +207,11 @@ class HomeJourney extends HTMLElement {
     this.start({ ...record, seen: record.stage })
   }
 
+  beginJourney(record) {
+    preferLandscape()
+    this.start(record)
+  }
+
   start(record) {
     this.inspection = null
     history.replaceState(null, '', '#journey')
@@ -242,11 +250,11 @@ class HomeJourney extends HTMLElement {
 
   play() {
     this.story = null
+    this.freeze()
     this.view = document.createElement('stage-view')
     this.view.configure(this.world)
     this.main.replaceChildren(this.view)
     this.store({ ...this.record, seen: this.world.stage })
-    this.freeze()
   }
 
   resolveStage() {
@@ -314,7 +322,7 @@ class HomeJourney extends HTMLElement {
       return
     }
     if (cls.contains('traveller') && button.closest('title-screen').giggle()) this.music.giggle()
-    if (cls.contains('play')) this.start(this.record ?? checkpoint())
+    if (cls.contains('play')) this.beginJourney(this.record ?? checkpoint())
     if (cls.contains('new')) {
       this.confirm.returnValue = ''
       this.confirm.showModal()
@@ -331,7 +339,7 @@ class HomeJourney extends HTMLElement {
     if (cls.contains('full')) {
       const task = document.fullscreenElement
         ? document.exitFullscreen()
-        : document.documentElement.requestFullscreen?.()
+        : document.documentElement.requestFullscreen?.().then(preferLandscape)
       task?.catch(() => this.notice('Fullscreen unavailable.'))
     }
     if (cls.contains('pause')) this.togglePause()
@@ -355,7 +363,7 @@ class HomeJourney extends HTMLElement {
       if (this.story && !this.after && code === 'Escape') this.play()
       if (code === 'Enter' || code === 'Space') {
         if (this.story) this.advance()
-        else this.start(this.record ?? checkpoint())
+        else this.beginJourney(this.record ?? checkpoint())
       }
     } else if (code === 'Escape' && this.inspection) this.stopInspection()
     else if (keys.has(code)) this.direction(code, keys.get(code))
@@ -375,9 +383,8 @@ class HomeJourney extends HTMLElement {
     this.view.paint(this.world, true, { plan: this.plan })
   }
 
-  animateInspection(delta) {
-    this.elapsed += delta
-    while (this.elapsed >= frameTime) {
+  animateInspection() {
+    while (this.elapsed >= tickThreshold) {
       this.elapsed -= frameTime
       stepInspection(this.inspection)
       // Let firing patterns continue so a preview loop never cuts off a volley.
@@ -436,11 +443,13 @@ class HomeJourney extends HTMLElement {
   }
 
   togglePause() {
-    this.inspection = null
     if (!this.paused || this.plan) this.freeze()
-    else this.paused = false
+    else {
+      this.inspection = null
+      this.paused = false
+      this.view.paint(this.world, false)
+    }
     this.music.cue('pause')
-    this.view.paint(this.world, this.paused)
   }
 
   commit() {
@@ -461,33 +470,43 @@ class HomeJourney extends HTMLElement {
     }
   }
 
+  animateWorld(time) {
+    const w = this.world
+    while (this.elapsed >= tickThreshold && !w.done) {
+      this.elapsed -= frameTime
+      let dir
+      if (!w.move) {
+        dir = this.buffer ?? [...this.held.values()].at(-1)
+        this.buffer = null
+      }
+      const shots = w.shots.length
+      const damage = w.damage
+      step(w, dir)
+      if (w.shots.length > shots) this.music.cue('shot')
+      if (w.move?.elapsed === 1 && !w.move.dash) this.music.cue('walk')
+      this.cues()
+      if (w.damage !== damage) {
+        this.impactUntil = time + 85
+        break
+      }
+    }
+    this.view.paint(w, false)
+    this.resolveStage()
+  }
+
   loop(time) {
+    this.frame = requestAnimationFrame((next) => this.loop(next))
     const delta = Math.min(100, time - this.last)
     this.last = time
     const w = this.world
     if (!document.hidden) this.music.music(w?.stage ?? 1, w?.damage ?? 0)
-    if (this.inspection) this.animateInspection(delta)
-    else if (this.view && !this.paused && time >= this.impactUntil) {
-      this.elapsed += delta
-      while (this.elapsed >= frameTime && !w.done) {
-        this.elapsed -= frameTime
-        const dir = this.buffer ?? [...this.held.values()].at(-1)
-        if (!w.move) this.buffer = null
-        const shots = w.shots.length
-        const damage = w.damage
-        step(w, dir)
-        if (w.shots.length > shots) this.music.cue('shot')
-        if (w.move?.elapsed === 1 && !w.move.dash) this.music.cue('walk')
-        this.cues()
-        if (w.damage !== damage) {
-          this.impactUntil = time + 85
-          break
-        }
-      }
-      this.view.paint(w, false)
-      this.resolveStage()
-    }
-    this.frame = requestAnimationFrame((next) => this.loop(next))
+    const playing = this.view && !this.paused && time >= this.impactUntil
+    if (!playing && !this.inspection) return
+
+    this.elapsed += delta
+    if (this.elapsed < tickThreshold) return
+    if (this.inspection) this.animateInspection()
+    else this.animateWorld(time)
   }
 }
 const profile = await openProfile().catch(() => null)

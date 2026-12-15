@@ -1,4 +1,4 @@
-import { actor, cottage, repeat, drift, flowers, seedFor } from './art.js'
+import { abilityName, actor, controlLabel, cottage, repeat, drift, flowers, seedFor } from './art.js'
 import { enemies, sources, ready, abilityReady, canPlan, CLICK } from './simulation.js'
 
 export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
@@ -73,7 +73,15 @@ function ground(w) {
 }
 
 function position(el, obj) {
+  if (el.x === obj.x && el.y === obj.y) return
+  el.x = obj.x
+  el.y = obj.y
   el.style.transform = `translate3d(${obj.x * 100}%,${obj.y * 100}%,0)`
+}
+
+function setPressed(button, pressed) {
+  const value = String(pressed)
+  if (button.getAttribute('aria-pressed') !== value) button.setAttribute('aria-pressed', value)
 }
 
 function icon(obj, w) {
@@ -165,14 +173,15 @@ export class StageView extends HTMLElement {
       this.nodes.set(key, node)
     }
     if (inspectable) {
-      node.disabled = !this.hasAttribute('paused')
-      node.setAttribute('aria-pressed', String(obj.id === this.selectedId))
+      node.toggleAttribute('disabled', !this.hasAttribute('paused'))
+      setPressed(node, obj.id === this.selectedId)
     }
     node.live = true
     const version = obj.kind === 'hero' ? `hero-${w.damage}-${w.triangleHits}` : obj.kind
     if (node.version !== version) {
       node.innerHTML = icon(obj, w)
       node.version = version
+      if (obj.kind === 'hero') node.style.setProperty('--hue', colors[Math.min(w.damage - 3, 6)] ?? '#ffbf30')
     }
     position(node, obj)
     const cls = `piece ${category} ${stateOf(obj, w)}${layerStr === 'preview' ? ' preview' : ''}`
@@ -183,12 +192,14 @@ export class StageView extends HTMLElement {
       node.style.setProperty('--reach', obj.length + 'em')
     }
     if (obj.kind === 'hero') {
-      const [dx, dy] = w.facing
-      node.style.setProperty('--angle', Math.atan2(dy, dx) + 'rad')
-      node.style.setProperty('--look', dx)
-      node.style.setProperty('--hue', colors[Math.min(w.damage - 3, 6)] ?? '#ffbf30')
-      node.style.setProperty('--charge', 1 - w.charge / (CLICK * 2))
-      node.style.setProperty('--lift', w.move?.dash ? Math.sin((Math.PI * w.move.elapsed) / CLICK) : 0)
+      if (node.facing !== w.facing) {
+        const [dx, dy] = w.facing
+        node.style.setProperty('--angle', Math.atan2(dy, dx) + 'rad')
+        node.style.setProperty('--look', dx)
+        node.facing = w.facing
+      }
+      if (w.charge) node.style.setProperty('--charge', 1 - w.charge / (CLICK * 2))
+      if (w.move?.dash) node.style.setProperty('--lift', Math.sin((Math.PI * w.move.elapsed) / CLICK))
     }
     if (obj.kind === 'wind' || obj.kind === 'sentinel')
       node.style.setProperty('--angle', Math.atan2(obj.b, obj.a) + 'rad')
@@ -282,9 +293,9 @@ class StageControls extends HTMLElement {
         <button class="keys" data-dir="3" aria-label="Move up">↑</button>
         <button class="keys" data-dir="1" aria-label="Move down">↓</button>
         <button class="keys" data-dir="0" aria-label="Move right">→</button>
-        ${w.stage >= 4 && w.stage < 20 ? '<button class="ability" aria-label="Use ability">Shift</button>' : ''}
-        <button class="pause" aria-label="Resume"><i></i><span>Space</span></button>
-        <button class="commit" aria-label="Confirm step" hidden>Enter</button>
+        ${w.stage >= 4 && w.stage < 20 ? '<button class="ability" aria-label="Use ability"></button>' : ''}
+        <button class="pause" aria-label="Resume"><i></i><span class="key-label">Space</span></button>
+        <button class="commit" aria-label="Confirm step" hidden>${controlLabel('Enter', 'confirm')}</button>
       </nav>`
     this.pause = this.querySelector('.pause')
     this.commit = this.querySelector('.commit')
@@ -296,20 +307,21 @@ class StageControls extends HTMLElement {
     this.pause.classList.toggle('cancel', !!plan)
     const label = plan ? 'Cancel prediction' : isPaused ? 'Resume' : 'Pause'
     if (this.pause.getAttribute('aria-label') !== label) this.pause.setAttribute('aria-label', label)
-    this.commit.hidden = !plan?.future
-    if (this.ability) {
-      this.ability.disabled = isPaused && (!planning || !abilityReady(w))
-      if (planning) this.ability.setAttribute('aria-pressed', String(!!plan?.useAbility))
-      else this.ability.removeAttribute('aria-pressed')
-      const state = w.cooldown ? 'cooling' : w.charge ? 'loading' : ''
-      const name = w.damage < 2 ? 'dash' : w.damage === 2 ? 'push' : 'destroy'
-      const cls = 'ability ' + state + ' ' + name
-      if (this.ability.className !== cls) {
-        this.ability.className = cls
-        this.ability.setAttribute('aria-label', name)
-      }
-    }
+    this.commit.toggleAttribute('hidden', !plan?.future)
     this.toggleAttribute('can-plan', planning)
+    if (!this.ability) return
+
+    this.ability.toggleAttribute('disabled', isPaused && (!planning || !abilityReady(w)))
+    if (planning) setPressed(this.ability, !!plan?.useAbility)
+    else this.ability.removeAttribute('aria-pressed')
+    const state = w.cooldown ? 'cooling' : w.charge ? 'loading' : ''
+    const name = abilityName(w.damage)
+    const cls = 'ability ' + state + ' ' + name
+    if (this.ability.className !== cls) this.ability.className = cls
+    if (this.ability.getAttribute('aria-label') !== name) {
+      this.ability.setAttribute('aria-label', name)
+      this.ability.innerHTML = controlLabel('Shift', name)
+    }
   }
 }
 customElements.define('stage-controls', StageControls)

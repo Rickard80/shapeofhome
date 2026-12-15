@@ -11,6 +11,16 @@ export function heroShape(damage) {
   return damage >= 3 ? 'triangle' : damage === 2 ? 'square' : 'circle'
 }
 
+export function abilityName(damage) {
+  return damage < 2 ? 'dash' : damage === 2 ? 'push' : 'destroy'
+}
+
+const actionIcons = { dash: '💨', push: '✋', destroy: '💥', pause: '⏸︎', confirm: '✓' }
+
+export function controlLabel(key, action) {
+  return `<span class="key-label">${key}</span><span class="touch-icon" aria-hidden="true">${actionIcons[action]}</span>`
+}
+
 export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0 } = {}, moodStr = '') {
   const shapeStr = roleStr === 'mentor' ? 'square' : roleStr === 'guard' ? 'triangle' : 'circle'
   const formStr = roleStr === 'hero' ? heroShape(damage) : shapeStr
@@ -41,7 +51,8 @@ export function flowers(count, seed, height = 100) {
   return repeat(count, () => {
     const bottom = random() * height
     const size = (0.3 + random()) * (1.3 - (bottom / height) * 0.8)
-    return `<i class="bloom tint${Math.floor(random() * 6)}" style="left:${random() * 100}%;bottom:${bottom}%;font-size:${size}em;rotate:${random() * 50 - 25}deg;animation-delay:-${random() * 5}s"></i>`
+    const sizeClass = size >= 0.85 ? ' large' : ''
+    return `<i class="bloom tint${Math.floor(random() * 6)}${sizeClass}" style="left:${random() * 100}%;bottom:${bottom}%;font-size:${size}em;rotate:${random() * 50 - 25}deg;animation-delay:-${random() * 5}s"></i>`
   })
 }
 

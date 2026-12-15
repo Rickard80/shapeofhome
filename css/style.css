@@ -1,7 +1,7 @@
-@import 'world.css';
 @import 'cast.css';
 @import 'stage.css';
 @import 'story.css';
+@import 'mobile.css';
 
 :root {
   --ink: #193f46;
