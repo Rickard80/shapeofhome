@@ -44,7 +44,7 @@ Movement is smooth along four directions on an invisible grid. Hold to keep walk
 | What the player needs to know | Wordless cue | What happens when they act |
 | --- | --- | --- |
 | Where am I going? | A large animated ring contracts around the destination on the paused opening. | Use a real door indoors, a path through trees, a bridge, a waiting person, a lift or a machine socket. |
-| What comes first? | If locked, the ring travels to the first required person or switch. Keep a single strong ring. Show the obstruction at the destination. | Finish a move on the marked tile. Flying over it leaves the ring in place. A large checkmark stays where a rescued person stood. |
+| What comes first? | If locked, the ring starts on the first required person or switch. The ring keeps pulsing and moving between targets during pause. Show the obstruction at the destination. | Finish a move on the marked tile. Flying over it leaves the ring in place. A large checkmark stays where a rescued person stood. |
 | What did that change? | Match a switch to a visible latch. Give a plate a broad raised pedal silhouette. | A switch sinks and a latch pulls back. Light the next switch. A plate can latch in any order under the hero or a crate. It stays down. A follower alone cannot press it. |
 | Can I leave? | When the last requirement clears, open the way and repeat the large ring at the destination. | Reaching it with the hero finishes the crossing. An early visit to a blocked destination repeats the missing objective cue. |
 | Where would I restart? | Briefly show the stage entrance as the camera settles after a retry. | Only a stage entrance is a saved checkpoint. Switches, plates and rescue checks belong to this attempt. |
@@ -114,6 +114,8 @@ Apply both conditions to each row of the [reviewer’s ratings](shape-of-home-ra
 | Bouncing shots | 2/3 | The Tower uses fixed mirrors only. |
 | Returning shots | 2/4 | The Aqueduct sends a straight shot through paired portals. |
 
+Teach obstacles that players will use again. When two obstacles call for the same action and produce the same result, reuse the familiar one.
+
 **Build around eight** with fun 3–4 and difficulty 3–4. Each gets a clear first problem before appearing alongside other threats.
 
 | Teaching priority | Score | First problem | Later proof of understanding |
@@ -136,7 +138,7 @@ Every player must use Dash. The first time the hero gains Force, play F1 and F2 
 Keep the world that triggered a lesson suspended. Play the lesson in a separate space with only the new power available. Give each obstacle the full width of the crossing. No enemy, second route, timed bypass or other power can solve it. A demonstration never completes the task. The player has to reach the far side. In ordinary levels, retain alternate routes for a mid-crossing change of form.
 
 ```text
-9    .H.~~..~SLE   ~ river       H hero   E destination   S switch   L locked rock
+9    .H.~~..~BDE   ~ river       H hero   E destination   B bell   D drawbridge
 F1   ##..#####     # solid wall  . floor
      .H.C...E.     C crate
 F2   .H.C.O.E.     O pit
@@ -147,7 +149,7 @@ These are walkable strips with impassable borders. Only F1 has two rows. Enlarge
 
 | Stage | What the player sees | Required action and feedback |
 | --- | --- | --- |
-| **9 · Warrior’s Garden** | The green warrior looks across a two-tile river. A leap silhouette reaches the far bank. The hero is still a circle because permanent damage starts later. | Step right to the brink. Dash right three tiles. Gather the warrior, walk to the next brink and Dash again. The rock shortens the second leap to two tiles. Landing on the switch retracts the rock. A normal step stops at either gap. |
+| **9 · Warrior’s Garden** | The green warrior looks across a two-tile river. A leap silhouette reaches the far bank. The hero is still a circle because permanent damage starts later. | Step right to the brink. Dash right three tiles. Gather the warrior, walk to the next brink and Dash again. The raised drawbridge shortens the second leap to two tiles. Landing on the bell lowers the bridge. A normal step stops at either gap. |
 | **F1 · Storehouse** | A crate blocks a narrow passage. A two-tile recess directly above the hero’s approach and the crate leaves room for both to move sideways. | Face the crate, use Force to grab it, move up together, release it in the recess and walk back down. A straight shove leaves the box in the way. Let the player pull it back or restart this room. |
 | **F2 · Missing Span** | The same crate sits one floor tile before a pit. The opposite bank is empty. The demonstration ends before the box falls. | Grab the crate and push twice. It drops, the grip releases and the top settles flush with the path. Walk over the new bridge. There is no space to take the crate around the pit. |
 | **S1 · The Breach** | A cracked slab seals the corridor. Its split matches the one on the hero’s transformation panel. No charger or other moving object is present. | Approach within two tiles, face the slab and activate Shatter. Hold the facing through the charge. The crack widens and the slab breaks on release. Walk through. A miss leaves the slab intact for another try. |
@@ -166,8 +168,8 @@ Give the player a small world worth saving. The first return is playable, unhurr
 | --- | --- | --- |
 | 1 | Sleeping Quarters | Wake, tie on the red scarf and walk in a straight line to the only door. No turns, hazards, switches or powers. |
 | 2 | Village | Turn between familiar neighbours. Each answers the approach with a giggle and a bounce. Find a distressed parent at the orchard path. Establish the river, the parent and the hero’s home in one view. |
-| 3 | Orchard | See the raised bridge before the switch. Try the locked crossing or follow the ring to the single muddy lever. Watch its rope lower the bridge. Cross to the orchard path. |
-| 4 | Rabbit Hole | A ball rolls into a swirling hole. The boy follows and vanishes. See the ball emerge across a ravine. Walk into the only matching hole to reach the far bank. |
+| 3 | Orchard | Follow the ring to the bell. Step onto it and watch the connected drawbridge lower. Cross to the orchard path. |
+| 4 | Rabbit Hole | A ball drops into one portal and bounces out of the other. The hero watches the boy jump through, pick up the ball and run off to the right. Follow him across the ravine. |
 | 5 | Twin Wells | Two pairs link three banks. Match the rims to reach the boy’s ball. An exploratory trip to the wrong bank always has a way back. |
 | 6 | Stream | Find the boy playing with a blue mechanical diamond. Reach him to trigger the wave, pickup checkmark and new destination. Round a bend together. |
 | 7 | The Way Back | Guide the boy through an orchard patrol lane and a portal. Keep walking until he clears the lane. Watch both emerge together beside the village path. |
@@ -181,7 +183,7 @@ The warrior appears to be the stronger companion. Let the player discover why he
 
 | # | Stage | What the player sees and does |
 | --- | --- | --- |
-| 9 | Warrior’s Garden | Complete the [required Dash crossing](#required-power-stages). The warrior gathers on landing. A rock beyond a second narrow gap shows how solid obstacles shorten a jump. |
+| 9 | Warrior’s Garden | Complete the [required Dash crossing](#required-power-stages). The warrior gathers on landing. A raised drawbridge beyond a second narrow gap shows how solid obstacles shorten a jump. |
 | 10 | Outpost | Among square warriors a cheerful circle gets caught twice by a sentinel. First a crack, then corners. Watch the same lane from cover before crossing it with the scarred warrior. The first real danger begins here. |
 | 11 | Stepping Stones | Cross two gaps around a sentinel lane. A shot passes through the middle while the party waits safely. Jump together if the warrior is still present. After a transformation use a bridge or the long way around. |
 | 12 | Shrine | Two bells release a stone bridge in sequence. The nearer bell is silent until the far one rings. Read the changing marker and return through the open passage. |
@@ -245,8 +247,8 @@ Use **Kishōtenketsu** within a board or across several short ones. **Ki** intro
 
 **What could be misread?** A closed path can look like scenery. Two switches can look interchangeable.
 
-- **Ki.** Start on the near bank facing a raised bridge. Frame its latch and the single lever in one view. The opening ring travels along the rope to the lever.
-- **Shō.** The player walks onto the lever. It sinks and pulls the latch open. The bridge drops and the ring returns to the far bank. Let the player cross without any pressure.
+- **Ki.** Start on the near bank facing a raised bridge. Show the rope connecting the bridge to a single bell. The ring marks the bell.
+- **Shō.** The player walks onto the bell. A checkmark appears, the bridge drops and the ring moves to the far bank. In the Garden, the player lands on the same kind of bell with Dash.
 - **Ten.** At the Shrine, put a silent bell beside the start and a ringing bell across a courtyard. The near bell cannot move its catch yet. Landing on the far switch draws back one bar, checks off that bell and wakes the near one.
 - **Ketsu.** The player returns to the near bell and opens the bridge. Dashing over a bell leaves it lit. Use the same handoff between the three controls in the city.
 
@@ -282,7 +284,7 @@ EC.X.H...     H hero, C charger, E exit
 
 | Stage and misunderstanding | Introduction and development | Twist and player’s conclusion |
 | --- | --- | --- |
-| **Garden** · Dash always lands exactly three tiles away | Give the first jump a clear landing three tiles ahead. Compress the character against the ground, then gather both travellers on landing. | Put a switch across a one-tile pit and a rock just beyond the switch. From the brink the rock limits the jump to two tiles. Leave space to back up and try again. |
+| **Garden** · Dash always lands exactly three tiles away | Give the first jump a clear landing three tiles ahead. Compress the character against the ground, then gather both travellers on landing. | Put a bell across a one-tile pit and a raised drawbridge just beyond the bell. From the brink the bridge limits the jump to two tiles. Leave space to back up and try again. |
 | **Stepping Stones** · Losing Dash strands the traveller | Make the long way around visible from the start. In the Force example a crate settles flush with a pit. | The second gap is reversed. The player chooses a takeoff, a crate approach or a walking route. Never put the only return behind a destructible crate. |
 | **Forest** · Breaking sight stops pursuit instantly | From safety, show a hunter tracking a stand-in. When a tree cuts the sightline, leave the last sighting marked. | Put the first hiding corner on the hunter’s search path. The player moves deeper behind cover, waits for it to turn home and crosses behind it. |
 | **Watermill** · Arrows force one-way travel | A broad current sweeps the idle traveller into a safe pocket. The only path out goes against the arrows. | A second flow bends a slow shot. The player steers across it and waits on dry land. |

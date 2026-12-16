@@ -41,23 +41,64 @@ stage-view.bedroom, .morning .shot, .tie .shot {
   border-radius: 1em;
   box-shadow: inset .07em .07em #e49952;
 }
+.bedroom .room {
+  background: linear-gradient(transparent 38%, #855043 38% 40%, #aa6144 40% 41%, #734338 41%);
+}
+.bedroom .bed {
+  bottom: 59%;
+  left: 17%;
+  width: min(3em, 21vw);
+}
+.bedroom .windowpane { font-size: .78em; }
+.bedroom .bed::after {
+  content: '';
+  position: absolute;
+  inset: 100% .08em auto;
+  height: .42em;
+  border-inline: .19em solid #602e28;
+  box-shadow: 0 .11em .095em -.04em #48242699;
+}
+.bedroom .field {
+  --cell: min(var(--board-width, 86vw) / var(--cols), 28dvh);
+  top: 61%;
+  margin-top: 0;
+}
 .bedroom .ground {
-  background: repeating-linear-gradient(90deg, #e7af6e 0 .94em, #cf905d .94em 1em);
-  --edge: #8d5039;
-  --shade: #523137;
+  background: none;
+  box-shadow: none;
 }
 .bedroom .terrain {
-  inset: 14% 21% 6% 8%;
+  inset: 36% 21% 6% 1%;
   background: #c26245;
   border: .08em double #f9cb6f;
   border-radius: 1em;
 }
 .bedroom .fleck { display: none; }
-.bedroom[paused] .pause, .bedroom:not([paused]) [data-dir="0"] {
-  animation: teach 1s ease-in-out infinite alternate;
-  background: var(--honey);
+.bedroom[paused] .checkpoint-ring { visibility: hidden; }
+.bedroom:not([paused]) .start-prompt { display: none; }
+stage-controls .start-prompt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-size: min(4.5vw, 6vh, 52px);
+  padding: 0;
+  background: linear-gradient(#ffe892, var(--honey));
+  width: 4.8em;
+  height: 4.8em;
+  border-radius: 50%;
+  border: .2em solid #fffbd9;
+  box-shadow: 0 0 0 .1em #b8641a, 0 0 .85em .28em #ffd14c, inset 0 -.16em #eca337;
+  align-content: center;
+  gap: .22em;
+  font-weight: 850;
 }
-@keyframes teach { to { box-shadow: 0 0 0 .4em #fff6bf70, 0 0 1em #ffdd6b; } }
+.start-prompt i {
+  position: relative;
+  width: 1.36em;
+  height: 1.48em;
+  translate: 8% 0;
+}
 stage-controls .restart {
   position: fixed;
   top: calc(2 * var(--gap));
@@ -149,8 +190,6 @@ stage-controls .restart {
   0%, 32% { translate: var(--from-x) var(--from-y); }
   100% { translate: 0; }
 }
-[paused] .piece.checkpoint-ring, [paused] .piece.checkpoint-ring i,
-[paused] .piece.portal i { animation-play-state: running; }
 .piece.portal i {
   background: radial-gradient(circle, #301654 28%, transparent 59%),
     repeating-conic-gradient(#6244ba 0 20deg, #d0a6ff 20deg 35deg);
@@ -182,24 +221,18 @@ stage-controls .restart {
   box-shadow: 0 .04em #ffe2a2;
 }
 [unlocked] .rope { opacity: .35; }
-.piece.lever i, .piece.bell i {
+.piece.bell i {
   background: #906246; border-radius: 44%; inset: 42% 5% 11%;
   box-shadow: 0 .08em #633e31;
 }
-.lever i::before, .bell i::before {
+.bell i::before {
   content: ''; position: absolute;
-  inset: -76% 38% 25%;
-  rotate: -25deg; background: #684536;
-  border-radius: 30%; transform-origin: bottom;
+  inset: -82% 17% 32%;
+  border-radius: 55% 55% 12% 12%;
+  background: #697280;
+  transform-origin: bottom;
   transition: rotate .3s;
 }
-.lever i::after {
-  content: ''; position: absolute; inset: -85% 50% 102% 6%;
-  background: #ff7248; border: .04em solid #fff4ad; border-radius: 50%;
-}
-.lever.active i::before { rotate: 28deg; }
-.lever.active i::after { translate: .4em .12em; }
-.bell i::before { inset: -82% 17% 32%; rotate: 0deg; border-radius: 55% 55% 12% 12%; background: #697280; }
 .bell.warning i::before { background: #ffbf3a; box-shadow: 0 0 .18em #fff2a1; animation: chime .55s infinite alternate; }
 @keyframes chime { to { rotate: 18deg; } }
 .goal.rescued i, .goal.bell.active i, .goal.switch.active i::after {
@@ -273,39 +306,107 @@ stage-controls .restart {
 }
 .prop.gem { top: 63%; width: 9em; height: 11em; filter: drop-shadow(0 .15em #193456); }
 .prop.banks, .prop.rims, .prop.channels, .prop.chase, .prop.partition, .prop.branch,
-.prop.ricochet, .prop.chimes, .prop.bridgework {
+.prop.ricochet, .prop.chimes {
   width: 8em;
   height: 3em;
   font-size: min(11vw, 18dvh);
   top: 51%;
 }
-.banks::before {
-  content: ''; position: absolute; inset: 24% 37% -80%;
-  background: linear-gradient(90deg, #459db1, #98dfda, #4492ac);
-  border-inline: .12em solid #957653; transform: perspective(4em) rotateX(24deg);
+.chapter-rabbit .earth { height: 66%; }
+.chapter-rabbit .brook {
+  top: 49.5%;
+  height: 51%;
+  left: 50%;
+  translate: -50% 0;
+  width: min(31vw, 49dvh);
 }
 .banks .portal, .rims .portal, .well .portal {
   top: 1.55em; left: 1.5em; scale: 1.3 .68;
 }
 .banks .portal + .portal { left: 5.5em; }
+/* Both panels share the landing point. Move the child and ball together after pickup. */
+.banks > .child, .banks .far-bank, .banks > .toyball { z-index: 4; }
 .banks .child { bottom: .95em; left: 0; }
 .banks .toyball { bottom: 1em; left: 1em; width: .56em; height: .56em; }
-.roll .toyball { animation: roll-in 1.8s .25s ease-in both; }
-@keyframes roll-in { 65% { scale: 1; } to { translate: .78em .19em; scale: 0; rotate: 240deg; } }
-.vanish .toyball { display: none; }
-.vanish .child { animation: jump-in 1.8s .2s ease-in-out both; }
+.banks .far-bank { inset: 0; }
+.far-bank .toyball { left: 6.95em; rotate: 220deg; }
+.far-bank .child { left: 6.05em; }
+.vanish .far-bank::after {
+  content: '';
+  position: absolute;
+  left: 6.76em;
+  bottom: 1.24em;
+  width: .18em;
+  height: .2em;
+  background: #ffa35c;
+  border: .024em solid #57302a;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .banks {
+    --transfer: 1.5s;
+    --fade: .35s;
+    --run: 3.25s;
+  }
+  .roll .banks > .toyball {
+    animation: roll-in 1.6s .25s ease-in both, portal-out var(--fade) var(--transfer) linear both;
+  }
+  .roll .far-bank .toyball {
+    animation: bounce-out 1.4s var(--transfer) both, portal-in var(--fade) var(--transfer) linear both;
+  }
+  .vanish .banks > .child {
+    animation: jump-in 1.65s .2s ease-in-out both, portal-out var(--fade) var(--transfer) linear both;
+  }
+  .vanish .far-bank .child {
+    animation: jump-out 1.65s var(--transfer) both, portal-in var(--fade) var(--transfer) linear both;
+  }
+  .vanish .far-bank .toyball { animation: pick-up .43s 2.67s ease-in-out both; }
+  .vanish .far-bank::after { animation: reach-ball .5s 2.6s ease-in-out both; }
+  .vanish .far-bank {
+    animation: run-right 1s var(--run) ease-in both, skip-step .24s var(--run) ease-in-out 4;
+  }
+  .far-bank .shoe { animation: portal-stride .24s var(--run) linear 4; }
+  .far-bank .shoe.other { animation-delay: calc(var(--run) + .12s); }
+}
+@keyframes portal-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes portal-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes roll-in {
+  0% { translate: 0; rotate: 0deg; }
+  76% { translate: .67em 0; rotate: 140deg; scale: 1; }
+  100% { translate: .72em .33em; rotate: 200deg; scale: .3; }
+}
+@keyframes bounce-out {
+  0% { translate: -1.23em .33em; scale: .3; rotate: 0deg; animation-timing-function: ease-out; }
+  37% { translate: -.86em -1em; scale: 1; animation-timing-function: ease-in; }
+  64% { translate: -.5em 0; animation-timing-function: ease-out; }
+  81% { translate: -.25em -.23em; animation-timing-function: ease-in; }
+  100% { translate: 0; rotate: 220deg; }
+}
 @keyframes jump-in {
   38% { transform: translate(.9em,0) scale(1.11,.8); }
   62% { transform: translate(1.35em,-.56em) rotate(12deg); }
-  100% { transform: translate(1.5em,.4em) scale(.01); opacity: 0; }
+  100% { transform: translate(1.5em,.1em) scale(.24); }
 }
-.emerge .toyball { left: 5.72em; animation: bounce-out 1.4s ease-out both; }
-@keyframes bounce-out {
-  from { translate: 0 .25em; scale: .1; }
-  37% { translate: .33em -1.02em; scale: 1; }
-  60% { translate: .57em 0; }
-  78% { translate: .8em -.3em; }
-  to { translate: 1em 0; rotate: 220deg; }
+@keyframes jump-out {
+  0% { transform: translate(-.55em,.1em) scale(.24); animation-timing-function: ease-out; }
+  32% { transform: translate(-.32em,-.62em) rotate(9deg); animation-timing-function: ease-in; }
+  56% { transform: scale(1.1,.84); }
+  65% { transform: none; }
+  78% { transform: rotate(17deg) scale(1.03,.86); }
+  100% { transform: rotate(6deg); }
+}
+@keyframes reach-ball {
+  from { opacity: 0; translate: -.07em .05em; }
+  25% { opacity: 1; translate: .17em .2em; }
+  to { opacity: 1; translate: 0; }
+}
+@keyframes pick-up { to { translate: -.18em -.21em; rotate: 160deg; } }
+@keyframes run-right { to { translate: calc(50vw - 1.8em) 0; } }
+@keyframes skip-step { 50% { transform: translateY(-.11em); } }
+@keyframes portal-stride { 50% { translate: 38% -38%; rotate: 18deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .roll .banks > .toyball, .vanish .banks > .child { display: none; }
+  .vanish .far-bank .toyball { translate: -.18em -.21em; }
 }
 .rims .portal { top: .1em; }
 .rims .portal:nth-child(n+3) { left: 5.5em; }
@@ -322,9 +423,8 @@ stage-controls .restart {
   52% { translate: 5em 0; scale: 1; }
   100% { translate: 5em 2.4em; }
 }
-.bridgework .lever, .chimes .bell { left: 2em; }
-.bridgework .drawbridge, .chimes .bell + .bell { left: 5em; }
-.bridgework::before { content:''; position:absolute; inset: .51em 2.3em auto; height: .06em; background: #754d33; }
+.chimes .bell { left: 2em; }
+.chimes .bell + .bell { left: 5em; }
 .reunion .performer:has(.child) { animation: embrace 1.7s ease-out both; }
 @keyframes embrace {
   from { translate: -90% 0; }
@@ -549,11 +649,11 @@ stage-controls .restart {
   .training .practice .prompt { left: 10%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .roll .toyball, .vanish .child, .leave .performer:last-child, .partition .guard, .partition .fragile,
+  .leave .performer:last-child, .partition .guard, .partition .fragile,
   .spoke .bullet, .channels .bullet, .chase .runner, .branch .bullet, .ricochet .bullet {
     animation: none;
   }
-  .vanish .child, .leave .performer:last-child { translate: 1.48em .2em; scale: .6; }
+  .leave .performer:last-child { scale: .6; }
   .leave .performer:last-child { translate: 0 .2em; }
   .channels .bullet { translate: 5em 1em; }
   .spoke .bullet { translate: 2.25em; }
@@ -563,14 +663,6 @@ stage-controls .restart {
   .partition .fragile { opacity: .6; rotate: 20deg; }
   .motor .key-stone { translate: -120% 0; }
   .driven .key-stone { translate: 0; }
-}
-.bedroom .bed { bottom: 65%; }
-.bedroom .windowpane { font-size: .78em; }
-.piece.lock > i {
-  inset: 3% 6% 12%;
-  background: linear-gradient(135deg,#d9d3ac 20%,#969484 21% 68%,#615e5d 69%);
-  box-shadow: 0 .11em #64545a;
-  border-radius: 48% 40% 25% 35%;
 }
 .piece.source.ring.warning::after {
   content: '';
@@ -594,6 +686,8 @@ stage-controls .restart {
 @media (orientation: portrait) {
   .prop.cups { bottom: 15vh; }
   .prop.banks { top: 65%; }
+  .chapter-rabbit .earth { height: 55%; }
+  .chapter-rabbit .brook { top: 60.5%; height: 40%; }
   .together .windtrail { top: 40%; font-size: 5.3em; }
   .prop.impact { top: 69%; }
 }
@@ -670,8 +764,7 @@ stage-controls .restart {
   .blackout .shot, .darkcity .shot { filter: brightness(.62); }
   .blackout .skyline i { background: #223751; }
   .prop.train, .refill .flow, .bar .beam, .ricochet .bullet i, .pursuit .actor, .pursuit .target,
-  .emerge .toyball, .prop.banks .child, .volley .bullet { animation: none; }
-  .emerge .toyball { translate: .82em -.65em; }
+  .prop.banks .child, .volley .bullet { animation: none; }
   .ricochet .bullet i { background: transparent; border-color: white; }
   .pursuit .soldier { translate: 4em -1.7em; }
   .volley .bullet { translate: -48vw 0; }
@@ -702,10 +795,10 @@ stage-controls .restart {
   transform: scale(calc(.65 + var(--progress)));
   box-shadow: inset 0 0 .11em #6635d4, 0 0 .11em #6635d4;
 }
-.emerge .performer:only-child {
+.vanish .performer:only-child {
   font-size: min(13vw, 23vh);
   margin-right: 77%;
 }
 @media (orientation: portrait) {
-  .emerge .performer:only-child { margin-right: 68%; }
+  .vanish .performer:only-child { margin-right: 68%; }
 }

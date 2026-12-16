@@ -21,15 +21,15 @@ function trace(w, path) {
 }
 
 const paths = [
-  'RRRRR', 'UUURRURRRR', 'DRRRDRUURRRR', 'RRRR', 'DRRRR', 'UUURRRRURDDDRRDR',
-  'LLLLLLDDLL', 'LLLLDLLDDD', 'R!.R..!.RR', 'RRRRRRR',
+  'RRRRRR', 'UUURRURRRRR', 'DRRRDRUURRRR', 'RRRR', 'DRRRR', 'UUURRRRURDDDRRDR',
+  'LLLLLLDDLL', 'LLLLLDLLDDD', 'R!.R..!.RR', 'RRRRRRR',
   'DDRDRDRRUUUUURUURURRDDDDRR', 'UUUUUURRRRRLDDLLLDDDUURRRRRRRR',
   'RRRRRUURRRRUUUUR', 'RRR...UUURRUUURRRDDDRRRR', 'RRRRRR', 'RR.RRRDRURRRR',
   'RRRLLLDDDDRRRRRRRRRRUUUU', 'UUUUURRRRDDDDDRRRRRRRRRDU...UUUUUUR',
   'RURURRRRURRDDRRRRRR..D', 'UUUUUUUUDDDDDDDDRRRRRRRRRRRRUUUU..UUUU', 'RRR..RRDDRRRUUURR.UURRDDDRR',
   '...U...LDLLLL', 'UUUUUURDDRRDDRDDDRRUURRRRRUUU..UUUUR', 'UULLLLLUUUUUURRRRRRRRRUULLLL',
   'DDDDDDRRRRRUURUUUURRRR', 'URUUUUUUUUUDDDDDDDDDDRRRRRRRR.......RRRRRUUUUUULLLLLLUL.',
-  'RRRRUURRRRDRRRRRRDRR', 'LLLLDLLDDD',
+  'RRRRUURRRRDRRRRRRDRR', 'LLLLLDLLDDD',
 ]
 test('all main crossings have a clean circle route, including both escorts', () => {
   assert.equal(paths.length, stageIds.length)
@@ -217,6 +217,20 @@ test('the three Stepping Stones solutions work with the current party and shot c
   const triangle = createWorld(11, 5, 'triangle')
   trace(triangle, 'DDDDRRRRUUUUURUUURRRRRDDDD')
   assert.ok(triangle.done && triangle.damage === 5)
+})
+
+test('Orchard, Garden and Shrine use the same bell and drawbridge rule', () => {
+  for (const stage of [3, 9, 12]) {
+    const w = createWorld(stage)
+    const bridge = w.objects.find(obj => obj.kind === 'drawbridge')
+    assert.ok(w.route.length > 0)
+    assert.ok(w.route.every(point => point.role === 'bell'))
+    for (const input of paths[stage - 1]) {
+      trace(w, input)
+      assert.equal(bridge.kind, w.next === w.route.length ? 'bridge' : 'drawbridge', w.id)
+    }
+    assert.equal(bridge.kind, 'bridge', w.id)
+  }
 })
 
 test('shrine bells reject the wrong order and a flyover', () => {

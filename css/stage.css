@@ -146,6 +146,9 @@ stage-view[data-retry='open'] {
     clip-path: circle(0 at var(--focus-x) var(--focus-y));
   }
 }
+.village .scenery {
+  isolation: isolate;
+}
 .scenery {
   inset: 0;
   font-size: min(1vw, 1.56vh);
@@ -695,20 +698,31 @@ stage-view[data-retry='open'] {
   background: #fff3b7;
 }
 .goal.warning::after,
-.exit.active::after,
 [paused] .player::after {
   content: '';
   position: absolute;
+  animation: bob 0.8s infinite alternate;
+}
+.goal.warning::after {
   left: 32%;
   top: -30%;
   width: 36%;
   height: 24%;
   background: #fff7c0;
   clip-path: polygon(0 0, 50% 22%, 100% 0, 50% 100%);
-  animation: bob 0.8s infinite alternate;
 }
 [paused] .player::after {
+  left: 50%;
+  bottom: 102%;
+  transform: translateX(-50%);
+  width: max(14px, 30%);
+  height: max(16px, 34%);
   background: #df4427;
+  /* The outer edges taper inward, leaving a clear gap between the bars. */
+  clip-path: polygon(
+    0 0, 39% 0, 39% 100%, 24% 92%, 7% 55%, 0 0,
+    100% 0, 93% 55%, 76% 92%, 61% 100%, 61% 0, 100% 0
+  );
 }
 @keyframes bob {
   to {
@@ -780,7 +794,7 @@ button.piece * {
   content: none;
 }
 [inspecting] .piece:is(.preview, .source[aria-pressed='true'], .bullet, .fx) * {
-  animation-play-state: running;
+  animation-play-state: running !important;
 }
 .piece.stand-in {
   --preview-alpha: inherit;
@@ -921,9 +935,11 @@ button.piece * {
 [paused] .piece.player.shattering .actor {
   animation: none;
 }
-[paused] .piece *,
-[paused] .piece {
-  animation-play-state: paused;
+/* Include scenery and pseudo-elements, even when later theme rules set animation. */
+stage-view[paused] :not([data-retry] > .field, .checkpoint-ring, .checkpoint-ring i),
+stage-view[paused] *::before,
+stage-view[paused] :not(.player)::after {
+  animation-play-state: paused !important;
 }
 stage-view .drift {
   opacity: 0.44;
@@ -990,16 +1006,38 @@ button.home i {
 }
 .pause i {
   position: relative;
-  width: 0.73em;
-  height: 0.84em;
-  border-inline: 0.23em solid;
-}
-.pause.resume i {
-  left: auto;
-  top: auto;
-  border: 0;
   width: 0.85em;
   height: 0.95em;
+}
+/* The two halves of the play triangle separate into the pause bars. */
+.pause i::before,
+.pause i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+.pause i::before {
+  clip-path: polygon(7% 6%, 34% 6%, 34% 94%, 7% 94%);
+}
+.pause i::after {
+  clip-path: polygon(66% 6%, 93% 6%, 93% 94%, 66% 94%);
+}
+.pause.resume i::before {
+  clip-path: polygon(6% 0, 55% 24%, 55% 76%, 6% 100%);
+}
+.pause.resume i::after {
+  clip-path: polygon(50% 22%, 100% 47%, 100% 53%, 50% 78%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  stage-controls .pause {
+    transition: background-color 240ms ease-in-out, box-shadow 240ms ease-in-out,
+      scale 160ms, filter 160ms;
+  }
+  .pause i::before,
+  .pause i::after {
+    transition: clip-path 240ms ease-in-out;
+  }
 }
 .pause.resume,
 .ability.carrying,

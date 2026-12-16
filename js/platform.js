@@ -42,6 +42,8 @@ export class Soundtrack {
       this.score = this.ctx.createGain()
       this.score.gain.value = this.musicMuted ? 0 : 1
       this.score.connect(this.ctx.destination)
+      this.effects = this.ctx.createGain()
+      this.effects.connect(this.ctx.destination)
     }
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {})
   }
@@ -74,12 +76,12 @@ export class Soundtrack {
       vowel.type = 'peaking'
       vowel.frequency.value = 1650
       vowel.gain.value = 10
-      voice.connect(vowel).connect(envelope).connect(ctx.destination)
+      voice.connect(vowel).connect(envelope).connect(this.effects)
       voice.start(time)
       voice.stop(time + 0.15)
     }
   }
-  tone({ pitch, length, volume, type = 'sine', end = pitch }, output = this.ctx?.destination) {
+  tone({ pitch, length, volume, type = 'sine', end = pitch }, output = this.effects) {
     if (this.muted || this.ctx?.state !== 'running') return
     const osc = this.ctx.createOscillator()
     const envelope = this.ctx.createGain()
@@ -125,7 +127,7 @@ export class Soundtrack {
       this.filter.type = 'lowpass'
       this.level = ctx.createGain()
       this.level.gain.value = 0
-      this.noise.connect(this.filter).connect(this.level).connect(ctx.destination)
+      this.noise.connect(this.filter).connect(this.level).connect(this.effects)
       this.noise.start()
     }
     const river = stage === 'water'
@@ -135,8 +137,12 @@ export class Soundtrack {
     this.level.gain.setTargetAtTime(factory ? 0.042 : river ? 0.021 : 0.009, ctx.currentTime, 0.7)
     this.index = 0
   }
-  music(world, scene) {
+  music(world, scene, paused = false) {
     if (this.ctx?.state !== 'running' || this.muted) return
+    if (paused !== this.effectsPaused) {
+      this.effectsPaused = paused
+      this.effects.gain.setTargetAtTime(paused ? 0 : 1, this.ctx.currentTime, 0.008)
+    }
     const quiet = ['drain', 'match', 'blackout', 'darkcity', 'alone', 'triangleturn'].includes(scene)
     const dark = world?.act === 3 && world.id !== 'home'
     const river = ['stream', 'falls', 'mill', 'water', 'village'].includes(world?.theme) ||

@@ -11,7 +11,7 @@ function skyline() {
 
 const props = {
   morning: 'room', tie: 'room', welcome: 'home brook', worry: 'home distress',
-  missing: 'dream', latch: 'bridgework', roll: 'banks', vanish: 'banks', emerge: 'banks',
+  missing: 'dream', roll: 'brook banks', vanish: 'brook banks',
   pairs: 'rims', trinket: 'brook gem', rescue: 'brook gem', crossing: 'stones', orchardpath: 'patrolpath',
   reunion: 'home brook', offeringkey: 'brook gem', recognition: 'thought gem',
   drain: 'brook', match: 'blueprint', upstream: 'brook gem', together: 'stones windtrail',
@@ -79,9 +79,13 @@ function prop(kind, damage, scene) {
     doorway: () => '<i></i>',
     distress: () => '?',
     gem: () => '',
-    bridgework: () => piece('lever') + piece('drawbridge'),
     chimes: () => piece('bell') + piece('bell warning'),
-    banks: () => rim + rim + '<i class="toyball"></i>' + (scene === 'emerge' ? '' : actor('child')),
+    banks: () => {
+      const ball = '<i class="toyball"></i>'
+      const child = actor('child')
+      return rim + rim + child + (scene === 'roll' ? ball : '') +
+        `<i class="far-bank">${scene === 'vanish' ? child : ''}${ball}</i>`
+    },
     rims: () => rim + squareRim + rim + squareRim,
     channels: () => source + rim + rim + bullet,
     well: () => rim,

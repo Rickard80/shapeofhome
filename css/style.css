@@ -404,12 +404,15 @@ title-screen nav {
   animation: beckon 3s ease-in-out infinite;
 }
 .play i,
-.next i,
-.resume i {
+.next i {
   width: 38%;
   height: 43%;
   left: 36%;
   top: 26%;
+}
+.play i,
+.next i,
+.start-prompt i {
   clip-path: polygon(0 6%, 5% 0, 14% 0, 98% 45%, 98% 55%, 14% 100%, 5% 100%, 0 94%);
   background: var(--ink);
 }

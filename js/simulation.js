@@ -20,7 +20,7 @@ export const DIRECTIONS = [
 ]
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
 export const gridDistance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))
-const blockers = new Set(['wall', 'tree', 'mirror', 'crate', 'fragile', 'drawbridge', 'lock', 'monument', 'soldier'])
+const blockers = new Set(['wall', 'tree', 'mirror', 'crate', 'fragile', 'drawbridge', 'monument', 'soldier'])
 const floor = new Set(['plate', 'hole', 'bridge', 'wind', 'sticky'])
 export const enemies = new Set(['patrol', 'hunter', 'charger', 'guardian', 'mimic', 'sleeper'])
 export const sources = new Set([
@@ -612,7 +612,6 @@ function arrive(w) {
     if (ready(w)) {
       for (const obj of w.objects) {
         if (obj.kind === 'drawbridge') obj.kind = 'bridge'
-        if (obj.kind === 'lock') obj.kind = 'gone'
       }
     }
     if (w.id === 'heart') {

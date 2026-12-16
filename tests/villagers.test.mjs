@@ -5,6 +5,19 @@ import { CLICK, DIRECTIONS, step } from '../js/simulation.js'
 
 const [, down, left, up] = DIRECTIONS
 
+test('the first step left from the Village exit triggers the gardener on both returns', () => {
+  const { exit } = createWorld(2)
+  for (const [stage, damage] of [[8, 0], [28, 0], [28, 2], [28, 5]]) {
+    const w = createWorld(stage, damage)
+    assert.deepEqual({ x: w.x, y: w.y }, exit)
+    const gardener = w.objects.find(o => o.kind === 'villager' && o.x === 6 && o.y === 1)
+    assert.ok(!gardener.greeted)
+    for (let i = 0; i < CLICK; i++) step(w, left)
+    assert.equal(gardener.greeted, true)
+    assert.equal(gardener.giggleTick === w.tick, damage === 0)
+  }
+})
+
 test('Home villagers giggle once per approach, including diagonal re-entry', () => {
   for (const damage of [0, 1]) {
     const w = createWorld(28, damage)

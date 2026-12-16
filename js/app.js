@@ -377,7 +377,7 @@ class HomeJourney extends HTMLElement {
         : document.documentElement.requestFullscreen?.().then(preferLandscape)
       task?.catch(() => this.notice('Fullscreen unavailable.'))
     }
-    if (cls.contains('pause')) this.togglePause()
+    if (cls.contains('pause') || cls.contains('start-prompt')) this.togglePause()
     if (cls.contains('restart')) this.retryStage()
     if (cls.contains('ability')) this.activate()
     if (e.detail === 0 && button.hasAttribute('data-dir')) {
@@ -509,7 +509,7 @@ class HomeJourney extends HTMLElement {
     const delta = Math.min(100, time - this.last)
     this.last = time
     const w = this.world
-    if (!document.hidden) this.music.music(w, this.story?.scene)
+    if (!document.hidden) this.music.music(w, this.story?.scene, !!this.view && this.paused && !this.view.inert)
     const playing = this.view && !this.paused && time >= this.impactUntil
     if (!playing && !this.inspection) return
 

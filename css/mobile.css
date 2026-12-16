@@ -58,6 +58,12 @@
     bottom: var(--pad-bottom);
     translate: none;
   }
+  .bedroom stage-controls nav {
+    grid-template-areas: 'left right';
+    grid-template-columns: repeat(2, var(--arrow));
+    grid-template-rows: var(--arrow);
+    gap: 12px;
+  }
   stage-controls nav button {
     display: grid;
     place-items: center;
@@ -99,17 +105,11 @@
     scale: 0.91;
     translate: 0 3px;
   }
-  .pause.resume i {
-    animation: pause-pop 180ms ease-out;
-  }
   .ability:is(.cooling, .loading) .touch-icon {
     animation: ability-pop 260ms ease-out;
   }
 }
 
-@keyframes pause-pop {
-  from { transform: scale(0.65) rotate(-18deg); }
-}
 @keyframes ability-pop {
   45% { transform: scale(1.24) rotate(12deg); }
 }

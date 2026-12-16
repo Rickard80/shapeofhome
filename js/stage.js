@@ -141,6 +141,25 @@ function stateOf(obj, w) {
 }
 
 export class StageView extends HTMLElement {
+  connectedCallback() {
+    if (!this.classList.contains('village')) return
+    const scenery = this.querySelector('.scenery')
+    const landmarks = [...scenery.querySelectorAll('.land')]
+    this.depthObserver = new ResizeObserver(() => {
+      // Paint from back to front by ground contact, including the exposed trunk.
+      const depths = landmarks.map(node => {
+        const trunk = node.matches('.oak, .apple') ? 0.14 : 0
+        return Math.round(node.offsetTop + node.offsetHeight * (1 + trunk))
+      })
+      landmarks.forEach((node, i) => { node.style.zIndex = depths[i] })
+    })
+    this.depthObserver.observe(scenery)
+  }
+
+  disconnectedCallback() {
+    this.depthObserver?.disconnect()
+  }
+
   configure(world) {
     this.nodes = new Map()
     this.setAttribute('role', 'region')
@@ -290,6 +309,23 @@ export class StageView extends HTMLElement {
     }
   }
 
+  drawGoal(point, index, w) {
+    const active = index < w.next
+    const kind = point.role === 'child' && active ? 'rescued' : point.role ?? 'switch'
+    const key = 'goal' + index
+    const previous = this.nodes.get(key)
+    const crossfade = active && kind !== 'socket' && previous?.classList.contains('warning') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Keep the original artwork in place until the checkmark has faded in.
+    if (crossfade) this.nodes.delete(key)
+    this.draw({ ...point, id: index, kind, active, warn: index === w.next }, w, 'goal')
+    if (crossfade) {
+      const fade = previous.animate({ opacity: [1, 0] }, { duration: 120, fill: 'forwards' })
+      this.nodes.get(key).animate({ opacity: [0, 1] }, 120)
+      fade.onfinish = fade.oncancel = () => previous.remove()
+    }
+  }
+
   paint(world, isPaused, { inspection } = {}) {
     const w = inspection?.world ?? world
     this.selectedId = inspection?.enemy.id
@@ -348,7 +384,7 @@ export class StageView extends HTMLElement {
       this.draw({ x: goal.x, y: goal.y, id: key, kind: 'checkpoint-ring' }, w)
       const ring = this.nodes.get('tile' + key)
       if (!ring.dataset.placed) {
-        const from = w.atLock ? w.exit : this.goal ?? w.exit
+        const from = w.atLock ? w.exit : this.goal ?? goal
         ring.style.setProperty('--from-x', (from.x - goal.x) + 'em')
         ring.style.setProperty('--from-y', (from.y - goal.y) + 'em')
         ring.dataset.placed = 'true'
@@ -356,9 +392,8 @@ export class StageView extends HTMLElement {
       }
     }
     w.route.forEach((point, index) => {
-      const kind = point.role === 'child' && index < w.next ? 'rescued' : point.role ?? 'switch'
       if (w.id === 'heart' && index === w.route.length - 1 && index > w.next) return
-      this.draw({ ...point, id: index, kind, active: index < w.next, warn: index === w.next }, w, 'goal')
+      this.drawGoal(point, index, w)
     })
     w.followers.forEach((f, index) => this.draw({ ...f, id: index, kind: f.role }, w, 'follower'))
     if (inspection?.ghost) {
@@ -378,12 +413,15 @@ customElements.define('stage-view', StageView)
 
 class StageControls extends HTMLElement {
   configure(w) {
+    const bedroom = w.id === 'quarters'
     this.innerHTML = `<button class="home" aria-label="Return to title"><i></i></button>
       ${w.lesson ? '<button class="restart" aria-label="Restart lesson">↻</button>' : ''}
+      ${bedroom ? '<button class="start-prompt" aria-label="Resume with Space"><i></i>SPACE</button>' : ''}
       <nav aria-label="Game controls">
         <button class="keys" data-dir="2" aria-label="Move left">←</button>
-        <button class="keys" data-dir="3" aria-label="Move up">↑</button>
-        <button class="keys" data-dir="1" aria-label="Move down">↓</button>
+        ${bedroom ? '' : `
+          <button class="keys" data-dir="3" aria-label="Move up">↑</button>
+          <button class="keys" data-dir="1" aria-label="Move down">↓</button>`}
         <button class="keys" data-dir="0" aria-label="Move right">→</button>
         ${w.powers ? '<button class="ability" aria-label="Use ability"></button>' : ''}
         <button class="pause" aria-label="Resume"><i></i><span class="key-label">Space</span></button>

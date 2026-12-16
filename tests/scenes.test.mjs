@@ -9,7 +9,8 @@ import { endingTiles } from '../js/art.js'
 const panels = (w, after) => scenes(w, after).map(line => line.split(' ')[0])
 
 test('the second departure follows a complete playable reunion', () => {
-  assert.deepEqual(panels(createWorld(4)), ['roll', 'vanish', 'emerge'])
+  assert.deepEqual(panels(createWorld(3)), ['missing'])
+  assert.deepEqual(scenes(createWorld(4)), ['roll', 'vanish hero.surprise'])
   assert.deepEqual(panels(createWorld(8), true), ['reunion', 'offeringkey', 'recognition', 'drain', 'match', 'upstream'])
   assert.deepEqual(panels(createWorld(9)), ['together'])
   assert.deepEqual(panels(createWorld(10)), ['lane', 'wound', 'corners'])

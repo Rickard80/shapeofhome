@@ -7,12 +7,12 @@ const village = {
   villager: [[1, 2], [4, 5], [6, 1], [7, 4]],
 }
 const home = [1, 5]
-const orchard = [7, 1]
+const orchard = [8, 1]
 
 const lostChild = [
   {
     id: 'quarters', name: 'Sleeping Quarters', theme: 'bedroom', destination: 'door',
-    size: [7, 1], start: [1, 0], exit: [6, 0],
+    size: [7, 1], start: [0, 0], exit: [6, 0],
   },
   {
     ...village, id: 'village', name: 'Village',
@@ -22,7 +22,7 @@ const lostChild = [
     id: 'orchard', name: 'Orchard', theme: 'orchard',
     size: [9, 7], start: [0, 3], exit: [8, 3], destination: 'path',
     tree: [[2, 0], [2, 1], [2, 3], [2, 5], [2, 6], [7, 1], [7, 5]],
-    hole: column(6, 7, 3), drawbridge: [[6, 3]], route: [[4, 5, 'lever']],
+    hole: column(6, 7, 3), drawbridge: [[6, 3]], route: [[4, 5, 'bell']],
   },
   {
     id: 'rabbit', name: 'Rabbit Hole', theme: 'stream', destination: 'ball',
@@ -58,7 +58,7 @@ const oldWarrior = [
   {
     id: 'garden', name: 'Warrior’s Garden', theme: 'garden',
     size: [11, 1], start: [1, 0], exit: [10, 0],
-    hole: [[3, 0], [4, 0], [7, 0]], route: [[8, 0]], lock: [[9, 0]],
+    hole: [[3, 0], [4, 0], [7, 0]], route: [[8, 0, 'bell']], drawbridge: [[9, 0]],
   },
   {
     id: 'outpost', name: 'Outpost', theme: 'garden',
