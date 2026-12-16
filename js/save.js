@@ -1,43 +1,61 @@
+import { stageIds, finalStage } from './levels.js'
 import { TRIANGLE_DAMAGE } from './forms.js'
 
 const saveName = 'shape-of-home-v2'
 const legacyKeys = ['shape-of-home-v1', 'home-quiet', 'home-music-quiet']
 export const shapes = ['circle', 'square', 'triangle']
 
-export function checkpoint(stage = 1, damage = 0, seen = 0) {
-  return { stage, damage, seen, damageVersion: 3 }
+const oldStages = [
+  'village', 'orchard', 'stream', 'garden', 'stones', 'shrine', 'forest', 'mill', 'hilltop',
+  'survey', 'fields', 'quarry', 'tower', 'yard', 'aqueduct', 'settlement', 'railway', 'heart', 'passage', 'home',
+]
+
+export function checkpoint(stage = 1, damage = 0, seen = 0, previous = {}) {
+  return {
+    id: stageIds[stage - 1], stage, damage, seen, damageVersion: 3,
+    warrior: previous.warrior ?? null,
+    learned: previous.learned ?? [],
+    pending: previous.pending ?? null,
+    lessonSeen: previous.lessonSeen ?? null,
+  }
+}
+
+export function restoreCheckpoint(record) {
+  let { id, stage, damage, seen, damageVersion = 1 } = record
+  if (!Number.isSafeInteger(damage) || damage < 0 || damage > Number.MAX_SAFE_INTEGER - 10000)
+    throw Error('Invalid damage')
+  if (id === undefined) {
+    if (!Number.isInteger(stage) || !oldStages[stage - 1]) throw Error('Invalid legacy stage')
+    const threshold = damageVersion === 2 ? 4 : 3
+    if (damageVersion < 3 && damage >= threshold) damage += TRIANGLE_DAMAGE - threshold
+    // A changed traveller cannot do the mandatory Dash. Rejoin at the Outpost.
+    id = oldStages[stage - 1]
+    if (damage >= 2 && stage <= 4) id = 'outpost'
+    stage = stageIds.indexOf(id) + 1
+    const warrior = stage >= stageIds.indexOf('survey') + 1 ? 'square' : null
+    const pending = damage >= TRIANGLE_DAMAGE ? 'S1' : damage >= 2 ? 'F1' : null
+    return checkpoint(stage, damage, 0, { warrior, pending })
+  }
+  const index = stageIds.indexOf(id) + 1
+  const { warrior, learned, pending } = record
+  if (!index || ![null, 'square', 'triangle'].includes(warrior) ||
+      !Array.isArray(learned) || !learned.every((room) => ['F1', 'F2', 'S1'].includes(room)) ||
+      ![null, 'F1', 'F2', 'S1'].includes(pending) ||
+      (record.lessonSeen != null && record.lessonSeen !== pending) ||
+      (pending === 'S1' && damage < TRIANGLE_DAMAGE) ||
+      (pending?.startsWith('F') && (damage < 2 || damage >= TRIANGLE_DAMAGE)))
+    throw Error('Invalid journey')
+  return checkpoint(index, damage, seen === stage ? index : 0, record)
 }
 
 function validate(data) {
-  if (data.record !== null) {
-    const { stage, damage, seen, entryShape } = data.record
-    if (
-      !Number.isInteger(stage) ||
-      stage < 1 ||
-      stage > 20 ||
-      !Number.isSafeInteger(damage) ||
-      damage < 0 ||
-      damage > Number.MAX_SAFE_INTEGER - 10000 ||
-      (entryShape !== undefined && !shapes.includes(entryShape)) ||
-      !Number.isInteger(seen) ||
-      seen < 0 ||
-      seen > stage
-    )
-      throw Error('Invalid journey')
-  }
+  if (data.record !== null) data.record = restoreCheckpoint(data.record)
   if (
     typeof data.muted !== 'boolean' ||
     typeof data.musicMuted !== 'boolean' ||
     !shapes.every((shape) => Number.isSafeInteger(data.wins[shape]) && data.wins[shape] >= 0)
   ) {
     throw Error('Invalid player profile')
-  }
-  // Preserve the shape and triangle colour from both earlier hit thresholds.
-  if (data.record && (data.record.damageVersion ?? 1) < 3) {
-    const { stage, damage, seen, damageVersion } = data.record
-    const oldThreshold = damageVersion === 2 ? 4 : 3
-    const adjusted = damage >= oldThreshold ? TRIANGLE_DAMAGE + (damage - oldThreshold) : damage
-    data.record = checkpoint(stage, adjusted, seen)
   }
   return data
 }
@@ -101,7 +119,7 @@ export async function openProfile() {
         (await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']))
       const data = current ? await unseal(key, current.sealed) : legacyProfile()
       if (change?.finish) {
-        if (data.record?.stage === 20 && shapes.includes(change.finish)) {
+        if (data.record?.stage === finalStage && shapes.includes(change.finish)) {
           data.wins[change.finish]++
           data.record = null
         }

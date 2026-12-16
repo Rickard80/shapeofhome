@@ -5,5 +5,5 @@ export function heroShape(damage) {
 }
 
 export function abilityName(damage) {
-  return { circle: 'dash', square: 'push', triangle: 'destroy' }[heroShape(damage)]
+  return { circle: 'dash', square: 'force', triangle: 'shatter' }[heroShape(damage)]
 }

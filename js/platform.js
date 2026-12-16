@@ -16,11 +16,13 @@ const cues = {
   walk: [112, 0.05],
   dash: [720, 0.22],
   land: [180, 0.11],
+  warp: [620, 0.29],
   hit: [135, 0.35],
   shatter: [85, 0.55],
   charge: [415, 0.45],
   burst: [98, 0.27],
-  push: [170, 0.18],
+  force: [170, 0.18],
+  change: [940, 0.85],
   star: [985, 0.45],
   shot: [365, 0.09],
   pause: [594, 0.2],
@@ -50,7 +52,7 @@ export class Soundtrack {
   }
   toggleMusic() {
     this.musicMuted = !this.musicMuted
-    this.score?.gain.setTargetAtTime(this.musicMuted ? 0 : 1, this.ctx.currentTime, 0.008)
+    this.score?.gain.setTargetAtTime(this.musicMuted || this.quiet ? 0 : 1, this.ctx.currentTime, 0.008)
   }
   giggle() {
     if (this.muted || !this.ctx) return
@@ -126,19 +128,26 @@ export class Soundtrack {
       this.noise.connect(this.filter).connect(this.level).connect(ctx.destination)
       this.noise.start()
     }
-    const river = [3, 5, 8, 15].includes(stage)
-    const factory = stage >= 10 && stage < 20
+    const river = stage === 'water'
+    const factory = stage === 'city'
     const frequency = river ? 1050 : factory ? 120 : 420
     this.filter.frequency.setTargetAtTime(frequency, ctx.currentTime, 0.5)
     this.level.gain.setTargetAtTime(factory ? 0.042 : river ? 0.021 : 0.009, ctx.currentTime, 0.7)
     this.index = 0
   }
-  music(stage, damage) {
+  music(world, scene) {
     if (this.ctx?.state !== 'running' || this.muted) return
-    this.ambience(stage)
-    if (this.musicMuted || this.ctx.currentTime < this.next) return
-    const dark = stage >= 10 && stage < 20
-    const endingShape = stage === 20 ? heroShape(damage) : null
+    const quiet = ['drain', 'match', 'blackout', 'darkcity', 'alone', 'triangleturn'].includes(scene)
+    const dark = world?.act === 3 && world.id !== 'home'
+    const river = ['stream', 'falls', 'mill', 'water', 'village'].includes(world?.theme) ||
+      ['refill', 'valley'].includes(scene)
+    this.ambience(['drain', 'match'].includes(scene) ? 'wind' : river ? 'water' : dark ? 'city' : 'wind')
+    if (quiet !== this.quiet) {
+      this.quiet = quiet
+      this.score.gain.setTargetAtTime(quiet || this.musicMuted ? 0 : 1, this.ctx.currentTime, 0.08)
+    }
+    if (quiet || this.musicMuted || this.ctx.currentTime < this.next) return
+    const endingShape = world?.id === 'home' ? heroShape(world.damage) : null
     const beat = this.index++ % melody.length
     const base = dark ? 196 : 261.63
     const minor = dark || endingShape === 'triangle'
@@ -150,6 +159,6 @@ export class Soundtrack {
     if (endingShape === 'square') noteOn({ pitch: pitch * 0.75, length: 1.8, volume: 0.02 })
     if (!dark && beat === 5) noteOn({ pitch: 1490, end: 2220, length: 0.23, volume: 0.009 })
     if (dark && !(beat % 2)) noteOn({ pitch: 104, end: 49, length: 0.27, volume: 0.032, type: 'triangle' })
-    this.next = this.ctx.currentTime + (dark ? 0.32 : stage === 20 ? 0.65 : 0.49)
+    this.next = this.ctx.currentTime + (dark ? 0.32 : endingShape ? 0.65 : 0.49)
   }
 }

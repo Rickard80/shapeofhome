@@ -2,59 +2,42 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld } from '../js/levels.js'
 import { scenes } from '../js/scenes.js'
+import { checkpoint, restoreCheckpoint } from '../js/save.js'
 
-test('only circles see the warrior and child dash demonstrations', () => {
-  for (const [stage, opening, dash] of [
-    [4, 'recognition hero mentor.surprise', 'lesson mentor hero'],
-    [5, 'crossing mentor hero.surprise', 'together hero child'],
-  ]) {
-    for (const damage of [2, 4, 5]) {
-      assert.deepEqual(scenes(createWorld(stage, damage)), [opening])
+const panels = (w, after) => scenes(w, after).map(line => line.split(' ')[0])
+
+test('the second departure follows a complete playable reunion', () => {
+  assert.deepEqual(panels(createWorld(4)), ['roll', 'vanish', 'emerge'])
+  assert.deepEqual(panels(createWorld(8), true), ['reunion', 'offeringkey', 'recognition', 'drain', 'match', 'upstream'])
+  assert.deepEqual(panels(createWorld(9)), ['together'])
+  assert.deepEqual(panels(createWorld(10)), ['lane', 'wound', 'corners'])
+})
+
+test('the flashback survives an early departure and there is only one goodbye', () => {
+  for (const fate of [null, 'triangle']) {
+    const memory = scenes(createWorld(16, 0, fate))
+    assert.ok(memory.includes('morning young.sleep'))
+    assert.equal(memory.at(-1).includes('mentor'), !fate)
+    assert.deepEqual(panels(createWorld(19, 0, fate), true), fate ? [] : ['farewell', 'leave'])
+    assert.equal(createWorld(20, 0, fate).followers.length, 0)
+  }
+})
+
+test('the drill destroys the city before the river returns, then three distinct welcomes', () => {
+  assert.deepEqual(panels(createWorld(26), true), ['driven', 'collapse', 'blackout', 'refill', 'darkcity'])
+  for (const fate of ['square', 'triangle']) {
+    for (const [damage, last] of [[1, 'rest'], [4, 'sunset'], [5, 'alone']]) {
+      assert.equal(panels(createWorld(28, damage, fate), true).at(-1), last)
     }
-    assert.deepEqual(scenes(createWorld(stage, 1)), [opening, dash])
   }
 })
 
-test('the square lessons precede the usual interlude and leave the next introduction intact', () => {
-  const w = createWorld(5, 1)
-  w.damage = 3
-  assert.deepEqual(scenes(w, true), [
-    'haul mentor.wave hero',
-    'reflect mentor.wave hero guard',
-    'rescue hero.wave child.wave',
-  ])
-  const next = createWorld(6, w.damage)
-  assert.deepEqual(scenes(next), ['leaves mentor.sleep hero', 'vision mentor hero'])
-  assert.deepEqual(scenes(next, true), [])
-})
-
-test('only the final form gets a lesson, even when both thresholds were crossed', () => {
-  for (const damage of [0, 2, 4]) {
-    const w = createWorld(8, damage)
-    w.damage = 6
-    assert.deepEqual(scenes(w, true), ['smash mentor.wave hero'])
-  }
-})
-
-test('cracks and colour changes within a form leave the usual panels alone', () => {
-  for (const [start, finish] of [[0, 1], [2, 4], [5, 8]]) {
-    const w = createWorld(9, start)
-    w.damage = finish
-    assert.deepEqual(scenes(w, true), ['panorama'])
-  }
-})
-
-test('a transformation survives a retry until the stage is cleared', () => {
-  const retry = createWorld(9, 9, 'circle')
-  assert.deepEqual(scenes(retry, true), ['smash mentor.wave hero', 'panorama'])
-  const next = createWorld(10, retry.damage)
-  assert.deepEqual(scenes(next, true), [])
-})
-
-test('each homecoming still opens with its own ending', () => {
-  for (const [damage, first] of [[1, 'reunion'], [4, 'scars'], [5, 'drop']]) {
-    const ending = scenes(createWorld(20, damage), true)
-    assert.equal(ending.length, 3)
-    assert.equal(ending[0].split(' ')[0], first)
-  }
+test('stable identifiers survive reordering, and a pending lesson keeps the warrior outcome', () => {
+  const record = checkpoint(23, 5, 23, { warrior: 'triangle', learned: ['F1', 'F2'], pending: 'S1' })
+  assert.deepEqual(restoreCheckpoint({ ...record, stage: 9, seen: 9 }), record)
+  assert.throws(() => restoreCheckpoint({ ...record, id: 'unknown' }))
+  assert.throws(() => restoreCheckpoint({ ...record, pending: 'F2' }))
+  assert.equal(restoreCheckpoint({ stage: 20, damage: 4, damageVersion: 2 }).id, 'home')
+  assert.equal(restoreCheckpoint({ stage: 20, damage: 4, damageVersion: 2 }).damage, 5)
+  assert.equal(restoreCheckpoint({ stage: 4, damage: 2, damageVersion: 3 }).id, 'outpost')
 })

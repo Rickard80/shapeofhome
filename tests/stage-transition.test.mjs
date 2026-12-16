@@ -6,7 +6,7 @@ import { needsRetry, step } from '../js/simulation.js'
 import { checkpoint } from '../js/save.js'
 
 test('the circle changes on hit two, the square on hit three and the triangle retries on hit four', () => {
-  const world = createWorld(6)
+  const world = createWorld(20)
   world.objects = []
   const hits = [
     ['circle', 1],
@@ -20,6 +20,7 @@ test('the circle changes on hit two, the square on hit three and the triangle re
     ['triangle', 4],
   ]
   for (const [shape, wounds] of hits) {
+    world.event = null
     world.immune = 0
     world.shots = [{ kind: 'shot', x: world.x, y: world.y, vx: 0.01, vy: 0, age: 0 }]
     step(world)
@@ -41,7 +42,7 @@ test('the circle changes on hit two, the square on hit three and the triangle re
 })
 
 test('triangle cracks remain through stage completion and heal at the next start', () => {
-  const world = createWorld(6, 8)
+  const world = createWorld(20, 8)
   world.triangleHits = 3
   world.next = world.route.length
   Object.assign(world, world.exit)

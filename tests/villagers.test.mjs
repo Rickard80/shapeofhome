@@ -6,8 +6,8 @@ import { CLICK, DIRECTIONS, step } from '../js/simulation.js'
 const [, down, left, up] = DIRECTIONS
 
 test('Home villagers giggle once per approach, including diagonal re-entry', () => {
-  for (const damage of [0, 2, 3, 4, 5]) {
-    const w = createWorld(20, damage)
+  for (const damage of [0, 1]) {
+    const w = createWorld(28, damage)
     const child = w.objects.find((obj) => obj.kind === 'villager' && obj.x === 7)
     const gardener = w.objects.find((obj) => obj.kind === 'villager' && obj.x === 6)
     const events = []
@@ -32,8 +32,8 @@ test('Home villagers giggle once per approach, including diagonal re-entry', () 
   }
 })
 
-test('first-stage villagers giggle on diagonal entry and again after leaving', () => {
-  const w = createWorld(1)
+test('Village villagers giggle on diagonal entry and again after leaving', () => {
+  const w = createWorld(2)
   const parent = w.objects.find((obj) => obj.kind === 'villager' && obj.x === 1)
   const [right] = DIRECTIONS
   const events = []
@@ -44,4 +44,13 @@ test('first-stage villagers giggle on diagonal entry and again after leaving', (
     }
   }
   assert.deepEqual(events, [[2, 3], [1, 3]])
+})
+
+test('the last visit suppresses giggles for changed heroes and remembers the approach', () => {
+  for (const damage of [2, 5]) {
+    const w = createWorld(28, damage, 'triangle')
+    for (let i = 0; i < 2 * CLICK; i++) step(w, down)
+    assert.ok(w.objects.some(o => o.greeted))
+    assert.ok(w.objects.every(o => o.giggleTick == null))
+  }
 })

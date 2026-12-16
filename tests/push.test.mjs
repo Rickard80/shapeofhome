@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld } from '../js/levels.js'
-import { ability, CLICK, DIRECTIONS, preview, step } from '../js/simulation.js'
+import { ability, CLICK, DIRECTIONS, step } from '../js/simulation.js'
 
 const [right, down, left, up] = DIRECTIONS
 const position = ({ x, y }) => [x, y]
@@ -10,15 +10,22 @@ function stride(w, dir) {
   for (let i = 0; i < CLICK; i++) step(w, dir)
 }
 
+function arena() {
+  const w = createWorld(20, 2)
+  w.y = 7
+  w.objects = []
+  return w
+}
+
 function yard(...objects) {
-  const w = createWorld(6, 2)
+  const w = arena()
   w.x = w.y = 3
   w.objects = [{ kind: 'crate', x: 4, y: 3, id: 0 }, ...objects]
   return w
 }
 
-test('Push redirects only shots in front and retains speed', () => {
-  const w = createWorld(6, 2)
+test('Force redirects only shots in front and retains speed', () => {
+  const w = arena()
   const front = { x: 2, y: 7, vx: -0.03, vy: 0.04, age: 0, kind: 'shot' }
   const behind = { ...front, x: 0 }
   const side = { ...front, x: 1.1, y: 6 }
@@ -33,7 +40,7 @@ test('Push redirects only shots in front and retains speed', () => {
 })
 
 test('redirected split shots stay friendly after splitting', () => {
-  const w = createWorld(6, 2)
+  const w = arena()
   w.shots = [{ x: 2, y: 7, vx: -0.03, vy: 0, age: CLICK * 6 - 1, kind: 'split' }]
   ability(w)
   step(w)
@@ -60,7 +67,7 @@ test('a grabbed crate moves one tile at a time and can be dropped during cooldow
 })
 
 test('a blocked crate stays on its last tile and the hero cannot walk through it', () => {
-  for (const kind of ['wall', 'crate', 'fragile', 'tree', 'mirror', 'plant', 'spinner', 'patrol', 'portal']) {
+  for (const kind of ['wall', 'crate', 'fragile', 'tree', 'mirror', 'spinner', 'patrol', 'portal']) {
     const w = yard({ kind, x: 6, y: 3, id: 1, homeX: 6, homeY: 3, a: 6, b: 3 })
     ability(w)
     stride(w, right)
@@ -90,20 +97,20 @@ test('a gate closing mid-stride stops the crate before it enters the gate', () =
   assert.deepEqual(position(w.objects[0]), [4, 3])
 })
 
-test('a plan carries onto a pressure plate without mutating the live game', () => {
-  const w = createWorld(15, 2)
-  w.x = 2
-  w.y = 3
-  const future = preview(w, right, true)
-  assert.deepEqual(position(future.carried), [4, 3])
-  assert.ok(future.objects.includes(future.carried))
-  assert.ok(future.objects.find((obj) => obj.kind === 'plate').active)
-  assert.deepEqual(position(w.objects.find((obj) => obj.kind === 'crate')), [3, 3])
-  assert.ok(!w.objects.find((obj) => obj.kind === 'plate').active)
+test('a carried crate latches the plate after the player lets go', () => {
+  const plate = { kind: 'plate', x: 5, y: 3 }
+  const w = yard(plate)
+  ability(w)
+  stride(w, right)
+  assert.ok(plate.active)
+  stride(w, left)
+  ability(w)
+  assert.ok(plate.active)
+  assert.equal(w.carried, null)
 })
 
 test('a crate still fills a hole and becomes a bridge', () => {
-  const w = createWorld(5, 2)
+  const w = createWorld(11, 2, 'triangle')
   w.x = 1
   w.y = 5
   ability(w)
@@ -115,9 +122,9 @@ test('a crate still fills a hole and becomes a bridge', () => {
 })
 
 test('a redirected shot can hit its source without hurting the hero', () => {
-  const w = createWorld(6, 2)
+  const w = arena()
   w.objects = [{ kind: 'sentinel', x: 3, y: 7, id: 0, a: -1, b: 0 }]
-  w.shots = [{ x: 2, y: 7, vx: -0.05, vy: 0, age: CLICK * 11 - 1, kind: 'returning' }]
+  w.shots = [{ x: 2, y: 7, vx: -0.05, vy: 0, age: CLICK * 11 - 1, kind: 'shot' }]
   ability(w)
   stride(w)
   assert.equal(w.damage, 2)
@@ -136,20 +143,4 @@ test('a wounded square can still grab a crate and drops it on becoming a triangl
   assert.equal(w.carried, null)
   stride(w, down)
   assert.deepEqual(position(w.objects[0]), [4, 3])
-})
-
-test('turning mid-stride in a preview respects the last occupied grid tile', () => {
-  const w = yard({ kind: 'tree', x: 5, y: 4 })
-  ability(w)
-  for (let i = 0; i < CLICK; i++) {
-    step(w, right)
-    const future = preview(w, down)
-    if (i < CLICK / 2 - 1) {
-      assert.deepEqual(position(future.carried), [4, 4])
-    } else {
-      assert.equal(future.carried, null)
-      assert.deepEqual(position(future.objects[0]), [5, 3])
-    }
-  }
-  assert.deepEqual(position(w.carried), [5, 3])
 })

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obstacle scorecard · The Shape of Home</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#193933;background:#f7f5eb;font:16px/1.45 system-ui,sans-serif;--line:#d6dbcd;--green:#146454;--plum:#803d57}
+body{margin:0}main,header,.bar{width:min(980px,94%);margin:auto}
+header{padding:36px 0 20px}
+.brand{font-weight:750;display:flex;align-items:center;gap:10px;font-size:.81rem;letter-spacing:.1em;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.04;margin:14px 0}
+h2{font-size:1.55rem;margin:25px 0 10px}
+p{margin:.5rem 0;color:#425853}
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.key{flex:1 1 320px;padding:14px 18px;border-radius:12px;background:#dfeee5;color:var(--green)}
+.key+div{background:#f4e4e6;color:var(--plum)}
+ol{margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;list-style-position:inside;font-size:.91rem;gap:4px 10px}
+li::marker{font-weight:750}
+aside{background:#f7f5eb;position:sticky;top:0;box-shadow:0 1px var(--line);z-index:2}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:.9rem}
+progress{accent-color:var(--green);width:100%;display:block;height:8px;margin:3px 0}
+.status{margin-right:auto;min-width:110px}
+button{color:inherit;font:inherit;cursor:pointer;border:1px solid #97ada0;border-radius:9px;padding:10px 14px;background:white;font-weight:650;min-height:44px}
+button:hover{border-color:currentColor}
+button:focus-visible{outline:3px solid #b66200;outline-offset:2px}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,204px);gap:18px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);break-inside:avoid}
+.row:last-child{border:0}
+.sheet{border:1px solid var(--line);border-radius:16px;background:#fffefa}
+.name{font-weight:730;font-size:1.07rem;display:block}
+small{display:block;color:#546a61;font-size:.87rem}
+small.place{font-size:.77rem;margin-top:4px;font-weight:600}
+.scale{color:var(--green)}
+.scale+.scale{color:var(--plum)}
+.scale b{font-size:.79rem;display:block;margin-bottom:5px}
+.buttons{display:flex;gap:5px}
+.buttons button{flex:1;min-width:0;padding:0;border-color:#cdd7cf;background:transparent;font-size:1rem}
+.buttons button:hover{border-color:currentColor}
+.buttons [aria-pressed=true]{background:var(--green);color:white;border-color:transparent}
+.scale+.scale [aria-pressed=true]{background:var(--plum)}
+footer{padding:22px 0 60px}
+#note{font-size:.86rem}
+textarea{width:100%;min-height:160px;font-size:1rem}
+@media(max-width:780px){
+.row{grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 12px}
+.item{grid-column:span 2}
+header{padding:20px 0 8px}
+.bar{gap:7px}.bar button{padding:8px;font-size:.82rem}
+.key{padding:12px}ol{font-size:.84rem}
+.buttons{gap:3px}
+}
+@media(max-width:452px){.row{grid-template-columns:1fr}.item{grid-column:1}.bar{flex-wrap:wrap}.status{min-width:68px;font-size:.75rem}}
+@media print{aside,footer{display:none}.row{grid-template-columns:1fr 150px 150px;padding:6px}.item{grid-column:1}.buttons button{min-height:28px}.buttons [aria-pressed=true]{outline:2px solid black}h2{break-after:avoid}}
+</style>
+<header>
+<div class="brand"><svg aria-hidden="true" width="50" height="42" viewBox="0 0 50 42"><circle cx="30" cy="21" r="18" fill="#ffbf30"/><path d="M16 28Q5 24 1 30L8 32L4 37L20 33M13 26Q30 34 46 26L44 33Q30 39 15 33Z" fill="#c64238"/><path stroke="#193933" stroke-width="3.5" stroke-linecap="round" d="M29 15v4M39 15v4"/></svg>The Shape of Home</div>
+<h1>Obstacle scorecard</h1>
+<p>Rate the 33 obstacles and four related puzzles in the version you played. Each item lists its first stage. Leave anything you haven’t tried blank. Tap a selected number again to clear it.</p>
+<div class="keys">
+<div class="key"><strong>How much fun did I have?</strong><ol><li>No fun</li><li>A little fun</li><li>Fun</li><li>A favourite</li></ol></div>
+<div class="key"><strong>How hard was it to understand?</strong><ol><li>Clear immediately</li><li>Needed a moment</li><li>Needed a few tries</li><li>Still confusing</li></ol></div>
+</div>
+<p id="note">Think about understanding the rule. A tricky move can still be easy to understand.</p>
+</header>
+<aside><div class="bar"><div class="status"><strong id="count"></strong><progress id="progress" max="37" value="0" aria-label="Items fully rated"></progress></div><button id="copy">Copy ratings</button><button class="primary" id="download">Save CSV</button></div></aside>
+<main><p id="message" role="status"></p><textarea id="manual" hidden readonly aria-label="Copy these ratings"></textarea><div id="list"></div>
+<footer>Use <strong>Copy ratings</strong> to paste your scores into the conversation, or <strong>Save CSV</strong> for a spreadsheet. Unrated fields stay empty.</footer></main>
+<script>
+const groups=[
+ [
+  "Terrain and mechanisms",
+  [
+   [
+    "tree",
+    "Trees",
+    "Trunks blocking the path",
+    "Village"
+   ],
+   [
+    "wall",
+    "Solid walls",
+    "Fixed blocks and corridors",
+    "Shrine"
+   ],
+   [
+    "fragile",
+    "Cracked walls",
+    "Breakable sections of wall",
+    "Warrior’s Garden"
+   ],
+   [
+    "hole",
+    "Pits",
+    "Gaps in the walking route",
+    "Stream"
+   ],
+   [
+    "crate",
+    "Crates",
+    "Grabbing, moving and using boxes as cover",
+    "Warrior’s Garden"
+   ],
+   [
+    "pulse",
+    "Pulse tiles",
+    "Strips of floor that flash on and off",
+    "Warrior’s Garden"
+   ],
+   [
+    "sticky",
+    "Sticky ground",
+    "Patches of slow ground",
+    "Shrine"
+   ],
+   [
+    "wind",
+    "Currents",
+    "Arrows in the water",
+    "Watermill"
+   ],
+   [
+    "gate",
+    "Timed gates",
+    "Passages that open and close",
+    "Terraced Fields"
+   ],
+   [
+    "plant",
+    "Explosive plants",
+    "Clusters of plants that can detonate",
+    "Quarry"
+   ],
+   [
+    "mirror",
+    "Mirrors",
+    "Slanted surfaces that turn shots",
+    "Cartographer’s Tower"
+   ],
+   [
+    "plate",
+    "Pressure plates",
+    "Round floor pedals",
+    "Construction Yard"
+   ],
+   [
+    "portal",
+    "Portals",
+    "Paired spirals that transport travellers and shots",
+    "Aqueduct"
+   ],
+   [
+    "crumble",
+    "Crumbling ground",
+    "Floor that falls away behind you",
+    "Lost Settlement"
+   ]
+  ]
+ ],
+ [
+  "Moving enemies",
+  [
+   [
+    "patrol",
+    "Patrol",
+    "Moves back and forth along a route",
+    "Orchard"
+   ],
+   [
+    "hunter",
+    "Hunter",
+    "Pursues you and searches behind cover",
+    "Whispering Forest"
+   ],
+   [
+    "sleeper",
+    "Sleeper",
+    "Starts asleep and wakes when approached",
+    "Whispering Forest"
+   ],
+   [
+    "guardian",
+    "Guardian",
+    "Defends an area around its post",
+    "Hilltop"
+   ],
+   [
+    "charger",
+    "Charger",
+    "Marks a spot and rushes at it",
+    "Quarry"
+   ],
+   [
+    "shepherd",
+    "Shepherd",
+    "Moves to cut off an escape route",
+    "Construction Yard"
+   ],
+   [
+    "mimic",
+    "Mimic",
+    "Follows your earlier movements",
+    "Lost Settlement"
+   ]
+  ]
+ ],
+ [
+  "Projectiles and beams",
+  [
+   [
+    "sentinel",
+    "Sentinel",
+    "Single shots down one lane",
+    "Stepping Stones"
+   ],
+   [
+    "spinner",
+    "Spinner",
+    "Shots turn a little with each volley",
+    "Watermill"
+   ],
+   [
+    "radial",
+    "Radial burst",
+    "Spokes of shots in every direction",
+    "Hilltop"
+   ],
+   [
+    "curtain",
+    "Curtain",
+    "Moving wall of shots with an opening",
+    "Survey Station"
+   ],
+   [
+    "waves",
+    "Waves",
+    "Fans of shots that alternate direction",
+    "Terraced Fields"
+   ],
+   [
+    "beam",
+    "Sweeping beam",
+    "Rotating line of light",
+    "Terraced Fields"
+   ],
+   [
+    "sniper",
+    "Sniper",
+    "Aimed line followed by a fast shot",
+    "Quarry"
+   ],
+   [
+    "bomb",
+    "Bomb",
+    "Marked tile, delayed blast and outward shots",
+    "Quarry"
+   ],
+   [
+    "bounce",
+    "Bouncing shots",
+    "Shots that rebound off surfaces",
+    "Cartographer’s Tower"
+   ],
+   [
+    "split",
+    "Splitting shots",
+    "One shot becomes several",
+    "Construction Yard"
+   ],
+   [
+    "ring",
+    "Ring",
+    "Expanding circle of shots with a gap",
+    "Aqueduct"
+   ],
+   [
+    "returning",
+    "Returning shots",
+    "Shots that reverse direction",
+    "Aqueduct"
+   ]
+  ]
+ ],
+ [
+  "Related puzzles",
+  [
+   [
+    "switch",
+    "Ordered switches",
+    "Landing on the next marked target",
+    "Orchard"
+   ],
+   [
+    "exit",
+    "Locked exits",
+    "Working out what still needs doing",
+    "Orchard"
+   ],
+   [
+    "escort",
+    "Rescues and escorts",
+    "Picking up and protecting followers",
+    "Stream"
+   ],
+   [
+    "bridge",
+    "Crate bridges",
+    "Filling a pit with a crate as a square",
+    "Stepping Stones"
+   ]
+  ]
+ ]
+]
+const rows=groups.flatMap(([group,items])=>items.map(([id,label,hint,stage])=>({group,id,label,hint,stage})))
+const storageKey='shape-of-home-obstacle-ratings-v1'
+const find=id=>document.getElementById(id)
+let ratings={},saved=true
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey)||'{}')
+ for(const {id} of rows)for(const scale of ['fun','hard']){
+ const key=id+scale
+ if([1,2,3,4].includes(data?.[key]))ratings[key]=data[key]
+ }
+}catch{saved=false}
+function update(){
+ const complete=rows.filter(({id})=>ratings[id+'fun']&&ratings[id+'hard']).length
+ find('count').textContent=complete+' / '+rows.length+' rated'
+ find('progress').value=complete
+ find('message').textContent=saved?'Ratings stay in this browser on this device. Save a CSV to keep a separate copy.':'Browser storage unavailable. Save a CSV before leaving this page.'
+}
+function makeScale(id,label,scale,title){
+ const box=document.createElement('div')
+ box.className='scale'
+ box.setAttribute('role','group')
+ box.setAttribute('aria-label',label+' · '+title)
+ box.innerHTML='<b>'+title+'</b><div class="buttons"></div>'
+ const key=id+scale
+ for(let value=1;value<=4;value++){
+  const button=document.createElement('button')
+  button.textContent=value
+  button.setAttribute('aria-pressed',String(ratings[key]===value))
+  button.onclick=()=>{
+   if(ratings[key]===value)delete ratings[key]
+   else ratings[key]=value
+   for(const option of box.querySelectorAll('button'))option.setAttribute('aria-pressed',String(+option.textContent===ratings[key]))
+   try{localStorage.setItem(storageKey,JSON.stringify(ratings));saved=true}catch{saved=false}
+   find('manual').hidden=true
+   update()
+  }
+  box.lastElementChild.append(button)
+ }
+ return box
+}
+for(const [group,items] of groups){
+ const heading=document.createElement('h2')
+ heading.textContent=group
+ const sheet=document.createElement('section')
+ sheet.className='sheet'
+ for(const [id,label,hint,stage] of items){
+  const row=document.createElement('div')
+  row.className='row'
+  row.id=id
+  row.innerHTML='<div class="item"><span class="name">'+label+'</span><small>'+hint+'</small><small class="place">'+stage+'</small></div>'
+  row.append(makeScale(id,label,'fun','Fun'),makeScale(id,label,'hard','Hard to understand'))
+  sheet.append(row)
+ }
+ find('list').append(heading,sheet)
+}
+function exportRows(){
+ return [['Category','Obstacle','First stage','Fun (1–4)','Hard to understand (1–4)'],...rows.map(({group,label,stage,id})=>[group,label,stage,ratings[id+'fun']??'',ratings[id+'hard']??''])]
+}
+find('copy').onclick=async()=>{
+ const data=exportRows().map(r=>r.join('\t')).join('\n')
+ try{await navigator.clipboard.writeText(data);find('copy').textContent='Copied';setTimeout(()=>find('copy').textContent='Copy ratings',2000)}
+ catch{const box=find('manual');box.value=data;box.hidden=false;box.focus();box.select();box.scrollIntoView({block:'center'})}
+}
+find('download').onclick=()=>{
+ const csv=exportRows().map(r=>r.map(v=>'"'+v+'"').join(',')).join('\r\n')
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
+ link.download='shape-of-home-ratings.csv'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),4000)
+}
+update()
+</script>
+</html>

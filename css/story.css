@@ -352,8 +352,7 @@ story-panel nav .current {
   background: #ada57c;
   box-shadow: 0 0.8em #646f67;
 }
-.prop.windtrail,
-.prop.timegrid {
+.prop.windtrail {
   display: flex;
   gap: 0.45em;
   width: auto;
@@ -366,21 +365,6 @@ kbd {
   padding: 0.2em 0.5em;
   background: var(--cream);
   box-shadow: 0 0.15em #cc9650;
-}
-.lesson .performer:first-child {
-  animation: demo 3s infinite;
-}
-@keyframes demo {
-  35% {
-    transform: scaleY(0.75);
-  }
-  50% {
-    transform: translate(65%, -75%);
-  }
-  63%,
-  88% {
-    transform: translate(130%, 0);
-  }
 }
 .together .windtrail {
   top: 21%;
@@ -810,16 +794,6 @@ kbd {
     scale: 0 1;
   }
 }
-.goodbye .shot {
-  animation:
-    reveal 0.4s,
-    fade 2s 3s both;
-}
-@keyframes fade {
-  to {
-    opacity: 0;
-  }
-}
 @media (max-aspect-ratio: 1) {
   story-panel {
     --unit: 1.33vw;
@@ -871,35 +845,6 @@ kbd {
     translate: -0.65em -1em;
   }
 }
-.goodbye .child .body::after {
-  animation:
-    appear 2s both,
-    wave 0.65s 2s infinite alternate;
-}
-.goodbye .hero .body::after {
-  content: '';
-  position: absolute;
-  width: 17%;
-  height: 24%;
-  right: -4%;
-  top: 57%;
-  background: var(--color);
-  border: 0.02em solid var(--line);
-  border-radius: 50%;
-  transform-origin: bottom;
-  animation: wave 0.55s infinite alternate;
-}
-.retreat .train {
-  animation: withdraw 4s both;
-}
-@keyframes withdraw {
-  from {
-    translate: -12% 0;
-  }
-  to {
-    translate: 86% 0;
-  }
-}
 @media (max-aspect-ratio: 3/4) {
   .shot {
     inset: 14% 0;
@@ -918,7 +863,7 @@ kbd {
   }
 }
 
-/* The warrior's speech bubble and practice pieces share the cast's ground line. */
+/* Isolated power demonstrations share the cast's ground line. */
 story-panel.training {
   --unit: min(1.05vw, 1.8dvh);
   --cycle: 4s;

@@ -6,138 +6,130 @@ import { palette, colors } from './stage.js'
 export { scenes }
 
 function skyline() {
-  return `<i class="skyline">${repeat(15, (index) => `<i style="left:${index * 7}%;height:${28 + ((index * 29) % 66)}%"></i>`)}</i>`
+  return `<i class="skyline">${repeat(15, (index) => `<i style="left:${index * 7}%;height:${28 + ((index * 29) % 66)}%;--n:${index}"></i>`)}</i>`
 }
 
 const props = {
-  morning: 'home sun',
-  welcome: 'home',
-  worry: 'home distress',
-  missing: 'dream',
-  tracks: 'footprints',
-  trinket: 'brook gem',
-  rescue: 'brook gem',
-  recognition: 'gem distress',
-  lesson: 'stones windtrail',
-  haul: 'practice',
-  reflect: 'practice',
-  smash: 'practice',
-  together: 'stones windtrail',
-  crossing: 'stones',
-  leaves: 'leafrain',
-  vision: 'timegrid',
-  marks: 'pinewood mark',
-  watch: 'pinewood bug',
-  wheel: 'waterwheel brook',
-  current: 'brook',
-  first: 'mark',
-  panorama: 'towers train',
-  eye: 'lens',
-  alarm: 'siren',
-  fields: 'farms',
-  stumps: 'logs',
-  rock: 'peak drill',
-  crushed: 'debris',
-  map: 'chart',
-  route: 'chart routepath',
-  memory: 'dream',
-  factory: 'towers crane',
-  drilling: 'drill',
-  pipes: 'arches',
-  power: 'arches battery',
-  remains: 'wreck',
-  toy: 'doll',
-  convoy: 'train',
-  chase: 'train',
-  opening: 'peak fissure drill',
-  shutdown: 'battery',
-  relief: 'battery',
-  signal: 'siren',
-  collapse: 'debris drill',
-  sealed: 'peak debris',
-  retreat: 'peak train',
-  valley: 'home sun',
-  reunion: 'home',
-  offering: 'gift',
-  rest: 'oakshade gift',
-  scars: 'sun',
-  tea: 'cups',
-  sunset: 'sun cups',
-  drop: 'basket',
-  shutters: 'home shutter',
-  goodbye: 'doorway',
+  morning: 'room', tie: 'room', welcome: 'home brook', worry: 'home distress',
+  missing: 'dream', latch: 'bridgework', roll: 'banks', vanish: 'banks', emerge: 'banks',
+  pairs: 'rims', trinket: 'brook gem', rescue: 'brook gem', crossing: 'stones', orchardpath: 'patrolpath',
+  reunion: 'home brook', offeringkey: 'brook gem', recognition: 'thought gem',
+  drain: 'brook', match: 'blueprint', upstream: 'brook gem', together: 'stones windtrail',
+  lane: 'volley', wound: 'volley', corners: 'volley', bells: 'chimes',
+  marks: 'pinewood mark', watch: 'pursuit', wheel: 'waterwheel brook',
+  current: 'brook', transfer: 'channels', memorial: 'portrait',
+  march: 'debris', warhit: 'volley', smoke: 'debris', boundary: 'chase',
+  panorama: 'towers train', convoy: 'train', openingring: 'orbit', sweep: 'bar',
+  eye: 'lens', alarm: 'siren', fields: 'farms brook', pipes: 'arches brook', ram: 'partition',
+  factory: 'towers crane', divide: 'branch', mirrorpath: 'ricochet',
+  map: 'chart', route: 'chart routepath', memory: 'dream', remains: 'wreck', toy: 'doll',
+  opening: 'peak fissure drill', socket: 'blueprint', driven: 'blueprint',
+  collapse: 'citadel debris', blackout: 'ruinbase', darkcity: 'ruinbase', refill: 'brook',
+  escapeview: 'debris brook', valley: 'home sun brook',
+  intercept: 'volley', struck: 'volley', splinter: 'impact', leave: 'well', farewell: 'towers',
+  squareturn: 'impact', triangleturn: 'impact', haul: 'practice', reflect: 'practice',
+  smash: 'practice', span: 'practice', offering: 'gift', rest: 'oakshade gift',
+  greeting: 'home brook', scars: 'sun', tea: 'brook cups', sunset: 'sun brook cups',
+  drop: 'basket', shutters: 'home shutter', withdraw: 'doorway', alone: 'brook',
 }
 
 const instructions = {
-  haul: 'Face a crate. Press Shift or tap Push to grab it, move to push or pull, then use Push again to let go.',
-  reflect: 'Face an incoming shot. Press Shift or tap Push to send it back at an enemy.',
-  smash: 'Press Shift or tap Destroy to charge up and break crates and cracked walls in the two tiles ahead.',
+  haul: 'Use Force to grip a crate, move with it, then use Force to release it.',
+  reflect: 'Face a shot and use Force to send it back.',
+  span: 'Push the crate towards the pit with Force.',
+  smash: 'Charge Shatter, then face the cracked slab at release.',
 }
+const piece = (kind, contents = '<i></i>') => `<i class="piece ${kind}">${contents}</i>`
+const source = piece('source sentinel', '<i class="core"></i>')
+const bullet = piece('bullet')
+const rim = piece('portal')
+const squareRim = piece('portal square-rim')
+const rock = piece('wall')
+const slab = piece('fragile')
+const crate = piece('crate')
 
-function practice(sceneStr, damage) {
+function practice(scene, damage) {
   const action = `<kbd>${controlLabel('Shift', abilityName(damage))}</kbd>`
-  const crate = '<i class="piece crate"><i></i></i>'
-  const targets = {
-    haul: crate,
-    reflect: '<i class="piece bullet"><i></i></i>',
-    smash: crate + '<i class="piece fragile"><i></i></i>',
-  }
-  return `
-    <i class="prompt" aria-hidden="true">
-      ${action}${sceneStr === 'haul' ? `<kbd>↔</kbd>${action}` : ''}
-    </i>
-    ${targets[sceneStr]}`
+  const targets = { haul: crate, reflect: bullet, smash: rock + slab, span: piece('hole') + crate }
+  return `<i class="prompt" aria-hidden="true">
+      ${action}${scene === 'haul' ? `<kbd>← ↑</kbd>${action}` : ''}
+    </i>${targets[scene]}`
 }
 
-function prop(kindStr, damage, sceneStr) {
+function prop(kind, damage, scene) {
   const parts = {
-    practice: () => practice(sceneStr, damage),
+    practice: () => practice(scene, damage),
+    room: () => '<i class="windowpane"></i><i class="bed"></i>',
     home: () => cottage() + cottage(true) + cottage(),
     towers: skyline,
     dream: () => actor('child'),
     train: () => repeat(5, () => '<i></i>'),
     chart: () => '<i></i><i></i><i></i>',
-    timegrid: () => `<kbd>${controlLabel('Space', 'pause')}</kbd><kbd>→</kbd><kbd>${controlLabel('Enter', 'confirm')}</kbd>`,
-    windtrail: () => `<kbd>${controlLabel('Shift', abilityName(damage))}</kbd>`,
+    windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,
     cups: () => '<i></i><i></i>',
     brook: () => `
       <i class="flow">${repeat(9, (index) => `<i style="--n:${index}"></i>`)}</i>
-      <i class="pebbles far"></i>
-      <i class="pebbles bend"></i>
-      <i class="pebbles near"></i>`,
+      <i class="pebbles far"></i><i class="pebbles bend"></i><i class="pebbles near"></i>`,
     waterwheel: () => '<i class="sails"><i></i><i></i></i>',
     gift: () => '<i class="bloom"></i>',
     doll: () => actor('child'),
     basket: () => repeat(5, (index) => `<i style="--n:${index}"></i>`),
     doorway: () => '<i></i>',
     distress: () => '?',
+    gem: () => '',
+    bridgework: () => piece('lever') + piece('drawbridge'),
+    chimes: () => piece('bell') + piece('bell warning'),
+    banks: () => rim + rim + '<i class="toyball"></i>' + (scene === 'emerge' ? '' : actor('child')),
+    rims: () => rim + squareRim + rim + squareRim,
+    channels: () => source + rim + rim + bullet,
+    well: () => rim,
+    thought: () => skyline() + '<i class="smokestack"></i>',
+    blueprint: () => '<i class="motor"><i class="slot"></i><i class="key-stone"></i></i><i class="drill-head"></i>',
+    portrait: () => actor('mentor'),
+    volley: () => source + bullet,
+    impact: () => '',
+    patrolpath: () => piece('tree') + piece('tree') + piece('patroller', '<i class="bug"></i>'),
+    pursuit: () => piece('tree') + piece('target') + actor('guard') + actor('soldier', { form: 'square' }),
+    chase: () => piece('territory') + actor('guard') + piece('runner', '<i class="bug"></i>'),
+    partition: () => rock + slab + piece('target') + actor('guard'),
+    orbit: () => repeat(15, (n) => `<i class="spoke" style="rotate:${(n + 3) * 20}deg">${bullet}</i>`),
+    bar: () => piece('source beam', '<i class="laser"></i><i class="core"></i>'),
+    branch: () => source + bullet.repeat(3),
+    ricochet: () => source + piece('mirror') + bullet + actor('soldier', { form: 'square' }),
+    citadel: () => '<i class="drill-head"></i><i class="facade"></i><i class="facade"></i>',
   }
-  return `<i class="prop ${kindStr}">${parts[kindStr]?.() ?? repeat(7, (idx) => `<i style="--n:${idx}"></i>`)}</i>`
+  return `<i class="prop ${kind}">${parts[kind]?.() ?? repeat(7, (idx) => `<i style="--n:${idx}"></i>`)}</i>`
+}
+
+function performer(role, w, scene) {
+  const [name, mood = ''] = role.split('.')
+  let state = {}
+  if (name === 'hero') state = w
+  if (name === 'mentor' && !['intercept', 'struck'].includes(scene)) state.form = w.warrior ?? 'square'
+  if (name === 'veteran' || scene === 'corners') state.form = 'square'
+  if (scene === 'wound' || scene === 'warhit') state.damage = 1
+  return `<i class="performer">${actor(name === 'veteran' ? 'mentor' : name, state, mood)}</i>`
 }
 
 class StoryPanel extends HTMLElement {
   configure(w, isAfter, index) {
     const list = scenes(w, isAfter)
     const [scene, ...roles] = list[index].split(' ')
-    const isCity =
-      w.stage >= 9 && w.stage < 20 && !['first', 'valley', 'memory', 'retreat', 'sealed'].includes(scene)
+    this.scene = scene
     const hint = instructions[scene]
-    this.className = palette(w) + ' ' + scene + (hint ? ' training' : '')
+    const valley = ['refill', 'valley', 'escapeview', 'memory'].includes(scene)
+    this.className = (valley ? 'wild village' : palette(w)) + ' ' + scene + (hint ? ' training' : '')
     this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
     const sceneProps = props[scene].split(' ')
+    const indoors = sceneProps.includes('room')
+    const city = !indoors && this.classList.contains('city') &&
+      !['valley', 'memory', 'refill', 'escapeview', 'factory', 'farewell'].includes(scene)
     this.innerHTML = `<section class="shot" aria-label="${w.name}, panel ${index + 1} of ${list.length}${hint ? '. ' + hint : ''}">
-      ${sky(sceneProps.includes('sun'))}
-      ${isCity ? skyline() : ''}
-      <i class="earth">${isCity ? '' : flowers(95, 21, 80)}</i>
+      ${indoors ? '' : sky(sceneProps.includes('sun'))}
+      ${city ? skyline() : ''}
+      ${indoors ? '' : `<i class="earth">${city ? '' : flowers(95, 21, 80)}</i>`}
       ${sceneProps.filter((kind) => kind !== 'sun').map((kind) => prop(kind, w.damage, scene)).join('')}
-      <i class="cast">
-        ${roles
-          .map((roleStr) => {
-            const [name, mood] = roleStr.split('.')
-            return `<i class="performer">${actor(name, name === 'hero' ? w : {}, mood ?? '')}</i>`
-          })
-          .join('')}
-      </i>
+      <i class="cast">${roles.map((role) => performer(role, w, scene)).join('')}</i>
       ${drift()}
     </section>
     <nav>${repeat(list.length, (i) => `<span class="${i === index ? 'current' : ''}"></span>`)}</nav>

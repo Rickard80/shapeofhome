@@ -1,31 +1,31 @@
-import { TRIANGLE_DAMAGE } from './forms.js'
+import { TRIANGLE_DAMAGE, heroShape } from './forms.js'
 import { abilityName, actor, controlLabel, cottage, repeat, drift, flowers, seedFor } from './art.js'
-import { enemies, sources, ready, abilityReady, canPlan, gridDistance, TICKS_PER_SECOND, CLICK } from './simulation.js'
+import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, TICKS_PER_SECOND, CLICK } from './simulation.js'
 
 export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
-const townsfolk = ['parent', 'elder', 'gardener', 'child']
+const townsfolk = ['baker', 'elder', 'gardener', 'neighbour']
 const staticKinds = new Set([
   'wall',
   'tree',
   'fragile',
   'portal',
   'mirror',
-  'plant',
+  'soldier',
   'hole',
   'bridge',
   'sticky',
   'wind',
-  'mentor',
 ])
-const villages = ['village', 'orchard', 'stream', 'garden', 'falls', 'shrine', 'forest', 'mill', 'summit']
+const villages = ['bedroom', 'village', 'orchard', 'stream', 'garden', 'falls', 'shrine', 'forest', 'mill', 'summit']
 
 export function palette(w) {
-  return `${w.theme} ${villages.includes(w.theme) ? 'wild' : 'city'} chapter-${w.stage}`
+  return `${w.theme} ${villages.includes(w.theme) ? 'wild' : 'city'} chapter-${w.id}`
 }
 
 export function landmarks(w) {
+  if (w.theme === 'bedroom') return '<i class="room"><i class="windowpane"></i><i class="bed"></i></i>'
   const wild = villages.includes(w.theme)
-  const random = seedFor(w.stage === 20 ? 1 : w.stage)
+  const random = seedFor(w.theme === 'village' ? 1 : w.stage)
   const feature = {
     village: 'house',
     mill: 'mill',
@@ -66,7 +66,7 @@ export function landmarks(w) {
 }
 
 function ground(w) {
-  const random = seedFor(w.stage === 20 ? 1 : w.stage)
+  const random = seedFor(w.theme === 'village' ? 1 : w.stage)
   return `<i class="ground"><i class="terrain"></i>
     ${repeat(w.width * w.height, (index) => `<i class="fleck" style="left:${random() * 98}%;top:${random() * 98}%;rotate:${(index % 4) * 11}deg;scale:${random() + 0.5}"></i>`)}
   </i>`
@@ -87,15 +87,27 @@ function setPressed(button, pressed) {
 function icon(obj, w, reaction) {
   const kind = obj.kind
   if (enemies.has(kind)) {
-    if (w.stage < 9) return '<i class="bug"></i>'
+    if (w.act === 1) return '<i class="bug"></i>'
     return actor('guard')
   }
-  if (kind === 'mentor' || kind === 'child' || kind === 'gardener') return actor(kind)
+  if (kind === 'mentor') return actor(kind, { form: w.warrior ?? 'square' }, reaction)
+  if (kind === 'soldier') return actor(kind, { form: 'square' })
+  if (kind === 'monument') return '<i></i>' + actor('mentor')
+  if (kind === 'child') return actor(kind, {}, 'wave') + (w.id === 'stream' ? '<b class="jewel"></b>' : '')
+  if (kind === 'exit' && w.destination === 'parent') return actor('parent', {}, w.followers.length ? 'wave' : 'sad')
+  if (kind === 'exit') {
+    const count = w.route.length + w.objects.filter((item) => item.kind === 'plate').length
+    return '<i></i>' + repeat(count, (n) => `<b class="bolt" style="--n:${n}"></b>`)
+  }
   if (kind === 'villager') {
     const role = townsfolk[(obj.id - 4) % 4]
-    return actor(role, {}, reaction ?? (role === 'elder' ? 'sleep' : 'wave'))
+    return actor(role, {}, reaction ?? (role === 'elder' ? 'sleep' : 'wave')) +
+      (role === 'baker' ? '<b class="hamper"></b>' : '')
   }
-  if (kind === 'hero' || kind === 'stand-in') return actor('hero', w)
+  if (kind === 'hero' || kind === 'stand-in') {
+    const carriesKey = w.act >= 2 && !['passage', 'home'].includes(w.id) && !(w.id === 'heart' && w.next)
+    return actor('hero', w, w.id === 'home' ? 'wave' : '') + (carriesKey ? '<b class="jewel"></b>' : '')
+  }
   if (kind === 'beam') return '<i class="laser"></i><i class="core"></i>'
   if (sources.has(kind)) return '<i class="core"></i>'
   if (kind === 'shatter' || kind === 'burst' || kind === 'hit' || kind === 'star') {
@@ -110,10 +122,15 @@ function stateOf(obj, w) {
     if (w.immune) state.push('immune')
     if (w.move) state.push(w.move.dash ? 'jumping' : 'walking')
     if (w.charge) state.push('charging')
-    if (w.immune > CLICK * 8) state.push(w.damage > TRIANGLE_DAMAGE ? 'shattering' : 'changing')
+    if (w.immune > CLICK * 8 && w.lastWound) state.push(w.damage > TRIANGLE_DAMAGE ? 'shattering' : 'changing')
+  }
+  if (obj.kind === 'exit') state.push('to-' + w.destination)
+  if (obj.kind === 'portal' && obj.a === 1) state.push('square-rim')
+  if (obj.kind === 'child' || obj.kind === 'mentor') {
+    if (gridDistance(w, obj) < .6) state.push('gathered')
   }
   if (obj.active) state.push('active')
-  if (obj.warn || (obj.kind === 'crumble' && obj.timer)) state.push('warning')
+  if (obj.warn) state.push('warning')
   if (obj.alert) state.push('alert')
   if (obj.search) state.push('searching')
   if (obj.friendly) state.push('deflected')
@@ -132,13 +149,31 @@ export class StageView extends HTMLElement {
     this.style.setProperty('--cols', world.width)
     this.style.setProperty('--rows', world.height)
     this.innerHTML = `${landmarks(world)}
-      <div class="field">${ground(world)}<i class="grid"></i></div>
+      <div class="field">${ground(world)}</div>
       ${drift()}
       <stage-controls></stage-controls>`
     this.field = this.querySelector('.field')
     this.controls = this.querySelector('stage-controls')
     this.controls.configure(world)
+    if (world.id === 'heart') this.field.insertAdjacentHTML('beforeend', '<b class="drill-head"></b>')
+    if (world.id === 'orchard') this.field.insertAdjacentHTML('beforeend', '<b class="rope"></b>')
     this.paint(world, true)
+  }
+
+  async depart(w) {
+    this.inert = true
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const party = [this.field.querySelector('.player'), ...this.field.querySelectorAll('.follower')]
+    const animations = party.map((node, i) => {
+      const dx = (w.x - node.x) * 100
+      const dy = (w.y - node.y) * 100
+      return node.animate([
+        { translate: '0 0', opacity: 1 },
+        { translate: dx + '% ' + dy + '%', opacity: 1, offset: .62 },
+        { translate: dx + '% ' + (dy - 20) + '%', opacity: 0 },
+      ], { duration: 360, delay: i * 120, fill: 'forwards', easing: 'ease-out' })
+    })
+    await Promise.allSettled(animations.map(a => a.finished))
   }
 
   async transitionRetry(phaseStr, targetStr) {
@@ -152,6 +187,16 @@ export class StageView extends HTMLElement {
     this.style.setProperty('--focus-y', `${y - bounds.top}px`)
     this.field.style.setProperty('--pivot-x', `${x - field.left}px`)
     this.field.style.setProperty('--pivot-y', `${y - field.top}px`)
+    if (phaseStr === 'close' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const caught = this.field.querySelector(targetStr + ' .actor')
+      const fatal = !!this.field.querySelector('.shattering')
+      const effect = caught.animate(fatal
+        ? [{ opacity: 1 }, { scale: '1.18 .9', opacity: .8 }, { translate: '0 75%', scale: '.3', opacity: 0 }]
+        : [{ filter: 'brightness(2)' }, { rotate: '14deg' }, { rotate: '-12deg' }, { rotate: '0deg' }],
+        { duration: 310, fill: 'forwards' })
+      await Promise.allSettled([effect.finished])
+      if (!this.isConnected) return
+    }
     this.dataset.retry = phaseStr
     // Removing the stage cancels its animation. Either way, release input.
     await Promise.allSettled(this.getAnimations().map((animation) => animation.finished))
@@ -161,7 +206,7 @@ export class StageView extends HTMLElement {
 
   draw(obj, w, layerStr = 'tile') {
     const key = layerStr + obj.id
-    // Split, bounce and returning shots share their kind with the emitter.
+    // A splitting shot shares its kind with the emitter.
     const source = layerStr === 'tile' && sources.has(obj.kind)
     const category = source ? 'source' : enemies.has(obj.kind) ? 'enemy' : layerStr
     const inspectable = layerStr === 'tile' && (category === 'enemy' || category === 'source')
@@ -182,14 +227,25 @@ export class StageView extends HTMLElement {
     node.live = true
     let version = obj.kind
     let reaction
-    if (obj.kind === 'hero') version = `hero-${w.damage}-${w.triangleHits}`
+    if (obj.kind === 'hero') version = `hero-${w.damage}-${w.triangleHits}-${w.id === 'heart' && w.next > 0}`
     if (obj.kind === 'villager') {
       if (obj.giggleTick != null && w.tick - obj.giggleTick < 0.48 * TICKS_PER_SECOND) {
         reaction = 'giggling'
         version = `giggle-${obj.giggleTick}`
-      } else if (w.stage === 20 && w.damage >= TRIANGLE_DAMAGE && gridDistance(w, obj) <= 2) {
-        reaction = 'fear'
-        version = 'villager-fear'
+      } else if (w.id === 'home' && obj.greeted && heroShape(w.damage) !== 'circle') {
+        reaction = w.damage >= TRIANGLE_DAMAGE ? 'fear' : 'surprise'
+        version = 'villager-' + reaction
+      }
+    }
+    if (obj.kind === 'mentor' && w.id === 'home' && heroShape(w.damage) === 'square' && gridDistance(w, obj) <= 3) {
+      version = 'joy'
+      reaction = 'wave'
+    }
+    if (obj.kind === 'villager' || obj.kind === 'mentor') {
+      if (node.dataset.mood !== (reaction ?? '')) node.dataset.mood = reaction ?? ''
+      if (obj.greeted || reaction) {
+        const direction = obj.away ?? (obj.x < w.x ? -1 : 1)
+        node.style.setProperty('--away', direction)
       }
     }
     if (node.version !== version) {
@@ -203,7 +259,11 @@ export class StageView extends HTMLElement {
     } else position(node, obj)
     const cls = `piece ${category} ${stateOf(obj, w)}${layerStr === 'preview' ? ' preview' : ''}`
     if (node.className !== cls) node.className = cls
-    if (obj.kind === 'beam') node.style.setProperty('--angle', obj.angle + 'rad')
+    if (obj.kind === 'beam') node.style.setProperty('--angle', (obj.angle ?? obj.id) + 'rad')
+    if (obj.pushed) node.style.setProperty('--heading', Math.atan2(obj.vy, obj.vx) + 'rad')
+    if (obj.kind === 'ring' && obj.warn) {
+      node.style.setProperty('--gap-angle', ((obj.count ?? 0) + 1 + Math.PI / 9) + 'rad')
+    }
     if (obj.kind === 'line') {
       node.style.setProperty('--angle', obj.angle + 'rad')
       node.style.setProperty('--reach', obj.length + 'em')
@@ -221,19 +281,25 @@ export class StageView extends HTMLElement {
     if (obj.kind === 'wind' || obj.kind === 'sentinel')
       node.style.setProperty('--angle', Math.atan2(obj.b, obj.a) + 'rad')
     if (layerStr === 'fx') node.style.setProperty('--progress', 1 - obj.life / CLICK)
-    if (obj.kind === 'fuse') node.style.setProperty('--time', obj.timer / (CLICK * 4))
+    if (obj.kind === 'exit') {
+      const completed = w.next + w.objects.filter((item) => item.kind === 'plate' && item.active).length
+      if (node.completed !== completed) {
+        node.completed = completed
+        node.querySelectorAll('.bolt').forEach((el, i) => el.classList.toggle('free', i < completed))
+      }
+    }
   }
 
-  paint(world, isPaused, { plan, inspection } = {}) {
-    const future = plan?.future
-    const w = inspection?.world ?? future ?? world
+  paint(world, isPaused, { inspection } = {}) {
+    const w = inspection?.world ?? world
     this.selectedId = inspection?.enemy.id
     this.toggleAttribute('inspecting', !!inspection)
     this.toggleAttribute('paused', isPaused)
-    this.toggleAttribute('planning', !!future)
-    this.toggleAttribute('danger', w.damage > world.damage)
+    this.toggleAttribute('unlocked', ready(world))
+    this.toggleAttribute('frightened', w.id === 'home' && w.damage >= TRIANGLE_DAMAGE && w.objects.some((o) => o.greeted))
+    if (w.id === 'heart' && this.dataset.drive !== String(w.next)) this.dataset.drive = w.next
     this.toggleAttribute('impact', w.immune > CLICK * 9 - 6)
-    this.toggleAttribute('closing', w.stage === 19 && w.tick >= CLICK * 12)
+    this.toggleAttribute('closing', w.id === 'passage' && w.tick >= CLICK * 12)
     for (const node of this.nodes.values()) node.live = false
     for (const obj of w.objects) {
       if (obj === inspection?.enemy && enemies.has(obj.kind)) {
@@ -243,6 +309,16 @@ export class StageView extends HTMLElement {
       } else if (staticKinds.has(obj.kind) && this.nodes.get('tile' + obj.id)?.version === obj.kind) {
         this.nodes.get('tile' + obj.id).live = true
       } else this.draw(obj, w)
+      if (obj.kind === 'guardian') {
+        this.draw({ x: obj.homeX, y: obj.homeY, id: obj.id, kind: 'territory', active: obj.alert }, w, 'zone')
+      }
+      if (obj.kind === 'sentinel' && obj.warn && (!inspection || obj.id === this.selectedId)) {
+        const length = obj.a ? (obj.a > 0 ? w.width - obj.x : obj.x + 1) : (obj.b > 0 ? w.height - obj.y : obj.y + 1)
+        this.draw({ ...obj, kind: 'line', length: length - 0.5, angle: Math.atan2(obj.b, obj.a) }, w, 'sight')
+      }
+      if (obj.kind === 'hunter' && obj.timer && !obj.alert && obj.last && (!inspection || obj.id === this.selectedId)) {
+        this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')
+      }
       if (obj.warn && obj.last && (!inspection || obj.id === this.selectedId)) {
         this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')
         if (obj.kind === 'charger' || obj.kind === 'sniper') {
@@ -266,27 +342,27 @@ export class StageView extends HTMLElement {
     for (const shot of w.shots) this.draw(shot, w, 'bullet')
     for (const fx of w.effects) this.draw(fx, w, 'fx')
     this.draw({ ...w.exit, id: 'exit', kind: 'exit', active: ready(w) }, w)
-    if (w.hint) this.draw({ x: w.hint.x, y: w.hint.y, kind: 'checkpoint-ring', id: 'hint' }, w)
+    const goal = nextCheckpoint(w) ?? w.exit
+    if (!inspection && !w.drilling) {
+      const key = 'ring' + goal.x + '-' + goal.y + '-' + (w.hintTick ?? 0)
+      this.draw({ x: goal.x, y: goal.y, id: key, kind: 'checkpoint-ring' }, w)
+      const ring = this.nodes.get('tile' + key)
+      if (!ring.dataset.placed) {
+        const from = w.atLock ? w.exit : this.goal ?? w.exit
+        ring.style.setProperty('--from-x', (from.x - goal.x) + 'em')
+        ring.style.setProperty('--from-y', (from.y - goal.y) + 'em')
+        ring.dataset.placed = 'true'
+        this.goal = goal
+      }
+    }
     w.route.forEach((point, index) => {
-      this.draw(
-        {
-          ...point,
-          id: index,
-          kind: index >= w.next && point.role ? point.role : 'switch',
-          active: index < w.next,
-          warn: index === w.next,
-        },
-        w,
-        'goal',
-      )
+      const kind = point.role === 'child' && index < w.next ? 'rescued' : point.role ?? 'switch'
+      if (w.id === 'heart' && index === w.route.length - 1 && index > w.next) return
+      this.draw({ ...point, id: index, kind, active: index < w.next, warn: index === w.next }, w, 'goal')
     })
     w.followers.forEach((f, index) => this.draw({ ...f, id: index, kind: f.role }, w, 'follower'))
     if (inspection?.ghost) {
       this.draw({ ...inspection.ghost, kind: 'stand-in', id: 'example' }, w)
-    }
-    if (future && !inspection) {
-      this.draw({ x: world.x, y: world.y, kind: 'origin', id: 'origin' }, w)
-      for (const shot of world.shots) this.draw({ ...shot, kind: 'echo' }, w, 'past')
     }
     this.draw({ x: w.x, y: w.y, kind: 'hero', id: 'hero' }, w, 'player')
     for (const [key, node] of this.nodes) {
@@ -295,7 +371,7 @@ export class StageView extends HTMLElement {
         this.nodes.delete(key)
       }
     }
-    this.controls.update(world, isPaused, plan)
+    this.controls.update(world, isPaused)
   }
 }
 customElements.define('stage-view', StageView)
@@ -303,37 +379,29 @@ customElements.define('stage-view', StageView)
 class StageControls extends HTMLElement {
   configure(w) {
     this.innerHTML = `<button class="home" aria-label="Return to title"><i></i></button>
+      ${w.lesson ? '<button class="restart" aria-label="Restart lesson">↻</button>' : ''}
       <nav aria-label="Game controls">
         <button class="keys" data-dir="2" aria-label="Move left">←</button>
         <button class="keys" data-dir="3" aria-label="Move up">↑</button>
         <button class="keys" data-dir="1" aria-label="Move down">↓</button>
         <button class="keys" data-dir="0" aria-label="Move right">→</button>
-        ${w.stage >= 4 && w.stage < 20 ? '<button class="ability" aria-label="Use ability"></button>' : ''}
+        ${w.powers ? '<button class="ability" aria-label="Use ability"></button>' : ''}
         <button class="pause" aria-label="Resume"><i></i><span class="key-label">Space</span></button>
-        <button class="commit" aria-label="Confirm step" hidden>${controlLabel('Enter', 'confirm')}</button>
       </nav>`
     this.pause = this.querySelector('.pause')
-    this.commit = this.querySelector('.commit')
     this.ability = this.querySelector('.ability')
   }
-  update(w, isPaused, plan) {
-    const planning = isPaused && canPlan(w)
-    this.pause.classList.toggle('resume', isPaused && !plan)
-    this.pause.classList.toggle('cancel', !!plan)
-    const label = plan ? 'Cancel prediction' : isPaused ? 'Resume' : 'Pause'
+  update(w, isPaused) {
+    this.pause.classList.toggle('resume', isPaused)
+    const label = isPaused ? 'Resume' : 'Pause'
     if (this.pause.getAttribute('aria-label') !== label) this.pause.setAttribute('aria-label', label)
-    this.commit.toggleAttribute('hidden', !plan?.future)
-    this.toggleAttribute('can-plan', planning)
     if (!this.ability) return
-
-    this.ability.toggleAttribute('disabled', isPaused && (!planning || !abilityReady(w)))
-    if (planning) setPressed(this.ability, !!plan?.useAbility)
-    else this.ability.removeAttribute('aria-pressed')
+    this.ability.toggleAttribute('disabled', isPaused || !abilityReady(w))
     const state = w.carried ? 'carrying' : w.cooldown ? 'cooling' : w.charge ? 'loading' : ''
     const name = abilityName(w.damage)
     const cls = 'ability ' + state + ' ' + name
     if (this.ability.className !== cls) this.ability.className = cls
-    const action = w.carried ? 'Drop crate' : name
+    const action = w.carried ? 'Drop crate' : name[0].toUpperCase() + name.slice(1)
     if (this.ability.getAttribute('aria-label') !== action) {
       this.ability.setAttribute('aria-label', action)
       this.ability.innerHTML = controlLabel('Shift', name)

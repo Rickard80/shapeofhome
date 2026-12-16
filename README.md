@@ -4,7 +4,7 @@
 
 A child goes missing. A little yellow circle ties on a red scarf and sets out from the village. The trail leads through orchards and over waterfalls, all the way to a city of machines.
 
-*The Shape of Home* is a wordless puzzle adventure told across 20 stages. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
+*The Shape of Home* is a wordless puzzle adventure told across three acts and 28 stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
 
 ## Play locally
 
@@ -20,26 +20,34 @@ Open [The Shape of Home](http://127.0.0.1:8419/) to start the journey. The [play
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move | Arrow keys or WASD | Bottom-right directional pad |
-| Pause or resume | Space | Bottom-left pause or play button |
-| Use your shape’s ability | Shift | 💨 Dash, ✋ push or 💥 destroy |
-| Confirm a planned move | Enter | ✓ in the centre of the pad |
+| Pause or resume | Space or Esc | Play or pause button |
+| Move during play | Arrow keys or WASD | Directional pad |
+| Use your shape’s power | Shift | 💨 Dash, ✋ Force or 💥 Shatter |
+| Inspect while paused | Esc closes the demonstration | Select an enemy or emitter, then tap again or tap the field |
+| Advance a panel | Space or Enter | Tap the panel or next arrow |
+| Skip a stage introduction | Esc | Skip button when shown |
 
-Abilities appear in stage 4. From stage 6, pause and choose a direction to preview a move. Confirm it or cancel with the pause button. While paused, you can also tap or click an enemy to see what it does.
+Each crossing starts paused. Look for the glowing ring, then resume to move. The ring marks the next objective. Pause as often as you like. Movement and power inputs during pause are ignored.
 
-When you finish a stage in a new shape, the warrior returns before the next comic to show you its ability. If you go from circle to triangle in one stage, you’ll see just the triangle lesson.
+- **Dash** becomes available in the Warrior’s Garden. Face a gap and leap up to three tiles. Your companion lands with you.
+- **Force** lets a square grab an adjacent crate. Push, pull or sidestep with it, then use Force again to let go. Facing a shot and using Force sends it back.
+- **Shatter** lets a triangle break fragile walls, crates and threats. Keep moving during the charge and face the target at release.
 
-As a square, press **Shift** or tap **✋** to send shots in front of you flying in the direction you face. They turn red and can hit enemies.
+A change of shape pauses your crossing for a demonstration and a short playable lesson. There are two rooms for Force and one for Shatter. The circular arrow in a lesson restarts that room. Completing the lesson restores the paused crossing. After a reload, you’ll return to the saved stage entrance instead.
 
-Face an adjacent crate and use Push to grab it. The crate stays on that side as you walk, so you can push, pull or sidestep. Use Push again to let go. If something blocks the crate, it stays on its last clear tile and releases automatically.
+Progress is saved in this browser. Continue resumes the current stage with your form and the warrior’s fate intact. The circular arrow on the title starts a new journey after confirmation and preserves finish totals and sound settings.
+
+## Design and verification
+
+The [game design document](GAME_DESIGN.md) covers the three acts, puzzles and endings, including spoilers. Run `npm test` with Node.js 18 or later to replay the campaign routes and check powers, party state, timing, cutscene branches and save migration.
 
 ## How it was made
 
-The game uses HTML, CSS and plain JavaScript with native Web Components. All of the artwork are made purely by CSS.
+The game uses HTML, CSS and plain JavaScript with native Web Components. CSS draws the world and cast.
 
 - **World and characters** — [art.js](js/art.js) builds the scenery and cast from HTML elements. [CSS](css/) draws and animates them with gradients, shadows, transforms and keyframes. The [traveller favicon](icons/traveller.svg) is an SVG.
 - **Story and stages** — [scenes.js](js/scenes.js) chooses the panels and [story.js](js/story.js) draws them. [levels.js](js/levels.js) defines the maps, obstacles and objectives.
-- **Movement and puzzles** — [simulation.js](js/simulation.js) advances the world 60 times a second. A planned move runs the same rules on a copy of the world, so you can see the outcome before committing.
+- **Movement and puzzles** — [simulation.js](js/simulation.js) advances the world 60 times a second. Enemy inspection runs on a separate copy of the frozen field.
 - **Rendering and input** — [app.js](js/app.js) handles the game loop, keyboard and touch input. [stage.js](js/stage.js) updates the playing field and controls.
 - **Sound** — [platform.js](js/platform.js) uses the Web Audio API to synthesise the music, effects and ambient sounds.
 - **Progress** — [save.js](js/save.js) uses Web Crypto, IndexedDB and local storage to save checkpoints and settings in the current browser. If encrypted storage is unavailable, progress lasts for the tab.

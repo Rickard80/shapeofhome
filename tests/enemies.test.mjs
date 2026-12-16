@@ -4,7 +4,8 @@ import { createWorld } from '../js/levels.js'
 import { ability, CLICK, step, TICKS_PER_SECOND } from '../js/simulation.js'
 
 function arena(...objects) {
-  const w = createWorld(6, 2)
+  const w = createWorld(20, 2)
+  w.y = 7
   w.objects = objects
   return w
 }
@@ -35,14 +36,6 @@ test('a hunter falls into a pit while pursuing the hero and leaves the pit open'
   assert.equal(pit.kind, 'hole')
 })
 
-test('a floor collapsing under a stationary enemy removes it immediately', () => {
-  const floor = { kind: 'crumble', x: 5, y: 7, timer: 1 }
-  const w = arena({ kind: 'sleeper', x: 5, y: 7 }, floor)
-  step(w)
-  assert.equal(floor.kind, 'hole')
-  assert.deepEqual(w.objects, [floor])
-})
-
 for (const kind of ['sleeper', 'spinner']) {
   test('a mirror alone cannot redirect a shot to kill a ' + kind, () => {
     const target = { kind, x: 5, y: 4, id: 1 }
@@ -52,7 +45,7 @@ for (const kind of ['sleeper', 'spinner']) {
     assert.ok(w.shots[0].y < target.y)
     assert.ok(w.objects.includes(target))
   })
-  test('Push can redirect a shot to kill a ' + kind, () => {
+  test('Force can redirect a shot to kill a ' + kind, () => {
     const target = { kind, x: 5, y: 7, id: 1 }
     const w = arena(target)
     w.shots = [{ kind: 'shot', x: 2, y: 7, vx: -0.1, vy: 0, age: 0 }]
@@ -61,15 +54,3 @@ for (const kind of ['sleeper', 'spinner']) {
     assert.ok(!w.objects.includes(target))
   })
 }
-
-test('plant chain reactions only kill enemies when triggered by a pushed shot', () => {
-  for (const pushed of [false, true]) {
-    const target = { kind: 'sleeper', x: 5, y: 7 }
-    const w = arena({ kind: 'plant', x: 3, y: 7 }, { kind: 'plant', x: 4, y: 7 }, target)
-    w.shots = [{ kind: 'shot', x: 2, y: 7, vx: 0.1, vy: 0, age: 0 }]
-    if (pushed) ability(w)
-    advance(w, 8)
-    assert.equal(w.objects[1].kind, 'blast')
-    assert.equal(w.objects.includes(target), !pushed)
-  }
-})

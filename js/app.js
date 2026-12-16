@@ -1,12 +1,9 @@
 import { actor, heroShape, village } from './art.js'
-import { createWorld } from './levels.js'
+import { createWorld, finalStage } from './levels.js'
 import {
   step,
   ability,
-  abilityReady,
-  canPlan,
   needsRetry,
-  preview,
   inspectEnemy,
   stepInspection,
   sources,
@@ -215,15 +212,16 @@ class HomeJourney extends HTMLElement {
   start(record) {
     this.inspection = null
     history.replaceState(null, '', '#journey')
+    if (!record.pending || record.id !== this.record?.id) this.suspended = null
     this.record = record
-    this.world = createWorld(record.stage, record.damage, record.entryShape)
+    this.world = createWorld(record.stage, record.damage, record.warrior)
     this.paused = true
     this.held.clear()
     this.buffer = null
-    this.plan = null
     this.impactUntil = 0
     this.view = null
-    if (record.seen === record.stage) this.play()
+    if (record.pending) this.openLesson(record.pending, record.lessonSeen === record.pending)
+    else if (record.seen === record.stage || !scenes(this.world).length) this.play()
     else {
       this.store(record)
       this.showScene(false, 0)
@@ -232,6 +230,9 @@ class HomeJourney extends HTMLElement {
 
   showScene(isAfter, index) {
     this.held.clear()
+    this.buffer = null
+    this.paused = true
+    this.inspection = null
     this.view = null
     this.music.cue('panel')
     this.story = document.createElement('story-panel')
@@ -244,57 +245,103 @@ class HomeJourney extends HTMLElement {
   advance() {
     const w = this.world
     if (this.page + 1 < scenes(w, this.after).length) this.showScene(this.after, this.page + 1)
-    else if (this.after) this.nextStage()
+    else if (w.event) {
+      w.event = null
+      if (this.record.pending) this.openLesson(this.record.pending, true)
+      else this.restoreCrossing()
+    } else if (this.after) this.nextStage()
     else this.play()
   }
 
   play() {
     this.story = null
+    this.view = null
     this.freeze()
     this.view = document.createElement('stage-view')
     this.view.configure(this.world)
     this.main.replaceChildren(this.view)
-    this.store({ ...this.record, seen: this.world.stage })
+    if (this.world.lesson) this.store({ ...this.record, lessonSeen: this.world.id })
+    else this.store({ ...this.record, seen: this.world.stage })
   }
 
-  resolveStage() {
-    if (needsRetry(this.world)) {
+  openLesson(room, demonstrated) {
+    // Keep references (including a moving party, shots and timers) intact.
+    // After a reload the suspended world is a fresh campaign entrance.
+    this.suspended ??= this.world
+    this.world = createWorld(room, this.record.damage)
+    if (demonstrated) this.play()
+    else this.showScene(false, 0)
+  }
+
+  restoreCrossing() {
+    this.world = this.suspended ?? this.world
+    this.suspended = null
+    this.play()
+    if (this.world.done) this.resolveStage()
+  }
+
+  finishLesson() {
+    const room = this.world.id
+    const learned = [...new Set([...this.record.learned, room])]
+    this.store({ ...this.record, learned, pending: room === 'F1' ? 'F2' : null, lessonSeen: null })
+    if (room === 'F1') this.openLesson('F2', false)
+    else this.restoreCrossing()
+  }
+
+  async resolveStage() {
+    const w = this.world
+    if (needsRetry(w)) {
       this.retryStage()
       return
     }
-    if (!this.world.done) return
+    if (w.event) {
+      const room = { square: 'F1', triangle: 'S1' }[w.event]
+      const pending = room && !this.record.learned.includes(room) ? room : null
+      this.store({ ...this.record, damage: w.damage, warrior: w.warrior, pending })
+      this.music.cue('change')
+      this.showScene(true, 0)
+      return
+    }
+    if (w.damage !== this.record.damage) this.store({ ...this.record, damage: w.damage })
+    if (!w.done) return
     this.paused = true
-    if (this.world.stage === 20 && this.record) {
-      const finish = heroShape(this.world.damage)
+    this.music.cue('goal')
+    if (w.lesson) {
+      this.finishLesson()
+      return
+    }
+    if (w.stage === finalStage) {
+      const finish = heroShape(w.damage)
       this.record = null
       this.wins[finish]++
       this.tally.update(this.wins)
       this.persist({ finish })
+    } else {
+      const warrior = w.id === 'gates' && !w.warrior ? 'square' : w.warrior
+      this.store(checkpoint(w.stage + 1, w.damage, 0, { ...this.record, warrior }))
     }
-    this.music.cue('goal')
-    if (scenes(this.world, true).length) this.showScene(true, 0)
+    const previous = this.view
+    await previous.depart(w)
+    if (this.view !== previous) return
+    if (scenes(w, true).length) this.showScene(true, 0)
     else this.nextStage()
   }
 
   async retryStage() {
-    const { stage, damage, patrolHit, entryShape } = this.world
+    const { stage, damage, patrolHit, lesson } = this.world
     const previous = this.view
     this.freeze()
     if (patrolHit) this.music.cue('hit')
-    await previous.transitionRetry('close', patrolHit ? '.patrol' : '.player')
+    await previous.transitionRetry('close', patrolHit ? '.' + patrolHit : '.player')
     if (this.view !== previous) return
-    // A retry keeps damage, but the lesson still belongs to the whole stage.
-    this.start({ ...checkpoint(stage, damage, stage), entryShape })
+    if (lesson) this.openLesson(stage, true)
+    else this.start({ ...this.record, damage })
     await this.view.transitionRetry('open', '.player')
   }
 
   nextStage() {
-    const { stage, damage } = this.world
-    if (stage === 20) {
-      this.showTitle()
-      return
-    }
-    this.start(checkpoint(stage + 1, damage, stage))
+    if (this.world.stage === finalStage) this.showTitle()
+    else this.start(this.record)
   }
 
   updateSound() {
@@ -344,7 +391,7 @@ class HomeJourney extends HTMLElement {
       task?.catch(() => this.notice('Fullscreen unavailable.'))
     }
     if (cls.contains('pause')) this.togglePause()
-    if (cls.contains('commit')) this.commit()
+    if (cls.contains('restart')) this.retryStage()
     if (cls.contains('ability')) this.activate()
     if (e.detail === 0 && button.hasAttribute('data-dir')) {
       this.direction('click', Number(button.dataset.dir))
@@ -369,19 +416,19 @@ class HomeJourney extends HTMLElement {
     } else if (code === 'Escape' && this.inspection) this.stopInspection()
     else if (keys.has(code)) this.direction(code, keys.get(code))
     else if (code === 'Space' || code === 'Escape') this.togglePause()
-    else if (code === 'Enter') this.commit()
-    else this.activate()
+    else if (code.startsWith('Shift')) this.activate()
   }
 
   inspect(id) {
     if (!this.paused || !this.view || this.view.inert) return
-    this.inspection = inspectEnemy(this.plan?.future ?? this.world, id)
-    this.view.paint(this.world, true, { plan: this.plan, inspection: this.inspection })
+    this.elapsed = 0
+    this.inspection = inspectEnemy(this.world, id)
+    this.view.paint(this.world, true, { inspection: this.inspection })
   }
 
   stopInspection() {
     this.inspection = null
-    this.view.paint(this.world, true, { plan: this.plan })
+    this.view.paint(this.world, true)
   }
 
   animateInspection() {
@@ -394,37 +441,19 @@ class HomeJourney extends HTMLElement {
         return
       }
     }
-    this.view.paint(this.world, true, { plan: this.plan, inspection: this.inspection })
+    this.view.paint(this.world, true, { inspection: this.inspection })
   }
 
   direction(key, index) {
+    if (this.paused || !this.view || this.view.inert) return
     const dir = DIRECTIONS[index]
-    const w = this.world
-    if (this.paused && w.move?.dash) return
-    this.inspection = null
-    if (this.paused && canPlan(w)) {
-      this.planStep(dir, this.plan?.useAbility ?? false)
-      return
-    }
-    this.paused = false
     this.held.set(key, dir)
     this.buffer = dir
   }
 
-  planStep(dir, useAbility) {
-    // Keep the intended direction even when a crate or hole blocks a normal step.
-    const future = preview(this.world, dir, useAbility)
-    this.inspection = null
-    this.plan = { dir, useAbility, future }
-    this.view.paint(this.world, true, { plan: this.plan })
-  }
-
   activate() {
+    if (this.paused || !this.view || this.view.inert) return
     const w = this.world
-    if (this.paused) {
-      if (canPlan(w) && abilityReady(w)) this.planStep(this.plan?.dir ?? w.facing, !this.plan?.useAbility)
-      return
-    }
     if (this.buffer) w.facing = this.buffer
     const before = w.charge
     ability(w)
@@ -438,31 +467,19 @@ class HomeJourney extends HTMLElement {
     this.paused = true
     this.held.clear()
     this.buffer = null
-    this.plan = null
     this.elapsed = 0
     this.view?.paint(this.world, true)
   }
 
   togglePause() {
-    if (!this.paused || this.plan) this.freeze()
+    if (!this.paused) this.freeze()
     else {
       this.inspection = null
+      this.elapsed = 0
       this.paused = false
       this.view.paint(this.world, false)
     }
     this.music.cue('pause')
-  }
-
-  commit() {
-    if (!this.plan?.future) return
-    if (this.plan.useAbility) {
-      const { damage } = this.world
-      this.music.cue(damage < 2 ? 'dash' : heroShape(damage) === 'square' ? 'push' : 'charge')
-    }
-    this.world = this.plan.future
-    this.cues()
-    this.freeze()
-    this.resolveStage()
   }
 
   cues() {
@@ -478,7 +495,7 @@ class HomeJourney extends HTMLElement {
 
   animateWorld(time) {
     const w = this.world
-    while (this.elapsed >= tickThreshold && !w.done) {
+    while (this.elapsed >= tickThreshold && !w.done && !needsRetry(w) && !w.event) {
       this.elapsed -= frameTime
       let dir
       if (!w.move) {
@@ -496,7 +513,7 @@ class HomeJourney extends HTMLElement {
         break
       }
     }
-    this.view.paint(w, false)
+    if (!w.event) this.view.paint(w, false)
     this.resolveStage()
   }
 
@@ -505,7 +522,7 @@ class HomeJourney extends HTMLElement {
     const delta = Math.min(100, time - this.last)
     this.last = time
     const w = this.world
-    if (!document.hidden) this.music.music(w?.stage ?? 1, w?.damage ?? 0)
+    if (!document.hidden) this.music.music(w, this.story?.scene)
     const playing = this.view && !this.paused && time >= this.impactUntil
     if (!playing && !this.inspection) return
 

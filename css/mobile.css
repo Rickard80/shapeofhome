@@ -48,7 +48,7 @@
     display: grid;
     grid-template-areas:
       '.    up      .'
-      'left confirm right'
+      'left . right'
       '.    down    .';
     grid-template-columns: repeat(3, var(--arrow));
     grid-template-rows: repeat(3, var(--arrow));
@@ -76,7 +76,6 @@
   stage-controls [data-dir='1'] { grid-area: down; }
   stage-controls [data-dir='2'] { grid-area: left; }
   stage-controls [data-dir='3'] { grid-area: up; }
-  stage-controls .commit { grid-area: confirm; }
 
   stage-controls nav :is(.pause, .ability) {
     display: grid;
@@ -100,11 +99,10 @@
     scale: 0.91;
     translate: 0 3px;
   }
-  .pause.resume i,
-  .pause.cancel i {
+  .pause.resume i {
     animation: pause-pop 180ms ease-out;
   }
-  .ability:is(.cooling, .loading, [aria-pressed='true']) .touch-icon {
+  .ability:is(.cooling, .loading) .touch-icon {
     animation: ability-pop 260ms ease-out;
   }
 }

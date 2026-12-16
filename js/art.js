@@ -10,22 +10,22 @@ export function seedFor(seed) {
   }
 }
 
-const actionIcons = { dash: '💨', push: '✋', destroy: '💥', pause: '⏸︎', confirm: '✓' }
+const actionIcons = { dash: '💨', force: '✋', shatter: '💥' }
 
 export function controlLabel(key, action) {
   return `<span class="key-label">${key}</span><span class="touch-icon" aria-hidden="true">${actionIcons[action]}</span>`
 }
 
-export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0 } = {}, moodStr = '') {
+export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form } = {}, moodStr = '') {
   const shapeStr = roleStr === 'mentor' ? 'square' : roleStr === 'guard' ? 'triangle' : 'circle'
-  const formStr = roleStr === 'hero' ? heroShape(damage) : shapeStr
-  const cracks = formStr === 'triangle' ? triangleHits : formStr === 'square' ? Math.max(0, damage - 2) : damage
+  const formStr = form ?? (roleStr === 'hero' ? heroShape(damage) : shapeStr)
+  const cracks = roleStr === 'mentor' ? 2 : formStr === 'triangle' ? triangleHits : formStr === 'square' ? Math.max(0, damage - 2) : damage
   return `<i class="actor ${roleStr} ${formStr} ${moodStr}" data-damage="${cracks}">
     <i class="shoe"></i><i class="shoe other"></i>
     <i class="body">
       <i class="skin">
-        ${cracks || roleStr === 'mentor' ? '<i class="cracks"></i>' : ''}
-        ${triangleHits >= 2 ? '<i class="fractures"></i>' : ''}
+        ${cracks ? '<i class="cracks"></i>' : ''}
+        ${formStr === 'triangle' && cracks >= 2 ? '<i class="fractures"></i>' : ''}
         ${triangleHits >= 3 ? '<i class="fractures mirrored"></i>' : ''}
       </i>
       <i class="face"><i class="eyes"></i><i class="mouth"></i></i>
