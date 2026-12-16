@@ -1054,3 +1054,151 @@ story-panel.training {
     color: #b51a32;
   }
 }
+
+/* The warrior joins the traveller on the bank, then leads them back to the city. */
+.company .brook {
+  left: 64%;
+  width: 42%;
+}
+.company .cast {
+  translate: -6% 0;
+  padding-bottom: 12vh;
+}
+.company .performer:first-child .hero {
+  scale: -1 1;
+}
+.company .performer:last-child .mentor {
+  scale: 1;
+}
+.company .performer:last-child {
+  animation: join-traveller 1.7s ease-out both;
+}
+@keyframes join-traveller {
+  from { translate: 180% 0; }
+  to { translate: -38% 0; }
+}
+.outward .prop.home {
+  left: 18%;
+  top: 61%;
+  font-size: 1.15em;
+}
+.outward .prop.towers {
+  width: 45%;
+  height: 45%;
+  left: 81%;
+  top: 54%;
+}
+.outward .skyline i,
+.haven .skyline i {
+  background: #334566;
+}
+.outward .cast {
+  justify-content: center;
+  gap: 5em;
+  translate: 16% 0;
+  animation: depart 3s ease-in-out both;
+}
+.outward .performer .actor {
+  scale: -1 1;
+  rotate: 5deg;
+}
+.outward .performer .face {
+  translate: -9% 0;
+}
+.outward .performer {
+  animation: stride .36s ease-in-out infinite alternate;
+}
+.outward .performer:last-child {
+  animation-delay: -.3s;
+}
+@keyframes stride {
+  to { transform: translateY(-5%) rotate(-7deg); }
+}
+story-panel.haven .shot {
+  --bank: 14vh;
+  --soil: #63485a;
+  --light: #cf8862;
+  --edge: #242f48;
+  background: radial-gradient(circle at 54% 60%, #ffcf87, transparent 56%),
+    linear-gradient(#29355d, #e29181 55%, #ffc984);
+}
+story-panel.haven .sky {
+  opacity: .14;
+}
+.haven .skyline {
+  top: 17%;
+  height: 47%;
+}
+.haven .skyline i:nth-child(3n) {
+  clip-path: polygon(0 28%, 42% 42%, 62% 23%, 82% 31%, 100% 20%, 100% 100%, 0 100%);
+}
+.haven .prop.ruinbase {
+  width: 104%;
+  top: 57%;
+  background: #202c45;
+}
+.haven .cast {
+  justify-content: center;
+  gap: 16em;
+  padding-bottom: var(--bank);
+}
+.haven .cast .performer .actor {
+  scale: 1;
+  rotate: 4deg;
+}
+.haven .cast .performer:first-child .actor {
+  scale: -1 1;
+  rotate: -4deg;
+}
+.haven .performer .face {
+  translate: -7% 4%;
+}
+.prop.campfire {
+  top: auto;
+  bottom: calc(var(--bank) - 2em);
+  width: 10em;
+  height: 1.9em;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #592f31;
+  box-shadow: 0 -3em 7em 5em #ff913b75, 0 0 3em 1em #ffad46;
+}
+.campfire i {
+  bottom: 60%;
+  left: 22%;
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 8% 60% 48% 60%;
+  rotate: 45deg;
+  background: #ff922b;
+  box-shadow: inset -.6em -.6em #ff622b, 0 0 2em #ffce42;
+  animation: flicker .55s ease-in-out infinite alternate;
+}
+.campfire i:nth-child(2) {
+  left: 10%;
+  width: 33%;
+  rotate: 18deg;
+  animation-delay: -.4s;
+}
+.campfire i:last-child {
+  left: 34%;
+  width: 36%;
+  box-shadow: 0 0 1em #ffda44;
+  background: #fffab3;
+  animation-delay: -.25s;
+}
+@media (max-aspect-ratio: 1) {
+  .company .cast {
+    font-size: .86em;
+  }
+  .outward .prop.home {
+    left: 27%;
+    font-size: .9em;
+  }
+  .haven .cast {
+    gap: 12em;
+  }
+}
+@keyframes flicker {
+  to { transform: skew(8deg, 7deg) translate(-7%, -7%); }
+}

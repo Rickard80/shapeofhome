@@ -31,6 +31,7 @@ const props = {
   smash: 'practice', span: 'practice', offering: 'gift', rest: 'oakshade gift',
   greeting: 'home brook', scars: 'sun', tea: 'brook cups', sunset: 'sun brook cups',
   drop: 'basket', shutters: 'home shutter', withdraw: 'doorway', alone: 'brook',
+  company: 'brook', outward: 'home towers', haven: 'ruinbase campfire',
 }
 
 const instructions = {
@@ -67,6 +68,7 @@ function prop(kind, damage, scene) {
     chart: () => '<i></i><i></i><i></i>',
     windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,
     cups: () => '<i></i><i></i>',
+    campfire: () => '<i></i><i></i><i></i>',
     brook: () => `
       <i class="flow">${repeat(9, (index) => `<i style="--n:${index}"></i>`)}</i>
       <i class="pebbles far"></i><i class="pebbles bend"></i><i class="pebbles near"></i>`,
@@ -118,7 +120,8 @@ class StoryPanel extends HTMLElement {
     this.scene = scene
     const hint = instructions[scene]
     const valley = ['refill', 'valley', 'escapeview', 'memory'].includes(scene)
-    this.className = (valley ? 'wild village' : palette(w)) + ' ' + scene + (hint ? ' training' : '')
+    const setting = scene === 'haven' ? 'city ruins' : valley ? 'wild village' : palette(w)
+    this.className = setting + ' ' + scene + (hint ? ' training' : '')
     this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
     const sceneProps = props[scene].split(' ')
     const indoors = sceneProps.includes('room')

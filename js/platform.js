@@ -141,7 +141,7 @@ export class Soundtrack {
     const dark = world?.act === 3 && world.id !== 'home'
     const river = ['stream', 'falls', 'mill', 'water', 'village'].includes(world?.theme) ||
       ['refill', 'valley'].includes(scene)
-    this.ambience(['drain', 'match'].includes(scene) ? 'wind' : river ? 'water' : dark ? 'city' : 'wind')
+    this.ambience(['drain', 'match', 'haven'].includes(scene) ? 'wind' : river ? 'water' : dark ? 'city' : 'wind')
     if (quiet !== this.quiet) {
       this.quiet = quiet
       this.score.gain.setTargetAtTime(quiet || this.musicMuted ? 0 : 1, this.ctx.currentTime, 0.08)

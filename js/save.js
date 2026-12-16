@@ -1,9 +1,18 @@
 import { stageIds, finalStage } from './levels.js'
-import { TRIANGLE_DAMAGE } from './forms.js'
+import { TRIANGLE_DAMAGE, endingFor } from './forms.js'
 
 const saveName = 'shape-of-home-v2'
 const legacyKeys = ['shape-of-home-v1', 'home-quiet', 'home-music-quiet']
-export const shapes = ['circle', 'square', 'triangle']
+
+// Earlier totals only recorded the traveller. Preserve those counts on the
+// original three endings without unlocking either triangular-warrior variant.
+export function restoreWins(wins = { circle: 0, square: 0, triangle: 0 }) {
+  const { circle, square, squareTriangle = 0, triangle, ruins = 0 } = wins
+  const totals = { circle, square, squareTriangle, triangle, ruins }
+  if (!Object.values(totals).every((n) => Number.isSafeInteger(n) && n >= 0))
+    throw Error('Invalid finish totals')
+  return totals
+}
 
 const oldStages = [
   'village', 'orchard', 'stream', 'garden', 'stones', 'shrine', 'forest', 'mill', 'hilltop',
@@ -50,11 +59,8 @@ export function restoreCheckpoint(record) {
 
 function validate(data) {
   if (data.record !== null) data.record = restoreCheckpoint(data.record)
-  if (
-    typeof data.muted !== 'boolean' ||
-    typeof data.musicMuted !== 'boolean' ||
-    !shapes.every((shape) => Number.isSafeInteger(data.wins[shape]) && data.wins[shape] >= 0)
-  ) {
+  data.wins = restoreWins(data.wins)
+  if (typeof data.muted !== 'boolean' || typeof data.musicMuted !== 'boolean') {
     throw Error('Invalid player profile')
   }
   return data
@@ -66,7 +72,7 @@ function legacyProfile() {
     record: record === null ? null : { stage: record.stage, damage: record.damage, seen: record.seen },
     muted: localStorage.getItem(legacyKeys[1]) === 'true',
     musicMuted: localStorage.getItem(legacyKeys[2]) === 'true',
-    wins: { circle: 0, square: 0, triangle: 0 },
+    wins: restoreWins(),
   })
 }
 
@@ -119,7 +125,7 @@ export async function openProfile() {
         (await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']))
       const data = current ? await unseal(key, current.sealed) : legacyProfile()
       if (change?.finish) {
-        if (data.record?.stage === finalStage && shapes.includes(change.finish)) {
+        if (data.record?.stage === finalStage && endingFor(data.record) === change.finish) {
           data.wins[change.finish]++
           data.record = null
         }

@@ -1,6 +1,6 @@
 # The Shape of Home
 
-*Game design document · 16 December 2026 · Three-act browser build · Includes all three endings*
+*Game design document · 16 December 2026 · Three-act browser build · Includes all five endings*
 
 > Home is waiting. For anyone who’s ever come back a little different and wondered if they still belong.
 
@@ -8,7 +8,7 @@ A little yellow circle ties on a red scarf to find a boy who disappeared through
 
 A wordless, single-player bullet hell puzzle adventure for the browser. Each handcrafted stage fits on one screen. Aim for a **20–30 minute journey**, with free pauses and no global countdown. Reassess the duration after testing the new opening and escort.
 
-**Playable scope.** The browser build contains [28 main stages](#the-journey), three conditional [power lessons](#required-power-stages) and all three homecomings. The [route tests](tests/campaign.test.mjs) exercise every board. The duration target, difficulty curve and wordless comprehension still need newcomer playtests.
+**Playable scope.** The browser build contains [28 main stages](#the-journey), three conditional [power lessons](#required-power-stages) and five endings. The [route tests](tests/campaign.test.mjs) exercise every board. The duration target, difficulty curve and wordless comprehension still need newcomer playtests.
 
 [Ratings](#obstacle-decisions) · [Controls](#movement-and-pause) · [Goals](#reading-a-stage) · [Damage](#what-a-hit-changes) · [Stages](#the-journey) · [Teaching puzzles](#teaching-the-hard-parts) · [Endings](#homecoming) · [Playtests](#review-and-playtests) · [Simulation](#simulation-checks) · [Obstacle reference](#reading-the-field)
 
@@ -299,11 +299,13 @@ Use a short radial burst in a separate bay before the rotating ring at the railw
 
 Keep the four neighbours, paths, trees and river in their original positions on all three visits. Enter from the far side on both returns. On the first two visits, entering a neighbour’s one-tile neighbourhood triggers one giggle and a bounce. Give the player time to approach again. Use the same walk and familiar wave on the last visit. Let the villagers’ movement make the difference apparent with the sound off.
 
-| Final shape | The walk | The closing scene |
+| Traveller and warrior | The walk | The closing scene |
 | --- | --- | --- |
-| Circle | The neighbours approach and giggle as before. | The boy runs up and greets the hero. He offers a flower. If there is a crack, let the flower cover it briefly before falling away. Rest beneath the tree. |
-| Square | After the neighbours hesitate, the warrior hurries over, delighted. Keep the form he took home, even if he is now triangular. | The boy greets the traveller. The warrior reveals his old scars. Share tea by the river. |
-| Triangle | Neighbours back away. A basket drops and shutters close. Suppress the ordinary proximity giggle throughout this walk. | The boy recognises the scarf and starts to greet the hero. The parent draws him inside. Leave the traveller alone beside the flowing river. Hold the empty space where the welcome used to be. |
+| Circle and green square | The neighbours approach and giggle as before. A circle who returns to a triangular warrior also gets this welcome. | The boy runs up and greets the hero. He offers a flower. If there is a crack, let the flower cover it briefly before falling away. Rest beneath the tree. |
+| Square and green square | After the neighbours hesitate, the warrior hurries over, delighted. | The boy greets the traveller. The warrior reveals his old scars. Share tea by the river. |
+| Square and green triangle | The scarred warrior gives the same delighted wave in his new triangular form. | The triangular warrior and the square traveller share tea and watch the sunset. |
+| Triangle alone | Neighbours back away. A basket drops and shutters close. Suppress the ordinary proximity giggle throughout this walk. | The boy recognises the scarf and starts to greet the hero. The parent draws him inside. Leave the traveller alone beside the flowing river. |
+| Triangle and green triangle | Neighbours back away. The parent draws the boy inside. | The old warrior joins the traveller by the river. They leave the village together and settle beside a fire in the ruins of the city. |
 
 ## Presentation
 
@@ -330,7 +332,9 @@ Keep the four neighbours, paths, trees and river in their original positions on 
 | Clear a stage | Keep the current condition through any closing panels. Save the next stage entrance. Clear triangle wounds on entry. |
 | Reload or continue | Rebuild the saved stage at its entrance. Keep the saved party state and skip any introduction already seen. Normal movement and switches during an unfinished attempt are unsaved. |
 | Start a new journey | Confirm replacement of an existing journey. Start in Sleeping Quarters as an intact circle. Keep finish totals and sound preferences. |
-| Complete Home | Count one finish for the final form and retire the checkpoint. Play its ending and return to the title. Show earned shape icons and totals only on the title screen. |
+| Complete Home | Count one finish for the ending and retire the checkpoint. Play its closing panels and return to the title. Fade a newly earned picture from grey to colour and show the number of finishes for that ending. |
+
+The title starts with four grey tiles in two rows. The circle gains a crowd of villagers when earned. The two versions of the tea scene have separate counts. Keep the two triangles by the campfire hidden until their first finish, then add a wide tile beneath the other four. Earlier saves recorded only the traveller’s shape, so carry those totals over to the circle, two squares and lone triangle.
 
 **Save boundary.** The game records a spent interception as the departure sequence opens. The protected farewell records a square when City Gates clears. Reloading during the panels keeps that outcome. Each stage clear saves the next entrance before its closing panels. Reloading skips those panels. Within an attempt, damage and pending or completed lessons persist. The route, plate state, projectiles and triangle cracks reset on reload. Restarting a lesson keeps the suspended crossing in memory.
 
@@ -402,7 +406,7 @@ The second Dash fails if pressed immediately after the step right. Waiting one c
 ## Implementation baseline
 
 - [Layouts](js/levels.js) group named stages by act. A single shared layout keeps the three village walks aligned. The largest board is the 17 × 13 Heart of the City.
-- [Scenes](js/scenes.js) select introductions, interruptions, closing panels and endings. The same warrior outcome governs the flashback, farewell, final walk and tea scene.
+- [Scenes](js/scenes.js) select introductions, interruptions, closing panels and endings. The same warrior outcome governs the flashback, farewell, final walk, tea scene and return to the ruins.
 - [The game loop](js/app.js) suspends an encounter for the warrior’s departure or a change of shape. [Inspection](js/simulation.js) demonstrates a selected threat on a copy. Movement and powers require explicit resume.
 
 - The game runs from a static server using native Web Components, plain JavaScript modules, CSS and Web Audio. Progress stays in the current browser. Web Crypto seals the profile, with an IndexedDB copy and a local storage record. If encrypted storage is unavailable, the game warns that progress lasts for the tab.

@@ -1,4 +1,5 @@
-import { actor, heroShape, village } from './art.js'
+import { actor, endingTiles, village } from './art.js'
+import { endingFor } from './forms.js'
 import { createWorld, finalStage } from './levels.js'
 import {
   step,
@@ -12,7 +13,7 @@ import {
   DIRECTIONS,
 } from './simulation.js'
 import { preferLandscape, Soundtrack } from './platform.js'
-import { checkpoint, openProfile, shapes } from './save.js'
+import { checkpoint, openProfile, restoreWins } from './save.js'
 import { scenes } from './story.js'
 import './stage.js'
 
@@ -20,6 +21,7 @@ class TitleScreen extends HTMLElement {
   connectedCallback() {
     if (this.children.length) return
     this.innerHTML = `${village()}
+      <finish-tally role="group" aria-label="Endings"></finish-tally>
       <h1>The Shape<span><em>of</em> Home</span><i class="sprig"></i></h1>
       <nav>
         <button class="play" aria-label="Play"><i></i></button>
@@ -48,20 +50,6 @@ class GameTools extends HTMLElement {
 }
 customElements.define('game-tools', GameTools)
 
-class FinishTally extends HTMLElement {
-  update(wins) {
-    const earned = shapes.filter((shape) => wins[shape] > 0)
-    this.hidden = !earned.length
-    this.innerHTML = earned
-      .map(
-        (shape) =>
-          `<span role="img" data-form="${shape}" aria-label="Finishes as a ${shape}: ${wins[shape]}">${wins[shape]}</span>`,
-      )
-      .join('')
-  }
-}
-customElements.define('finish-tally', FinishTally)
-
 const keys = new Map([
   ['ArrowRight', 0],
   ['ArrowDown', 1],
@@ -87,7 +75,6 @@ class HomeJourney extends HTMLElement {
     const options = { signal: this.listeners.signal }
     if (!this.main) {
       this.innerHTML = `<main aria-label="The Shape of Home"></main>
-        <finish-tally hidden></finish-tally>
         <game-tools></game-tools>
         <dialog aria-label="Restart journey?">
           <form method="dialog"><nav>
@@ -98,10 +85,8 @@ class HomeJourney extends HTMLElement {
         <output role="status"></output>`
       this.main = this.querySelector('main')
       this.confirm = this.querySelector('dialog')
-      this.tally = this.querySelector('finish-tally')
       this.record = profile?.data.record ?? null
-      this.wins = profile?.data.wins ?? { circle: 0, square: 0, triangle: 0 }
-      this.tally.update(this.wins)
+      this.wins = profile?.data.wins ?? restoreWins()
       this.music.muted = profile?.data.muted ?? false
       this.music.musicMuted = profile?.data.musicMuted ?? false
       if (!profile) this.notice('Encrypted storage unavailable. Progress lasts for this tab.')
@@ -180,21 +165,24 @@ class HomeJourney extends HTMLElement {
     try {
       const data = await profile.update(change)
       if (change.finish) {
+        const changed = Object.keys(data.wins).some((id) => data.wins[id] !== this.wins[id])
         this.wins = data.wins
-        this.tally.update(this.wins)
+        const tally = this.querySelector('finish-tally')
+        if (changed && tally) tally.innerHTML = endingTiles(this.wins)
       }
     } catch {
       this.notice('Storage unavailable. Progress lasts for this tab.')
     }
   }
 
-  showTitle() {
+  showTitle(finish) {
     history.replaceState(null, '', location.pathname + location.search)
     this.inspection = null
     this.view = null
     this.world = null
     this.story = null
     this.main.innerHTML = '<title-screen></title-screen>'
+    this.querySelector('finish-tally').innerHTML = endingTiles(this.wins, finish)
     this.querySelector('.new').hidden = !this.record
     this.querySelector('.play').setAttribute('aria-label', this.record ? 'Continue journey' : 'Play')
   }
@@ -311,10 +299,9 @@ class HomeJourney extends HTMLElement {
       return
     }
     if (w.stage === finalStage) {
-      const finish = heroShape(w.damage)
+      const finish = endingFor(w)
       this.record = null
       this.wins[finish]++
-      this.tally.update(this.wins)
       this.persist({ finish })
     } else {
       const warrior = w.id === 'gates' && !w.warrior ? 'square' : w.warrior
@@ -340,7 +327,7 @@ class HomeJourney extends HTMLElement {
   }
 
   nextStage() {
-    if (this.world.stage === finalStage) this.showTitle()
+    if (this.world.stage === finalStage) this.showTitle(endingFor(this.world))
     else this.start(this.record)
   }
 

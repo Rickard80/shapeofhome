@@ -35,6 +35,8 @@ Each crossing starts paused. Look for the glowing ring, then resume to move. The
 
 A change of shape pauses your crossing for a demonstration and a short playable lesson. There are two rooms for Force and one for Shatter. The circular arrow in a lesson restarts that room. Completing the lesson restores the paused crossing. After a reload, you’ll return to the saved stage entrance instead.
 
+The grey pictures at the top left of the title screen hint at possible endings. Each picture fades into colour the first time you reach that ending. Its number shows how often you’ve reached it.
+
 Progress is saved in this browser. Continue resumes the current stage with your form and the warrior’s fate intact. The circular arrow on the title starts a new journey after confirmation and preserves finish totals and sound settings.
 
 ## Design and verification

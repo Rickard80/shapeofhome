@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld } from '../js/levels.js'
 import { scenes } from '../js/scenes.js'
-import { checkpoint, restoreCheckpoint } from '../js/save.js'
+import { checkpoint, restoreCheckpoint, restoreWins } from '../js/save.js'
+import { endingFor } from '../js/forms.js'
+import { endingTiles } from '../js/art.js'
 
 const panels = (w, after) => scenes(w, after).map(line => line.split(' ')[0])
 
@@ -23,13 +25,61 @@ test('the flashback survives an early departure and there is only one goodbye', 
   }
 })
 
-test('the drill destroys the city before the river returns, then three distinct welcomes', () => {
+test('the drill destroys the city before the river returns, then the warrior’s fate shapes the welcome', () => {
   assert.deepEqual(panels(createWorld(26), true), ['driven', 'collapse', 'blackout', 'refill', 'darkcity'])
   for (const fate of ['square', 'triangle']) {
-    for (const [damage, last] of [[1, 'rest'], [4, 'sunset'], [5, 'alone']]) {
-      assert.equal(panels(createWorld(28, damage, fate), true).at(-1), last)
+    assert.equal(panels(createWorld(28, 1, fate), true).at(-1), 'rest')
+    assert.equal(panels(createWorld(28, 4, fate), true).at(-1), 'sunset')
+  }
+  assert.equal(panels(createWorld(28, 5, 'square'), true).at(-1), 'alone')
+  assert.deepEqual(scenes(createWorld(28, 5, 'triangle'), true).slice(-3), [
+    'company hero.sad mentor.wave', 'outward hero mentor', 'haven hero mentor',
+  ])
+})
+
+test('the five title tiles count the two warrior forms separately after the traveller changes', () => {
+  const wins = restoreWins()
+  for (const warrior of ['square', 'triangle']) {
+    for (const damage of [1, 2, 5]) {
+      const world = createWorld(28, damage, warrior)
+      const key = endingFor(world)
+      assert.equal(endingFor(checkpoint(28, damage, 28, world)), key)
+      wins[key]++
     }
   }
+  assert.deepEqual(wins, { circle: 2, square: 1, squareTriangle: 1, triangle: 1, ruins: 1 })
+  assert.deepEqual(restoreWins(wins), wins)
+})
+
+test('a fresh title shows four grey hints and keeps the ruins secret until earned', () => {
+  const wins = restoreWins()
+  const hints = endingTiles(wins)
+  assert.deepEqual([...hints.matchAll(/class="locked" data-ending="(\w+)"/g)].map(m => m[1]),
+    ['circle', 'square', 'squareTriangle', 'triangle'])
+  assert.equal(hints.match(/<svg /g).length, 4)
+  assert.doesNotMatch(hints, /ruins|camp-flame|crowd|actor|<b>/)
+  wins.circle++
+  const first = endingTiles(wins, 'circle')
+  assert.match(first, /class="reveal" data-ending="circle"/)
+  assert.match(first, /class="crowd"/)
+  assert.match(first, /<b>1<\/b>/)
+  assert.doesNotMatch(endingTiles(wins), /reveal/)
+  wins.circle++
+  const repeat = endingTiles(wins, 'circle')
+  assert.doesNotMatch(repeat, /reveal/)
+  assert.match(repeat, /<b>2<\/b>/)
+  wins.ruins++
+  const secret = endingTiles(wins, 'ruins')
+  assert.match(secret, /class="reveal" data-ending="ruins"/)
+  assert.match(secret, /camp-flame/)
+  assert.equal((secret.match(/class="reveal"/g) ?? []).length, 1)
+})
+
+test('earlier three-form saves retain their totals without revealing the new endings', () => {
+  const old = { circle: 1, square: 3, triangle: 2 }
+  assert.deepEqual(restoreWins(old), { ...old, squareTriangle: 0, ruins: 0 })
+  assert.throws(() => restoreWins({ ...old, ruins: -1 }))
+  assert.throws(() => restoreWins({ ...old, squareTriangle: 1.5 }))
 })
 
 test('stable identifiers survive reordering, and a pending lesson keeps the warrior outcome', () => {

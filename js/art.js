@@ -34,6 +34,46 @@ export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form } =
   </i>`
 }
 
+const endingCards = [
+  ['circle', 'Circle with the villagers', 'circle'],
+  ['square', 'Square with the square warrior', 'square', 'square'],
+  ['squareTriangle', 'Square with the triangle warrior', 'square', 'triangle'],
+  ['triangle', 'Triangle alone', 'triangle'],
+  ['ruins', 'Two triangles in the city ruins', 'triangle', 'triangle'],
+]
+
+// Even-odd fill leaves a small opening where the paired shapes interlock.
+const hints = {
+  circle: '<circle cx="32" cy="32" r="16"/>',
+  square: '<path d="M11 11h26v26H11z M27 27h26v26H27z"/>',
+  squareTriangle: '<path d="M9 12h28v28H9z M39 19l17 32H22z"/>',
+  triangle: '<path d="M32 13L52 49H12z"/>',
+}
+
+export function endingTiles(wins, finish) {
+  return endingCards.map(([id, label, hero, warrior]) => {
+    const count = wins[id]
+    if (id === 'ruins' && !count) return ''
+    const state = !count ? 'locked' : finish === id && count === 1 ? 'reveal' : 'earned'
+    const hint = state !== 'earned' && hints[id]
+      ? `<svg viewBox="0 0 64 64" aria-hidden="true">${hints[id]}</svg>`
+      : ''
+    const tile = `<span role="img" class="${state}" data-ending="${id}"`
+    if (!count) {
+      const shapes = warrior ? `${hero} and ${warrior}` : hero
+      return `${tile} aria-label="Undiscovered ending, ${shapes}">${hint}</span>`
+    }
+    const crowd = id === 'circle'
+      ? `<i class="crowd">${['gardener', 'elder', 'baker', 'child'].map((role) => actor(role)).join('')}</i>`
+      : ''
+    return `${tile} aria-label="${label}. Finishes: ${count}">
+      ${crowd}${actor('hero', { form: hero })}${warrior ? actor('mentor', { form: warrior }) : ''}
+      ${id === 'ruins' ? '<i class="camp-flame"></i>' : ''}
+      <b>${count}</b>${hint}
+    </span>`
+  }).join('')
+}
+
 export function cottage(isMill = false) {
   return `<i class="cottage ${isMill ? 'mill' : ''}">
     <i class="chimney"></i><i class="roof"></i><i class="door"></i>

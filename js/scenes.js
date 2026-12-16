@@ -1,4 +1,4 @@
-import { heroShape } from './forms.js'
+import { endingFor } from './forms.js'
 
 // A panel names its composition, then its performers from left to right.
 const introductions = {
@@ -44,10 +44,17 @@ const interludes = {
   heart: ['driven', 'collapse', 'blackout', 'refill', 'darkcity'],
   passage: ['valley hero'],
 }
+// The warrior keeps his own form in both versions of the tea scene.
+const tea = ['greeting mentor.wave hero.wave child.wave', 'scars mentor hero', 'tea mentor hero', 'sunset mentor hero']
 const endings = {
   circle: ['reunion hero.wave child.wave parent', 'offering child hero', 'rest hero.sleep'],
-  square: ['greeting mentor.wave hero.wave child.wave', 'scars mentor hero', 'tea mentor hero', 'sunset mentor hero'],
+  square: tea,
+  squareTriangle: tea,
   triangle: ['drop parent.fear hero', 'shutters hero.sad', 'withdraw hero.sad child.wave parent', 'alone hero.sad'],
+  ruins: [
+    'drop parent.fear hero', 'withdraw hero.sad child.wave parent',
+    'company hero.sad mentor.wave', 'outward hero mentor', 'haven hero mentor',
+  ],
 }
 const events = {
   intercept: ['intercept hero.surprise mentor', 'splinter mentor', 'leave hero.sad mentor'],
@@ -67,6 +74,6 @@ export function scenes(w, after = false) {
     return introductions[w.id] ?? []
   }
   if (w.id === 'gates' && !w.warrior) return ['farewell hero mentor.wave', 'leave hero.wave mentor']
-  if (w.id === 'home') return endings[heroShape(w.damage)]
+  if (w.id === 'home') return endings[endingFor(w)]
   return interludes[w.id] ?? []
 }

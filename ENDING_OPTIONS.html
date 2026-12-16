@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Shape of Home · Ending previews</title>
+<link rel="icon" href="icons/traveller.svg">
+<link rel="stylesheet" href="css/world.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.preview { position:absolute; top:calc(2 * var(--gap)); left:calc(2 * var(--gap)); z-index:4; }
+.pair { position:relative; display:flex; align-items:center; justify-content:center; }
+.pair .actor { position:relative; left:auto; flex:none; }
+.pair .actor, .pair .actor * { animation:none; }
+.pair .actor.hero { scale:-1 1; }
+.pair .scarf i { width:48%; }
+.pair .hero.triangle { --color:#f35e45; }
+.pair .mentor { margin-left:.15em; }
+.pair .hero:only-child { margin-left:.08em; }
+.pair::after {
+  content:''; position:absolute; width:.72em; height:.72em; border-radius:50%;
+  background:#e4e0c3; box-shadow:inset 0 .08em .13em #52462d51;
+}
+.found::after {
+  background:#248460 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' fill='none' stroke='white' stroke-width='2.7' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain;
+  box-shadow:0 0 0 .065em #fffce7;
+}
+.strip, .rows .pair, .book, .album {
+  background:linear-gradient(#fffef2,#fff6d5);
+  box-shadow:inset 0 0 0 2px #fffceb,0 3px #31565846,0 6px 12px #1645491c;
+}
+.strip { display:flex; padding:.37em .21em; font-size:clamp(15px,1.56vw,23px); border-radius:1em; }
+.strip .pair { width:3.06em; height:2.13em; padding-bottom:.73em; }
+.strip .pair + .pair { border-left:1px solid #c0aa785e; }
+.strip .pair::after { bottom:0; }
+.strip .scarf i { display:none; }
+.strip .pair .actor { font-size:.99em; }
+.strip .pair .mentor { margin-left:.24em; }
+.rows { display:grid; grid-template-columns:repeat(2,1fr); gap:.32em; font-size:clamp(19px,2.25vw,32px); }
+.rows .pair { width:3.85em; height:1.75em; border-radius:1em; padding:.06em .8em 0 .16em; }
+.rows .pair:first-child { grid-column:span 2; }
+.rows .pair::after { right:.29em; top:50%; translate:0 -50%; }
+.rows .pair.found { background:linear-gradient(#ffe795,#ffc254); }
+.rows .pair:not(.found) { background:#fffce6ed; }
+.rows .pair:not(.found) .actor { opacity:.82; }
+.book { font-size:18px; font-weight:800; width:auto; padding:0 .88em; display:flex; gap:.54em; border-radius:2em; }
+.book svg { width:1.47em; }
+.album { font-size:clamp(21px,2.3vw,34px); margin-top:.4em; display:grid; grid-template-columns:1fr 1fr; gap:.28em; padding:.32em; border-radius:.6em; }
+.album .pair { width:3.65em; height:2.36em; border-radius:.33em; align-items:flex-end; padding:0 0 .32em; background:var(--view); isolation:isolate; box-shadow:inset 0 0 0 .065em #36496036; }
+.album .pair::after { right:.12em; top:.12em; font-size:.82em; }
+.album .pair:not(.found)::after { display:none; }
+.album .pair:nth-child(1) { --view:linear-gradient(#83d8ed,#fbefaa 63%,#a6c554 63%,#518a43); }
+.album .pair:nth-child(2) { --view:linear-gradient(#ffb674,#ffefaa 66%,#91caac 66%,#3fabb2); }
+.album .pair:nth-child(3) { --view:linear-gradient(#c68cad,#ffcd77 66%,#7faaa2 66%,#416886); }
+.album .pair:nth-child(4) { --view:linear-gradient(#7498bc,#e8dbbd 63%,#82cbd6 63%,#407bae); }
+.album .pair:nth-child(5) {
+  grid-column:span 2; width:auto; gap:1.3em;
+  --view:radial-gradient(ellipse at 50% 87%,#ffb442,transparent 28%),linear-gradient(#35365f,#ffac7b 66%,#613f54 66%,#33283d);
+}
+.album .pair::before {
+  content:''; position:absolute; z-index:-1; inset:24% 0 33%; background:#47757685;
+  clip-path:polygon(0 20%,14% 52%,34% 78%,55% 52%,73% 80%,95% 16%,100% 20%,100% 100%,0 100%);
+}
+.album .pair:last-child::before {
+  background:#2d3554; inset:8% 0 33%;
+  clip-path:polygon(0 28%,6% 3%,12% 25%,12% 74%,22% 30%,30% 66%,35% 45%,44% 88%,53% 44%,60% 83%,70% 39%,75% 55%,80% 34%,87% 68%,87% 18%,92% 3%,100% 32%,100% 100%,0 100%);
+}
+.fire { position:absolute; bottom:.28em; left:calc(50% - .21em); width:.42em; height:.46em; rotate:45deg; background:#fff9b0; border-radius:4% 60% 45%; box-shadow:0 0 0 .08em #ff8724,0 0 .42em .22em #ffad23; }
+.choices { display:flex; gap:8px; position:absolute; bottom:16px; left:50%; translate:-50% 0; z-index:9; padding:6px; border-radius:24px; background:#133b40eb; }
+.choices button { width:auto; height:36px; border-radius:22px; white-space:nowrap; padding:0 15px; font:bold 14px system-ui; background:transparent; color:white; box-shadow:none; }
+.choices button[aria-pressed=true] { color:#143f43; background:#ffc94f; }
+.choices button:last-child { background:#fff7d9; color:#143f43; }
+@media(max-width:850px) {
+  .strip { display:grid; grid-template-columns:repeat(3,1fr); font-size:14px; row-gap:.35em; }
+  .strip .pair:nth-child(4) { border:none; }
+  .rows { font-size:18px; }
+  .album { font-size:17px; }
+}
+@media (min-width:591px) and (max-width:760px) {
+  .preview { top:10px; left:10px; }
+  .rows, .album { font-size:2.1vw; }
+}
+@media(max-width:590px) {
+  .choices { flex-wrap:wrap; justify-content:center; width:95%; gap:4px; }
+  .choices button { padding:0 9px; font-size:12px; }
+  .preview { top:12px; left:12px; }
+  .rows { font-size:17px; }
+  .book { height:40px; }
+  .album { font-size:16px; }
+  body:has(.album:not([hidden])) title-screen h1 { top:max(212px,34%); font-size:min(13vw,7.3vh); }
+  body:has(.album:not([hidden])) title-screen nav { top:57%; }
+}
+@media(max-width:590px) and (max-height:590px) {
+  body:not(.compare) title-screen h1 { font-size:10vw; top:24%; }
+  body:has(.album:not([hidden])) title-screen h1 { top:26%; left:68%; font-size:8vw; }
+  .choices { bottom:4px; padding:3px; }
+  .choices button { height:30px; }
+}
+#sheet { display:none; }
+body.compare { background:#f7f3e5; }
+.compare > :not(#sheet) { display:none; }
+.compare #sheet { display:grid; padding:20px; gap:16px; grid-template-columns:repeat(3,1fr); }
+#sheet section { min-width:0; }
+#sheet h2 { font:bold 26px Georgia; margin:0 0 12px; }
+#sheet h2 span { color:#49877e; padding-right:8px; }
+#sheet .corner { height:365px; position:relative; overflow:hidden; background:linear-gradient(#75cde1,#b7e7e7 56%,#fff5ce); border-radius:16px; }
+#sheet .cloud { font-size:9px; top:71%; left:-10%; }
+#sheet .cloud + .cloud { top:59%; left:72%; font-size:6px; }
+#sheet .strip { font-size:21px; }
+#sheet .rows { font-size:31px; }
+#sheet .album { font-size:32px; }
+#sheet .preview { left:24px; top:24px; }
+#sheet .book { height:44px; }
+@media(max-width:1160px) {
+  body.compare { overflow:auto; }
+  .compare #sheet { grid-template-columns:1fr; }
+  #sheet .preview { left:12px; top:12px; }
+}
+</style>
+<body>
+<title-screen inert>
+  <valley-art>
+    <i class="sky"><i class="cloud cloud0"></i><i class="cloud cloud1"></i><i class="cloud cloud3"></i></i>
+    <i class="meadow"></i><i class="river"></i>
+    <i class="bank left-bank"></i><i class="bank right-bank"></i>
+    <i class="hamlet">
+      <i class="cottage mill"><i class="roof"></i><i class="sails"><i></i><i></i></i></i>
+      <i class="cottage"><i class="roof"></i><i class="door"></i></i>
+      <i class="cottage"><i class="roof"></i><i class="door"></i></i>
+    </i>
+    <i class="near-bank"></i><i class="slope"><i class="track"></i></i>
+    <i class="hilltop"></i><i class="foreground"></i>
+  </valley-art>
+  <h1>The Shape<span><em>of</em> Home</span><i class="sprig"></i></h1>
+  <nav><button class="play" aria-label="Play"><i></i></button></nav>
+  <button class="traveller"></button>
+</title-screen>
+<game-tools inert>
+  <button class="music"><i></i></button>
+  <button class="sound"><i></i></button>
+  <button class="full"><i></i></button>
+</game-tools>
+<div class="preview"></div>
+<div class="choices" aria-label="Preview controls">
+<button>A · Strip</button><button>B · Rows</button><button>C · Album</button><button title="Cycle through example progress"></button>
+</div>
+<div id="sheet"></div>
+<script>
+// The preview also opens directly from disk, where browsers block module imports.
+if(location.protocol !== 'file:') {
+  import('./js/art.js').then(({village})=>document.querySelector('valley-art').outerHTML=village())
+}
+function character(role,form) {
+  return `<i class="actor ${role} ${form}" data-damage="${role==='mentor'?2:0}">
+    <i class="shoe"></i><i class="shoe other"></i>
+    <i class="body">
+      <i class="skin">${role==='mentor'?'<i class="cracks"></i>':''}</i>
+      <i class="face"><i class="eyes"></i><i class="mouth"></i></i>
+      <i class="scarf"><i></i></i>
+    </i>
+  </i>`
+}
+document.querySelector('.traveller').innerHTML=character('hero','circle')
+const pairs=[['circle','square'],['square','square'],['square','triangle'],['triangle'],['triangle','triangle']]
+const actors=pairs.map(([hero,warrior])=>character('hero',hero)+(warrior?character('mentor',warrior):''))
+const labels=['Circle and square warrior','Square and square warrior','Square and triangle warrior','Triangle alone','Two triangles in the city ruins']
+let choice=0, progress=2
+const display=document.querySelector('.preview')
+const controls=[...document.querySelectorAll('.choices button')]
+function render(option){
+  const cards=actors.map((cast,i)=>`<span role="img" aria-label="${labels[i]}${i<progress?', found':''}" class="pair ${i<progress?'found':''}">${cast}${option===2&&i===4?'<b class="fire"></b>':''}</span>`).join('')
+  if(option!==2)return `<div class="${option?'rows':'strip'}">${cards}</div>`
+  return `<button class="book" aria-label="Show or hide endings" aria-expanded="true">
+    <svg viewBox="0 0 32 26" fill="#ffce55" stroke="currentColor" stroke-linejoin="round" stroke-width="2.1"><path d="M16 6Q10 1 1 3V22Q9 20 16 24Q23 20 31 22V3Q22 1 16 6V24"/><path d="M6 9L11 10M6 13L11 14M21 10L26 9M21 14L26 13" fill="none" stroke-linecap="round"/></svg>
+    ${progress} / 5</button><div class="album">${cards}</div>`
+}
+function update(){
+  display.innerHTML=render(choice)
+  controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===choice)))
+  controls[3].textContent='Sample · '+progress+' / 5'
+}
+controls.forEach((b,i)=>b.onclick=()=>{if(i===3)progress=(progress+1)%6;else choice=i;update()})
+display.addEventListener('click',e=>{
+  const button=e.target.closest('.book')
+  if(!button)return
+  const album=button.nextElementSibling
+  album.hidden=!album.hidden
+  button.setAttribute('aria-expanded',String(!album.hidden))
+})
+update()
+if(location.hash==='#compare'){
+  document.body.className='compare'
+  document.getElementById('sheet').innerHTML=['Five in a row','By traveller shape','Story album'].map((name,i)=>`
+  <section><h2><span>${'ABC'[i]}</span> ${name}</h2><div class="corner"><i class="cloud"></i><i class="cloud"></i><div class="preview">${render(i)}</div></div></section>`).join('')
+}
+</script>
+</body></html>
