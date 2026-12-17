@@ -4,7 +4,7 @@
 
 A child goes missing. A little yellow circle ties on a red scarf and sets out from the village. The trail leads through orchards and over waterfalls, all the way to a city of machines.
 
-*The Shape of Home* is a wordless puzzle adventure told across three acts and 27 stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
+*The Shape of Home* is a wordless puzzle adventure told across three acts. Each journey visits 26 of the 27 main stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
 
 ## Play locally
 
@@ -21,14 +21,14 @@ Open [The Shape of Home](http://127.0.0.1:8419/) to start the journey. The [play
 | Action | Keyboard | Touch |
 | --- | --- | --- |
 | Pause or resume | Space or Esc | Play or pause button |
-| Move during play | Arrow keys or WASD | Directional pad |
+| Move | Arrow keys or WASD | Directional pad |
 | Use your shape’s power | Shift | 💨 Dash, ✋ Force or 💥 Shatter |
 | Inspect while paused | Esc closes the demonstration | Select an enemy or emitter, then tap again or tap the field |
 | Previous panel | ← or A | — |
 | Next panel | →, D, Space or Enter | Tap the panel or next arrow |
 | Skip a stage introduction | Esc | Skip button when shown |
 
-Each crossing starts paused. Look for the glowing ring, then resume to move. The ring marks the next objective. Pause as often as you like. Movement and power inputs during pause are ignored.
+Each crossing starts paused. The glowing ring marks your next objective. Move or use your power to start playing immediately. If you pause the game yourself, press Space or Esc or tap Play to resume. Movement and power inputs during a manual pause are ignored.
 
 While paused, every enemy has a dashed ring. Hover to highlight one or select it to keep the highlight and dim other enemy types. During play, a stone gate that closes on anyone in the party stops everyone until it opens again. Standing on a portal offers no protection from enemies or shots.
 

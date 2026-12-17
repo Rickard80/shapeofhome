@@ -215,6 +215,7 @@ button.traveller {
 .square .skin {
   border-radius: 15%;
 }
+.young,
 .mentor {
   --color: #81b650;
   --line: #284b39;

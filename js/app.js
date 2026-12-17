@@ -1,6 +1,6 @@
 import { actor, endingTiles, village } from './art.js'
 import { endingFor } from './forms.js'
-import { createWorld, finalStage } from './levels.js'
+import { createWorld, finalStage, stageOnRoute } from './levels.js'
 import {
   step,
   ability,
@@ -75,7 +75,12 @@ class HomeJourney extends HTMLElement {
   held = new Map()
   elapsed = 0
   impactUntil = 0
-  paused = true
+  pauseReason = 'auto'
+
+  get paused() {
+    return this.pauseReason !== null
+  }
+
   connectedCallback() {
     this.listeners = new AbortController()
     const options = { signal: this.listeners.signal }
@@ -204,15 +209,10 @@ class HomeJourney extends HTMLElement {
   }
 
   start(record) {
-    this.inspection = null
     history.replaceState(null, '', '#journey')
     this.record = record
     this.world = createWorld(record.stage, record.damage, record.warrior)
-    this.paused = true
-    this.held.clear()
-    this.buffer = null
     this.impactUntil = 0
-    this.view = null
     if (record.pending) return this.openLesson(record.pending, record.lessonSeen === record.pending)
     logStage(this.world)
     if (record.seen === record.stage || !scenes(this.world).length) this.play()
@@ -249,18 +249,15 @@ class HomeJourney extends HTMLElement {
     }
     // The garden requires Dash, and the square warrior leaves at City Gates.
     if (id === 'outpost') return this.start(checkpoint(stage - 1))
-    this.start(checkpoint(stage - 1, damage, 0, {
+    this.start(checkpoint(stageOnRoute(this.world, -1), damage, 0, {
       warrior: id === 'survey' && warrior === 'square' ? null : warrior,
       learned: this.record?.learned,
     }))
   }
 
   showScene(isAfter, index) {
-    this.held.clear()
-    this.buffer = null
-    this.paused = true
-    this.inspection = null
     this.view = null
+    this.freeze('auto')
     this.music.cue('panel')
     this.story = document.createElement('story-panel')
     this.after = isAfter
@@ -282,9 +279,10 @@ class HomeJourney extends HTMLElement {
   play() {
     this.story = null
     this.view = null
-    this.freeze()
+    this.freeze('auto')
     this.view = document.createElement('stage-view')
     this.view.configure(this.world)
+    this.paintStage()
     this.showScreen(this.view)
     if (this.world.lesson) this.store({ ...this.record, lessonSeen: this.world.id })
     else this.store({ ...this.record, seen: this.world.stage })
@@ -321,7 +319,7 @@ class HomeJourney extends HTMLElement {
     }
     if (w.damage !== this.record.damage) this.store({ ...this.record, damage: w.damage })
     if (!w.done) return
-    this.paused = true
+    this.pauseReason = 'auto'
     this.music.cue('goal')
     if (w.lesson) {
       this.finishLesson()
@@ -334,7 +332,7 @@ class HomeJourney extends HTMLElement {
       this.persist({ finish })
     } else {
       const warrior = w.id === 'gates' && !w.warrior ? 'square' : w.warrior
-      this.store(checkpoint(w.stage + 1, w.damage, 0, { ...this.record, warrior }))
+      this.store(checkpoint(stageOnRoute(w, 1), w.damage, 0, { ...this.record, warrior }))
     }
     const previous = this.view
     await previous.depart(w)
@@ -443,16 +441,20 @@ class HomeJourney extends HTMLElement {
     else if (code.startsWith('Shift')) this.activate()
   }
 
+  paintStage() {
+    this.view?.paint(this.world, this.pauseReason, { inspection: this.inspection })
+  }
+
   inspect(id) {
     if (!this.paused || !this.view || this.view.inert) return
     this.elapsed = 0
     this.inspection = inspectEnemy(this.world, id)
-    this.view.paint(this.world, true, { inspection: this.inspection })
+    this.paintStage()
   }
 
   stopInspection() {
     this.inspection = null
-    this.view.paint(this.world, true)
+    this.paintStage()
   }
 
   animateInspection() {
@@ -465,18 +467,24 @@ class HomeJourney extends HTMLElement {
         return
       }
     }
-    this.view.paint(this.world, true, { inspection: this.inspection })
+    this.paintStage()
+  }
+
+  acceptHeroInput() {
+    if (!this.view || this.view.inert || this.pauseReason === 'manual') return false
+    if (this.paused) this.resume()
+    return true
   }
 
   direction(key, index) {
-    if (this.paused || !this.view || this.view.inert) return
+    if (!this.acceptHeroInput()) return
     const dir = DIRECTIONS[index]
     this.held.set(key, dir)
     this.buffer = dir
   }
 
   activate() {
-    if (this.paused || !this.view || this.view.inert) return
+    if (!this.acceptHeroInput()) return
     const w = this.world
     if (this.buffer) w.facing = this.buffer
     const before = w.charge
@@ -486,23 +494,25 @@ class HomeJourney extends HTMLElement {
     this.cues()
   }
 
-  freeze() {
+  freeze(reason = this.pauseReason ?? 'auto') {
     this.inspection = null
-    this.paused = true
+    this.pauseReason = reason
     this.held.clear()
     this.buffer = null
     this.elapsed = 0
-    this.view?.paint(this.world, true)
+    this.paintStage()
+  }
+
+  resume() {
+    this.inspection = null
+    this.elapsed = 0
+    this.pauseReason = null
+    this.paintStage()
   }
 
   togglePause() {
-    if (!this.paused) this.freeze()
-    else {
-      this.inspection = null
-      this.elapsed = 0
-      this.paused = false
-      this.view.paint(this.world, false)
-    }
+    if (this.paused) this.resume()
+    else this.freeze('manual')
     this.music.cue('pause')
   }
 
@@ -538,7 +548,7 @@ class HomeJourney extends HTMLElement {
         break
       }
     }
-    if (!w.event) this.view.paint(w, false)
+    if (!w.event) this.paintStage()
     this.resolveStage()
   }
 

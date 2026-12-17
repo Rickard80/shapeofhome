@@ -1,5 +1,5 @@
 import { TRIANGLE_DAMAGE, heroShape } from './forms.js'
-import { abilityName, actor, controlLabel, cottage, repeat, drift, flowers, riverFlow, seedFor } from './art.js'
+import { abilityName, actor, controlLabel, cottage, repeat, drift, drill, flowers, mirrorGlass, riverFlow, seedFor } from './art.js'
 import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, TICKS_PER_SECOND, CLICK } from './simulation.js'
 
 export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
@@ -8,8 +8,6 @@ const staticKinds = new Set([
   'wall',
   'tree',
   'fragile',
-  'mirror',
-  'soldier',
   'hole',
   'shallows',
   'bridge',
@@ -90,8 +88,7 @@ function icon(obj, w, reaction) {
     return actor('guard')
   }
   if (kind === 'mentor') return actor(kind, { form: w.warrior ?? 'square' }, reaction)
-  if (kind === 'soldier') return actor(kind, { form: 'square' })
-  if (kind === 'monument') return '<i></i>' + actor('mentor')
+  if (kind === 'monument') return `<i class="portrait">${mirrorGlass()}</i>`
   if (kind === 'child') return actor(kind, { carriesKey: true }, reaction ?? 'wave')
   if (kind === 'exit' && w.destination === 'parent') return actor('parent', {}, w.followers.length ? 'wave' : 'sad')
   if (kind === 'exit') {
@@ -133,10 +130,9 @@ function stateOf(obj, w) {
   if (obj.warn) state.push('warning')
   if (obj.alert) state.push('alert')
   if (obj.search) state.push('searching')
-  if (obj.friendly) state.push('deflected')
   if (obj.pushed) state.push('pushed')
   if (obj === w.carried) state.push('carried')
-  if (obj.kind === 'mirror' && obj.a < 0) state.push('reverse')
+  if (obj.kind === 'wall' && obj.a === 'battlement') state.push('battlement')
   return state.join(' ')
 }
 
@@ -175,14 +171,26 @@ export class StageView extends HTMLElement {
     this.field = this.querySelector('.field')
     this.controls = this.querySelector('stage-controls')
     this.controls.configure(world)
-    if (world.id === 'heart') this.field.insertAdjacentHTML('beforeend', '<b class="drill-head"></b>')
+    if (world.id === 'heart') this.field.insertAdjacentHTML('beforeend', drill)
     if (world.id === 'orchard') this.field.insertAdjacentHTML('beforeend', '<b class="rope"></b>')
-    this.paint(world, true)
   }
 
   async depart(w) {
     this.inert = true
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (w.drilling) {
+      const rig = this.field.querySelector('.borer')
+      // The drill is already shaking while the last shots cross the field.
+      const shake = rig.getAnimations().find(a => a.animationName === 'rattle')
+      const launch = rig.animate([
+        { translate: '-.56em', easing: 'ease-out' },
+        { translate: '0', offset: .33 },
+        { translate: '0', offset: .42, easing: 'cubic-bezier(.55, 0, .9, .65)' },
+        { translate: 'calc(-100vw - 2em)' },
+      ], { duration: 930, delay: Math.max(0, 600 - (shake?.currentTime ?? 0)), fill: 'forwards' })
+      await Promise.allSettled([launch.finished])
+      return
+    }
     const party = [this.field.querySelector('.player'), ...this.field.querySelectorAll('.follower')]
     const animations = party.map((node, i) => {
       const dx = (w.x - node.x) * 100
@@ -283,6 +291,10 @@ export class StageView extends HTMLElement {
     const cls = `piece ${category} ${stateOf(obj, w)}${layerStr === 'preview' ? ' preview' : ''}`
     if (node.className !== cls) node.className = cls
     if (obj.kind === 'beam') node.style.setProperty('--angle', (obj.angle ?? obj.id) + 'rad')
+    if (obj.kind === 'sniper') {
+      const aim = obj.last ?? w
+      node.style.setProperty('--angle', Math.atan2(aim.y - obj.y, aim.x - obj.x) + 'rad')
+    }
     if (obj.pushed) node.style.setProperty('--heading', Math.atan2(obj.vy, obj.vx) + 'rad')
     if (obj.kind === 'ring' && obj.warn) {
       node.style.setProperty('--gap-angle', ((obj.count ?? 0) + 1 + Math.PI / 9) + 'rad')
@@ -330,12 +342,12 @@ export class StageView extends HTMLElement {
     }
   }
 
-  paint(world, isPaused, { inspection } = {}) {
+  paint(world, pauseReason, { inspection } = {}) {
     const w = inspection?.world ?? world
     this.selectedId = inspection?.enemy.id
     this.selectedKind = inspection?.origin.kind
     this.toggleAttribute('inspecting', !!inspection)
-    this.toggleAttribute('paused', isPaused)
+    this.toggleAttribute('paused', !!pauseReason)
     this.toggleAttribute('unlocked', ready(world))
     this.toggleAttribute('frightened', w.id === 'home' && w.damage >= TRIANGLE_DAMAGE && w.objects.some((o) => o.greeted))
     if (w.id === 'heart' && this.dataset.drive !== String(w.next)) this.dataset.drive = w.next
@@ -350,12 +362,8 @@ export class StageView extends HTMLElement {
       } else if (staticKinds.has(obj.kind) && this.nodes.get('tile' + obj.id)?.version === obj.kind) {
         this.nodes.get('tile' + obj.id).live = true
       } else this.draw(obj, w)
-      if (obj.kind === 'guardian') {
+      if (pauseReason && obj.kind === 'guardian') {
         this.draw({ x: obj.homeX, y: obj.homeY, id: obj.id, kind: 'territory', active: obj.alert }, w, 'zone')
-      }
-      if (obj.kind === 'sentinel' && obj.warn && (!inspection || obj.id === this.selectedId)) {
-        const length = obj.a ? (obj.a > 0 ? w.width - obj.x : obj.x + 1) : (obj.b > 0 ? w.height - obj.y : obj.y + 1)
-        this.draw({ ...obj, kind: 'line', length: length - 0.5, angle: Math.atan2(obj.b, obj.a) }, w, 'sight')
       }
       if (obj.kind === 'hunter' && obj.timer && !obj.alert && obj.last && (!inspection || obj.id === this.selectedId)) {
         this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')
@@ -411,7 +419,7 @@ export class StageView extends HTMLElement {
         this.nodes.delete(key)
       }
     }
-    this.controls.update(world, isPaused)
+    this.controls.update(world, pauseReason)
   }
 }
 customElements.define('stage-view', StageView)
@@ -434,12 +442,12 @@ class StageControls extends HTMLElement {
     this.pause = this.querySelector('.pause')
     this.ability = this.querySelector('.ability')
   }
-  update(w, isPaused) {
-    this.pause.classList.toggle('resume', isPaused)
-    const label = isPaused ? 'Resume' : 'Pause'
+  update(w, pauseReason) {
+    this.pause.classList.toggle('resume', !!pauseReason)
+    const label = pauseReason ? 'Resume' : 'Pause'
     if (this.pause.getAttribute('aria-label') !== label) this.pause.setAttribute('aria-label', label)
     if (!this.ability) return
-    this.ability.toggleAttribute('disabled', isPaused || !abilityReady(w))
+    this.ability.toggleAttribute('disabled', pauseReason === 'manual' || !abilityReady(w))
     const state = w.carried ? 'carrying' : w.cooldown ? 'cooling' : w.charge ? 'loading' : ''
     const name = abilityName(w.damage)
     const cls = 'ability ' + state + ' ' + name

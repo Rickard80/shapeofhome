@@ -63,13 +63,12 @@ const oldWarrior = [
     id: 'outpost', name: 'Outpost', theme: 'garden',
     size: [9, 7], start: [1, 4], exit: [8, 4],
     sentinel: [[4, 0, 0, 1]], wall: [[2, 2], [3, 2], [5, 2], [6, 2], [3, 5], [5, 5]],
-    soldier: [[1, 2], [7, 2]],
   },
   {
     id: 'stones', name: 'Stepping Stones', theme: 'falls',
     size: [11, 9], start: [0, 4], exit: [10, 4],
     sentinel: [[5, 8, 0, -1]], hole: [...column(3, 9, 8), ...column(7, 9, 0)],
-    crate: [[2, 5], [6, 4]], route: [[5, 3]], slow: true,
+    crate: [[2, 5], [6, 4]], route: [[5, 3]],
   },
   {
     id: 'shrine', name: 'Shrine', theme: 'shrine',
@@ -86,7 +85,7 @@ const oldWarrior = [
   },
   {
     id: 'mill', name: 'Watermill', theme: 'mill',
-    size: [13, 9], start: [0, 4], exit: [12, 4], slow: true,
+    size: [13, 9], start: [0, 4], exit: [12, 4],
     spinner: [[6, 4]],
     wind: [[3, 4, 0, 1], [3, 5, 0, 1], [3, 6, 0, 1], [9, 4, 0, -1], [9, 5, 0, -1], [9, 6, 0, -1]],
     wall: [...column(4, 9, 3, 4, 7), [2, 6], [2, 7], [3, 8], [7, 6], [7, 7]],
@@ -94,7 +93,7 @@ const oldWarrior = [
   },
   {
     id: 'aqueduct', name: 'Aqueduct', theme: 'water',
-    size: [9, 7], start: [1, 3], exit: [7, 3], slow: true,
+    size: [9, 7], start: [1, 3], exit: [7, 3],
     sentinel: [[2, 0, 0, 1]], portal: [[2, 2, 0], [6, 1, 0]],
     wall: [[4, 1], [4, 2], [4, 4], [4, 5]],
   },
@@ -154,21 +153,25 @@ const shapeOfHome = [
   {
     id: 'tower', name: 'Cartographer’s Tower', theme: 'tower', destination: 'lift',
     size: [13, 11], start: [6, 10], exit: [6, 0],
-    sentinel: [[0, 5, 1, 0], [12, 3, -1, 0]], mirror: [[3, 5, 1]], sniper: [[12, 8]],
-    wall: [[8, 7], [8, 8], [8, 9], [4, 4], [7, 4]], route: [[1, 8], [10, 2]],
+    sniper: [[2, 9], [10, 9]], split: [[6, 5]],
+    wall: [[2, 10, 'battlement'], [10, 10, 'battlement'],
+      [3, 7], [4, 7], [8, 7], [9, 7], [4, 2], [4, 3], [8, 2], [8, 3]],
+    route: [[1, 4], [11, 4]],
   },
   {
     id: 'settlement', name: 'Lost Settlement', theme: 'ruins',
-    size: [13, 9], start: [1, 1], exit: [11, 1],
-    mimic: [[0, 1]], wall: [...column(4, 9, 0, 1, 7, 8), ...column(8, 9, 0, 1, 7, 8), [6, 4]],
-    route: [[6, 7]],
+    size: [13, 9], start: [0, 4], exit: [12, 4],
+    ring: [[6, 4]], mimic: [[1, 1], [11, 7]],
+    wall: [[3, 2], [4, 2], [3, 3], [3, 5], [3, 6], [4, 6],
+      [8, 2], [9, 2], [9, 3], [9, 5], [9, 6], [8, 6]],
+    route: [[6, 8]],
   },
   {
     id: 'heart', name: 'Heart of the City', theme: 'engine', destination: 'drive',
     size: [17, 13], start: [1, 11], exit: [8, 4],
-    waves: [[7, 0]], beam: [[11, 7]], spinner: [[8, 6]], hunter: [[15, 8]],
-    wall: [[4, 4], [4, 5], [5, 5], [6, 9], [6, 10], [10, 3], [12, 3], [12, 4], [12, 9], [13, 9]],
-    route: [[2, 10, 'socket'], [2, 1], [15, 11], [8, 4]],
+    waves: [[14, 4]], beam: [[7, 8]], spinner: [[8, 5]], hunter: [[6, 12]],
+    wall: [[10, 1], [9, 1], [9, 2], [5, 3], [4, 3], [11, 7], [11, 9], [10, 9], [5, 9], [5, 10]],
+    hole: [[3, 12]], route: [[2, 10, 'socket'], [2, 1], [15, 11], [8, 4]],
   },
   {
     id: 'passage', name: 'Last Passage', theme: 'escape',
@@ -205,11 +208,25 @@ const campaign = [lostChild, oldWarrior, shapeOfHome].flatMap((act, i) =>
 export const stageIds = campaign.map(({ id }) => id)
 export const finalStage = campaign.length
 
+// Keep stage numbers stable for saves and the local stage picker.
+const mainRoute = stageIds.filter(id => id !== 'mill')
+const soloRoute = mainRoute.map(id => id === 'battlefield' ? 'mill' : id)
+
+export function stageOnRoute({ id, warrior }, offset = 0) {
+  const route = warrior === 'triangle' ? soloRoute : mainRoute
+  // Older saves can still be on Watermill before Aqueduct, or Battlefield alone.
+  if (id === 'mill' && warrior !== 'triangle') id = 'aqueduct'
+  if (id === 'battlefield' && warrior === 'triangle') id = 'mill'
+  const index = route.indexOf(id)
+  if (index < 0 || !route[index + offset]) throw Error('Invalid campaign stage')
+  return stageIds.indexOf(route[index + offset]) + 1
+}
+
 export function createWorld(stage, damage = 0, warrior = null) {
   const lesson = Object.hasOwn(rooms, stage)
   const {
     id = stage, name, theme, act, size: [width, height], start: [x, y], exit, route = [],
-    destination = act === 3 || lesson ? 'lift' : 'path', escort, slow = false, ...groups
+    destination = act === 3 || lesson ? 'lift' : 'path', escort, ...groups
   } = lesson ? rooms[stage] : campaign[stage - 1]
   const objects = []
   for (const [kind, positions] of Object.entries(groups)) {
@@ -221,7 +238,7 @@ export function createWorld(stage, damage = 0, warrior = null) {
   }
   const role = act === 2 && !warrior ? 'mentor' : escort
   return {
-    stage, id, name, theme, act, lesson, width, height, damage, warrior, slow, destination,
+    stage, id, name, theme, act, lesson, width, height, damage, warrior, destination,
     powers: lesson || (act !== 1 && id !== 'home'),
     dangerous: !lesson && act !== 1 && !['garden', 'home'].includes(id),
     triangleHits: 0, objects, x, y,

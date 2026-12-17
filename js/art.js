@@ -3,6 +3,8 @@ export { heroShape, abilityName } from './forms.js'
 
 export const repeat = (count, draw) => Array.from({ length: count }, (_, index) => draw(index)).join('')
 
+export const drill = '<i class="borer"><i class="drill-head"></i></i>'
+
 export function riverFlow() {
   return `<i class="flow">${repeat(9, (index) => `<i style="--n:${index}"></i>`)}</i>`
 }
@@ -37,6 +39,10 @@ export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form, ca
     </i>
     ${carriesKey ? '<b class="jewel"></b>' : ''}
   </i>`
+}
+
+export function mirrorGlass() {
+  return `<i class="glass">${actor('mentor')}</i>`
 }
 
 const endingCards = [

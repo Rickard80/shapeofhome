@@ -2,7 +2,7 @@ import { heroShape, TRIANGLE_DAMAGE } from './forms.js'
 
 export const TICKS_PER_SECOND = 60
 export const CLICK = 12
-const volleyInterval = 2 * TICKS_PER_SECOND
+const volleyInterval = 1.8 * TICKS_PER_SECOND
 const warningStart = volleyInterval - 2 * CLICK
 export const needsRetry = (world) => world.triangleHits >= 4
 export const abilityReady = (world) =>
@@ -21,7 +21,7 @@ export const DIRECTIONS = [
 ]
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
 export const gridDistance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))
-const blockers = new Set(['wall', 'tree', 'mirror', 'crate', 'fragile', 'drawbridge', 'monument', 'soldier'])
+const blockers = new Set(['wall', 'tree', 'crate', 'fragile', 'drawbridge', 'monument'])
 const floor = new Set(['plate', 'hole', 'bridge', 'wind', 'sticky'])
 export const enemies = new Set(['patrol', 'hunter', 'charger', 'guardian', 'mimic', 'sleeper'])
 export const sources = new Set([
@@ -424,7 +424,7 @@ function moveEnemy(w, enemy) {
 }
 
 function fire(w, source, angle, kindStr = 'shot') {
-  const speed = (w.slow ? 0.28 : 0.46) / CLICK
+  const speed = (kindStr === 'fast' ? 6.9 : 2.5) / TICKS_PER_SECOND
   w.shots.push({
     x: source.x,
     y: source.y,
@@ -445,16 +445,18 @@ function emit(w, obj) {
     obj.warn = !obj.active
     return
   }
+  // Open together on the first live tick, then keep the staggered volleys.
+  const opening = w.tick === 1
   const phase = (w.tick + (obj.id % 3) * CLICK) % volleyInterval
   obj.warn = phase >= warningStart
-  if (phase === warningStart && obj.kind === 'sniper') obj.last = tile(w)
-  if (phase !== 0) return
+  if (obj.kind === 'sniper' && (opening || phase === warningStart)) obj.last = tile(w)
+  if (!opening && phase !== 0) return
   obj.count = (obj.count ?? 0) + 1
   const angle = Math.atan2(w.y - obj.y, w.x - obj.x)
   switch (obj.kind) {
     case 'spinner':
       fire(w, obj, obj.count * 0.46)
-      if (!w.slow) fire(w, obj, obj.count * 0.46 + Math.PI)
+      if (w.id !== 'mill') fire(w, obj, obj.count * 0.46 + Math.PI)
       break
     case 'sentinel':
       fire(w, obj, Math.atan2(obj.b, obj.a))
@@ -480,27 +482,16 @@ function emit(w, obj) {
 function fly(w, shot, isDemo) {
   shot.age++
   if (shot.age > CLICK * 36) return false
-  if (shot.kind === 'split' && shot.age === CLICK * 6) {
+  if (shot.kind === 'split' && shot.age === TICKS_PER_SECOND) {
     const angle = Math.atan2(shot.vy, shot.vx)
     for (const spread of [-0.47, 0, 0.47]) fire(w, shot, angle + spread)
     return false
   }
   const wind = on(w, tile(shot), 'wind')
-  const speed = shot.kind === 'fast' ? 3 : 1
-  shot.x += shot.vx * speed + (wind?.a ?? 0) * 0.023
-  shot.y += shot.vy * speed + (wind?.b ?? 0) * 0.023
+  shot.x += shot.vx + (wind?.a ?? 0) * 0.023
+  shot.y += shot.vy + (wind?.b ?? 0) * 0.023
   const p = tile(shot)
-  const block = obstacle(w, p)
-  if (block?.kind === 'mirror') {
-    if (shot.reflected !== block.id) {
-      shot.reflected = block.id
-      ;[shot.vx, shot.vy] = [block.a * shot.vy, block.a * shot.vx]
-      shot.friendly = true
-    }
-  } else {
-    shot.reflected = null
-    if (block || !inside(w, p)) return false
-  }
+  if (!inside(w, p) || obstacle(w, p)) return false
   const portal = on(w, p, 'portal')
   if (portal && !shot.warped) {
     // A portal captures shots at the tile edge, outside the normal hit radius.
@@ -521,12 +512,7 @@ function fly(w, shot, isDemo) {
   if (isDemo) return true
   deflect(w, shot)
   if (shot.friendly) {
-    // Mirrors also make shots friendly. Only Force lets them damage enemies.
-    const victim = w.objects.find((obj) =>
-      destructible.has(obj.kind) &&
-      (shot.pushed || (!enemies.has(obj.kind) && !sources.has(obj.kind))) &&
-      distance(shot, obj) < 0.55
-    )
+    const victim = w.objects.find((obj) => destructible.has(obj.kind) && distance(shot, obj) < 0.55)
     if (victim) {
       if (victim === w.carried) w.carried = null
       if (victim === w.move?.cargo?.crate) w.move.cargo = null

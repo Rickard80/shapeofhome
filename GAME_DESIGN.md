@@ -29,14 +29,14 @@ Movement is smooth along four directions on an invisible grid. Hold to keep walk
 | Action | Keyboard | Touch or pointer |
 | --- | --- | --- |
 | Resume or pause | Space or Esc | Bottom-left play or pause button |
-| Walk during play | Arrows or WASD | Bottom-right directional pad |
-| Use the current power during play | Shift | Dash, Force or Shatter above pause |
+| Walk | Arrows or WASD | Bottom-right directional pad |
+| Use the current power | Shift | Dash, Force or Shatter above pause |
 | Inspect while paused | Esc closes the demonstration first | Select an enemy or emitter. Select again or tap the field to close |
 | Previous panel | ← or A | — |
 | Advance the comic | →, D, Space or Enter | Tap the panel or next arrow |
 | Skip the introduction | Esc | Skip button when shown |
 
-**Pause is for looking.** Require an explicit resume. Ignore directions and power presses while paused. Never store them for later. Clear held inputs on pause or loss of focus. Freeze movement, hazards, immunity, charge and cooldown clocks together. Scenery can keep moving. In Sleeping Quarters, pulse the play control first. After resume, animate the direction towards the door on the pad or show the matching key.
+**Pause is for looking.** Each stage starts frozen. The first direction or power input resumes play and performs the action. After a manual pause, require an explicit resume and ignore hero inputs without queuing them. Losing focus pauses play automatically and preserves any manual pause. Clear held inputs on pause or loss of focus. Freeze movement, hazards, immunity, charge and cooldown clocks together. Scenery can keep moving. In Sleeping Quarters, pulse the play control first. After resume, animate the direction towards the door on the pad or show the matching key.
 
 **Inspection** isolates an actor’s movement, aim and effects in a separate demonstration. While paused, outline each threat with a dashed circle. Highlight on hover. Selection keeps the highlight and dims different threat types. Hide other shots during the example. A stand-in can trigger a dormant behaviour. Dismissal restores the frozen view exactly. Keep the same controls throughout all three acts.
 
@@ -64,7 +64,7 @@ A follower retraces the preceding character’s path one tile behind. Turning a 
 
 ## What a hit changes
 
-Introduce permanent damage at the Outpost, after the player has seen it happen to another circle. Keep the existing thresholds as the starting balance. Count only damage actually taken by the hero.
+Introduce permanent damage at the Outpost, after the player has seen it happen to the warrior as a young circle. Keep the existing thresholds as the starting balance. Count only damage actually taken by the hero.
 
 | Form | Total damage on the journey | Wounds the player can see | Consequence of the next hit at the limit |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ Freeze the campaign board at the change. Animate the transformation and a short 
 
 - **Circle to square.** The circle squashes and springs back with one corner sticking out. The eyes follow it. A faster and faster tremble pops out the other three. Land heavily. Show a square grabbing a crate, backing up, sliding it sideways and letting go. In a separate beat it faces a shot and sends it back. Use a single ability icon for both actions.
 - **Square to triangle.** The upper corners pull together. The square strains to hold them apart, then snaps into a triangle. Let the scarf settle in silence. In the example, the triangle charges facing a solid wall, turns towards a cracked one and breaks it on release. The solid wall remains.
-- **Back in the puzzle.** Once the player completes the lesson, restart the stage with the new silhouette and power icon. Wait for explicit resume. A reduced-motion version uses held silhouettes, a clear impact and the same result.
+- **Back in the puzzle.** Once the player completes the lesson, restart the stage with the new silhouette and power icon. Let the first hero input resume play. A reduced-motion version uses held silhouettes, a clear impact and the same result.
 
 ## Obstacle decisions
 
@@ -108,11 +108,11 @@ Apply both conditions to each row of the [reviewer’s ratings](shape-of-home-ra
 | --- | --- | --- |
 | Pulse tiles | 2/4 | Outpost uses a single sentinel lane. |
 | Explosive plants | 1/4 | Quarry uses the charger to break the slab. |
-| Crumbling ground | 2/3 | Lost Settlement uses a mimic and a permanent loop. |
+| Crumbling ground | 2/3 | Lost Settlement uses two mimics and a ring on permanent ground. |
 | Shepherd | 2/3 | Construction Yard combines cover and splitting shots. |
 | Curtain | 2/3 | The railway introduces the ring’s moving opening. |
 | Bomb | 1/3 | The Yard and escape use visible firing lanes. |
-| Bouncing shots | 2/3 | The Tower uses fixed mirrors only. |
+| Bouncing shots | 2/3 | The Tower combines aimed shots with splitting volleys. |
 | Returning shots | 2/4 | The Aqueduct sends a straight shot through paired portals. |
 
 Teach obstacles that players will use again. When two obstacles call for the same action and produce the same result, reuse the familiar one.
@@ -130,11 +130,11 @@ Teach obstacles that players will use again. When two obstacles call for the sam
 | Crates | 3/4 | F1 · Storehouse. Move a box out of the passage and release it. | Reposition cover in a later crossing if still square. |
 | Crate bridges | 4/4 | F2 · Missing Span. Push the box into a pit and cross on it. | Recognise the same shortcut at Stepping Stones or in the Yard. |
 
-**Keep the other 21.** Radial burst (2/1) stays because it was easy to understand. Pressure plates (4/2) stay with direct latch feedback. The original [scorecard](OBSTACLE_SCORECARD.html) remains a record of what was available for review.
+**Keep 20 of the other 21.** The Tower redesign also retires projectile mirrors (4/2). Radial burst (2/1) stays because it was easy to understand. Pressure plates (4/2) stay with direct latch feedback. The original [scorecard](OBSTACLE_SCORECARD.html) remains a record of what was available for review.
 
 ## Required power stages
 
-Every player must use Dash. The first time the hero gains Force, play F1 and F2 in order. The first time the hero gains Shatter, play S1. These are short, playable stages with their own frozen opening, explicit resume and safe restart. A perfect circle run plays 27 stages, a square finish plays 29 and a triangle finish plays 30. No one needs to take damage to progress.
+Every player must use Dash. The first time the hero gains Force, play F1 and F2 in order. The first time the hero gains Shatter, play S1. These are short, playable stages with their own frozen opening, the same resume controls and a safe restart. A perfect circle run plays 26 stages, a square finish plays 28 and a triangle finish plays 29. No one needs to take damage to progress.
 
 Play the lesson in a separate space with only the new power available. Give each obstacle the full width of the crossing. No enemy, second route, timed bypass or other power can solve it. A demonstration never completes the task. The player has to reach the far side. In ordinary levels, retain alternate routes for a mid-crossing change of form.
 
@@ -159,7 +159,7 @@ If the power changes on the last move of a stage, restart that stage after the l
 
 ## The journey
 
-The three acts contain seven, eleven and nine main stages. The power lessons interrupt a crossing without changing its number. The same village layout appears in stages 2, 7 and 27.
+Each journey crosses seven, ten and nine main stages in the three acts. The two alternatives in Act II keep their original stage numbers. The power lessons interrupt a crossing without changing its number. The same village layout appears in stages 2, 7 and 27.
 
 ### Act I · The lost child
 
@@ -181,21 +181,23 @@ Give the player a small world worth saving. The first return is playable, unhurr
 
 The warrior appears to be the stronger companion. Let the player discover why he needs protecting. The city grows from a picture into an impressive working place. Follow the missing water all the way there.
 
+From Whispering Forest, go straight to Aqueduct. When Aqueduct clears, take the warrior to Battlefield if he is still with the traveller. If he has transformed into a triangle and gone home, play Watermill instead. Both routes continue to Hilltop.
+
 | # | Stage | What the player sees and does |
 | --- | --- | --- |
 | 8 | Warrior’s Garden | Complete the [required Dash crossing](#required-power-stages). The warrior gathers on landing. A raised drawbridge beyond a second narrow gap shows how solid obstacles shorten a jump. |
-| 9 | Outpost | Among square warriors a cheerful circle gets caught twice by a sentinel. First a crack, then corners. Watch the same lane from cover before crossing it with the scarred warrior. The first real danger begins here. |
+| 9 | Outpost | The young green warrior waves. A sentinel’s first shot leaves one crack. It stays visible until the second shot turns him into a square. Back in the present, watch the same lane from cover before crossing it with the scarred warrior. |
 | 10 | Stepping Stones | Cross two gaps around a sentinel lane. A shot passes through the middle while the party waits safely. Jump together if the warrior is still present. After a transformation use a bridge or the long way around. |
 | 11 | Shrine | Two bells release a stone bridge in sequence. The nearer bell is silent until the far one rings. Read the changing marker and return through the open passage. |
 | 12 | Whispering Forest | Pass a sleeping creature on a wide path. Beyond the trees a hunter follows by sight. Move away from the last place it saw you. Reach the clearing. |
-| 13 | Watermill | Admire the great wheel diverting the river. Ride a current into a sheltered bay. Watch a slow spinner turn between volleys and see the flow bend a shot before steering across to the millrace. |
+| 13 | Watermill | Admire the great wheel diverting the river. Ride a current into a sheltered bay. Watch the spinner turn between volleys and see the flow bend a shot before steering across to the millrace. |
 | 14 | Aqueduct | A sentinel fires into one of the familiar holes. Read where the shot reappears before crossing the far channel. The portal remains usable by the party. |
 | 15 | Battlefield | A monument triggers the green warrior’s history. Cross a timed gate and a patch of sticky ground between ruined posts. Learn where to wait before committing. |
 | 16 | Hilltop | Draw a guardian away from its post to reach a switch. Retreat beyond its boundary. Take the ridge to the summit and reveal the city, towers and railway together. |
 | 17 | Mountain Railway | Watch an expanding ring from a sheltered platform. Move through the opening, then find it again after it rotates. Leave room for the warrior if present. |
 | 18 | City Gates | Skirt the familiar guardian boundary. Beyond it, pass a sweeping beam from one shelter to the next. If the warrior is still here, he recognises the skyline, touches the hero’s shoulder and steps through the last portal home. Enter alone. |
 
-**The green circle.** Echo the sleeping quarters, wave and giggling village with a young green circle. Show it leaving for war, the same impact seen at the Outpost, then a green square standing in the smoke. Match the pose to a portrait on the monument. If the warrior is present, let him turn away. If he has already gone, let the traveller recognise the portrait. Both paths reveal that war changed him.
+**The green circle.** Echo the sleeping quarters, wave and giggling village with a young green circle. Show it leaving for war, the same impact seen at the Outpost, then a green square standing in the smoke. Match the pose to a portrait on the monument. Keep the portrait completely still in both panels. Let the warrior beside the traveller turn away.
 
 ### Act III · The shape of home
 
@@ -207,13 +209,13 @@ Enter alone. Survey Station is intended as the first sustained difficulty spike.
 | 20 | Terraced Fields | See flourishing crops fed by the missing water. Watch alternating fans sweep an empty terrace from the shelter of the lift. The first stretch combines a gate and sticky ground. Cross the fans on the next terrace, out of reach of the gate. |
 | 21 | Quarry | A charger marks a position and breaks a cracked wall on its way there. Lure it through a second obstruction to reach the quarry track. |
 | 22 | Construction Yard | Use cover to study a splitting shot. Pass two floor pedals on the way to the freight lift. A crate can bridge a pit for a shortcut. Keep a longer walking path open to everyone. |
-| 23 | Cartographer’s Tower | Follow a reflected shot around a mirror while a separate lane stays dangerous. Trace the river on a large map from the valley to the central building. Recognise the warrior’s socket. |
-| 24 | Lost Settlement | A discarded toy recalls the boy. A mimic follows the route just taken. Lead it around a loop of intact houses to reach the switch, then leave by the other side. |
-| 25 | Heart of the City | Carry the diamond to its matching socket. Engage three mechanisms in order. Each moves the drill and removes one familiar hazard pattern. The final action starts the drill. |
+| 23 | Cartographer’s Tower | Dodge two snipers in towers flanking the entrance. Reach the west switch, cross above the central split emitter to the east switch, then take the north lift. Trace the river on the map to the central building and recognise the warrior’s socket. |
+| 24 | Lost Settlement | A central ring fires through gaps in the ruins. Two mimics start in opposite corners. Time the crossing to the southern switch, then turn north along the eastern edge to reach the exit. |
+| 25 | Heart of the City | Lure the hunter into the pit along the bottom edge or slip past it. Fit the diamond into the socket near the southwest entrance. Reach the northwest control, the southeast control and finally the launch switch above the spinner. |
 | 26 | Last Passage | Escape past cycling gates, sentinel lanes and a last sweeping beam. Follow the restored river towards daylight. End with a wide view of the valley. |
 | 27 | Home | Walk the original village in safety. Let the reactions play out as the player approaches. Finish at the place where the journey began. |
 
-**The climax.** Repeat the warrior’s picture at full size. Let the player complete it by walking onto the socket. Keep the diamond visibly seated. The first control spins up the drive and stops the waves. The second engages the feed and extinguishes the beams. The third releases the drill and clears the hunter and spinner. Keep the mechanism mandatory even if a threat has already been cleared. Let any remaining shots resolve before the closing scene. Show the central building breaking apart, whole districts losing power, then water rushing back into the dry riverbed. Hold on the dark city before the escape.
+**The climax.** Keep the diamond visibly seated. The first control spins up the drive and stops the waves. The second feeds the drill left and extinguishes the beam. The last switch clears the hunter and spinner and immediately starts the drill shaking. All controls remain mandatory even if a threat has already been cleared. As the last shots clear, the drill draws back slightly to the right, then shoots off the left edge. In the next panel it enters from the right and bores into the powerhouse at the centre of the screen. Show the powerhouse breaking apart, whole districts losing power, then water rushing back into the dry riverbed. Hold on the dark city before the escape.
 
 ## Teaching the hard parts
 
@@ -230,7 +232,7 @@ Use **Kishōtenketsu** within a board or across several short ones. **Ki** intro
 - **Ki.** Show the blue diamond disappearing on the near side and bouncing out of the far rim. Frame both banks together. Repeat the same composition on the board.
 - **Shō.** The player can walk only to the near rim. On arrival, the far rim expands and the traveller lands near the exit. Leave an open tile to step off and re-enter.
 - **Ten.** On The Way Back, give the square portal a vertical path across the orchard. The player must time a crossing long enough for two.
-- **Ketsu.** At the Aqueduct repeat the diamond’s path with a slow shot. The player chooses when to cross without being shown the answer.
+- **Ketsu.** At the Aqueduct repeat the diamond’s path with a shot. The player chooses when to cross without being shown the answer.
 
 **Aqueduct layout.** Face a single sentinel down into the near rim. Put the far rim above the path. Leave a waiting bay beside the crossing. Show one full transfer during inspection or the opening cutscene. Keep the shot’s heading and harmful silhouette through both rims. See the [timing check](#simulation-checks).
 
@@ -240,7 +242,7 @@ Use **Kishōtenketsu** within a board or across several short ones. **Ki** intro
 
 - **Ki.** At the Stream, a bend lets the player see the boy occupy the tile they just left.
 - **Shō.** Let the child get caught if the hero stops just beyond the moving portal. Return both to safe ground together and keep the portal moving.
-- **Ten.** At the Outpost introduce the sentinel. Its warning shows the firing lane. The other circle gets struck, recovers, then gets struck again and changes. The warrior has two cracks already.
+- **Ten.** At the Outpost introduce the sentinel. Its first shot shows the firing lane. Show the young warrior changing shape after two hits. In the present, the old warrior already has two cracks.
 - **Ketsu.** Let the player wait behind cover, cross behind the shot with room for two, or gather the warrior with Dash. Keep the goal at least two tiles beyond the lane. If he is hit, let his sacrifice stand.
 
 #### Orchard → Shrine
@@ -287,15 +289,15 @@ EC.X.H...     H hero, C charger, E exit
 | **Garden** · Dash always lands exactly three tiles away | Give the first jump a clear landing three tiles ahead. Compress the character against the ground, then gather both travellers on landing. | Put a bell across a one-tile pit and a raised drawbridge just beyond the bell. From the brink the bridge limits the jump to two tiles. Leave space to back up and try again. |
 | **Stepping Stones** · Losing Dash strands the traveller | Make the long way around visible from the start. In the Force example a crate settles flush with a pit. | The second gap is reversed. The player chooses a takeoff, a crate approach or a walking route. Never put the only return behind a destructible crate. |
 | **Forest** · Breaking sight stops pursuit instantly | From safety, show a hunter tracking a stand-in. When a tree cuts the sightline, leave the last sighting marked. | Put the first hiding corner on the hunter’s search path. The player moves deeper behind cover, waits for it to turn home and crosses behind it. |
-| **Watermill** · The traveller can walk upstream | A current carries the traveller into a sheltered bay. The way out opens to the right. | A second flow bends a slow shot. The player waits on dry land before entering the current. |
+| **Watermill** · The traveller can walk upstream | A current carries the traveller into a sheltered bay. The way out opens to the right. | A second flow bends a shot. The player waits on dry land before entering the current. |
 | **Battlefield** · Every warning tile hurts | Show a gate closing across an empty passage. Give mud a deep sinking animation in an open stretch before the gate. | Place the next patch just before a gate. The player waits on firm ground or leaves the mud early. The gate blocks entry when closed and traps the whole party if it closes on anyone. |
 | **Railway** · The opening stays put | Look down from a sheltered platform as a ring expands past the track. | The next opening rotates. Choose a new crossing and let the follower clear it. |
 | **City Gates** · A beam’s warning is already lethal | A faint broken line sweeps past a sheltered bay, then becomes a thick continuous bar. Put the first waiting bay outside its reach. | The next path enters the sweep. The player follows behind the bar or waits out of range. Keep the full sweep visible. Ordinary walls do not stop the beam. |
 | **Yard** · Every floor object needs a permanent weight | On first contact a pressure plate sinks and one large lift latch slides away. Both stay put when the hero walks off. | The second plate works under a crate or the hero. Either order opens the lift. On approach, show a shot splitting in an empty lane before the player leaves cover. |
-| **Tower** · Every redirected shot is dangerous | Send a shot into a fixed mirror while the player stands off its path. On reflection the shot becomes hollow. Show a stand-in crossing it safely. | A second lane remains solid and harmful. The player crosses the hollow path to wait out the other. |
-| **Lost Settlement** · The mimic heads directly for the hero | Walk around an intact house while the mimic follows the earlier route. | Turn back and see the paths converge. The player completes the loop to keep a lead. |
+| **Tower** · A sniper tracks the traveller until it fires | Show a square stepping off the marked tile. The shot follows the original line. | The two snipers lock at different times after the opening volley. Leave each marked tile and look for a gap in the splitting shots. |
+| **Lost Settlement** · Both mimics head directly for the hero | Move south and watch the mimics converge on earlier footsteps from opposite corners. | Let a volley pass before crossing to the switch. Keep moving past it to avoid doubling back into the mimics. |
 
-Use a short radial burst in a separate bay before the rotating ring at the railway. At the Tower introduce a sniper mark from cover before crossing its lane. Keep these familiar patterns separate from the first mirror demonstration.
+Use a short radial burst in a separate bay before the rotating ring at the railway.
 
 ## Homecoming
 
@@ -370,7 +372,7 @@ The [campaign replays](tests/campaign.test.mjs) use the actual stage layouts. Ea
 | Example | Reproducible crossing | Result and design consequence |
 | --- | --- | --- |
 | Hilltop | On an 11 × 9 board start (0,3), switch (3,3), guardian post (5,3), exit (10,3). Walk right three, left three, down four, right ten, up four. | The protected circle and both solo forms clear in 4.8 s. The detour leaves the post’s radius. |
-| Aqueduct | Start (1,3), exit (7,3), party together. A slow southbound sentinel with zero offset at (2,0) fires into (2,2), paired with (6,1). Walk right six tiles. | The first shot launches at tick 120 and transfers at 184. Starting after 192 ticks catches the follower. Waiting 240 ticks clears. The tested interval from 228 through 300 ticks allows the party to cross. Preserve a safe place to watch the far rim. |
+| Aqueduct | Start (1,3), exit (7,3), party together. A southbound sentinel at (2,0) fires into (2,2), paired with (6,1). Walk right six tiles. | The first shot launches at tick 1 and transfers at 36. Waiting 12 ticks catches the follower. The party can cross after waiting 35 through 109 ticks. The next shot launches at tick 108 and transfers at 143. Waiting 120 ticks catches the follower again. Waiting 142 through 217 ticks clears. |
 | Quarry | Use the diagram. Start (5,3), aim locked on the start, exit (0,3). Wait 36 ticks, step up, wait three clicks, walk left once, down once and left four times. | All forms clear in 2.6 s. Initial waits of 0–58 ticks succeed for that sequence. Starting after 59 ticks is too late. Moving up immediately but waiting only one click in the recess causes contact on the way back. Widen the recess or lengthen the warning if players understand the lock but cannot act. |
 
 On The Way Back, walking left immediately clears the moving portal with the child. Waiting one click catches the child. Waiting two catches the hero. Both return to the portal at (9,1) without damage or a restart. Step down onto the one-way arrow to reach (9,3). Cross again, walk left, turn up and walk left to the exit.
@@ -397,7 +399,7 @@ Coordinates count from zero at the upper left. Times assume consecutive inputs e
 | Form | Route from (0, 4) to (10, 4) | Time |
 | --- | --- | --- |
 | Circle | Walk right twice. Dash right to (5, 4) with the warrior. Step up to the switch at (5, 3), then right. Wait one click for Dash to recover. Dash right to (9, 3), walk right and down. | 1.8 s |
-| Square | Walk down and right. Grab the crate to the right and walk right four times, bridging the first gap. Go up twice to the switch, then down once. Face right, grab the second crate and walk right five times. | 2.8 s |
+| Square | Wait three clicks, then walk down and right. Grab the crate to the right and walk right four times, bridging the first gap. Go up twice to the switch, then down once. Face right, grab the second crate and walk right five times. | 3.4 s |
 | Triangle | Go down four and right four around the bottom of the first gap. Go up five, then right onto the switch. Go up three and right five around the top of the second gap. Walk down four to the exit. | 5.2 s |
 
 The second Dash fails if pressed immediately after the step right. Waiting one click brings the power back. That distinction matters when diagnosing a missed crossing. The triangle’s longer route also shows why greater power need not make every individual puzzle faster.
@@ -407,7 +409,7 @@ The second Dash fails if pressed immediately after the step right. Waiting one c
 
 - [Layouts](js/levels.js) group named stages by act. A single shared layout keeps the three village walks aligned. The largest board is the 17 × 13 Heart of the City.
 - [Scenes](js/scenes.js) select introductions, interruptions, closing panels and endings. The same warrior outcome governs the flashback, farewell, final walk, tea scene and return to the ruins.
-- [The game loop](js/app.js) restarts the stage after a transformation and any required lessons. [Inspection](js/simulation.js) demonstrates a selected threat on a copy. Movement and powers require explicit resume.
+- [The game loop](js/app.js) restarts the stage after a transformation and any required lessons. [Inspection](js/simulation.js) demonstrates a selected threat on a copy. Only a manual pause requires explicit resume.
 
 - The game runs from a static server using native Web Components, plain JavaScript modules, CSS and Web Audio. Progress stays in the current browser. Web Crypto seals the profile, with an IndexedDB copy and a local storage record. If encrypted storage is unavailable, the game warns that progress lasts for the tab.
 
@@ -427,25 +429,24 @@ Moving enemies act continuously. Contact with a moving enemy or an emitter is da
 
 ### Emitters and patterns
 
-Each projectile source has a **two-second cycle** with a 0.4-second warning. Sources can be staggered by up to 0.4 seconds. Standard shots travel at 1.4 tiles per second at Stepping Stones, Watermill and Aqueduct, and 2.3 elsewhere. The beam has its own cycle.
+All projectile sources fire together on the first live tick of each stage or retry. Later volleys follow a **1.8-second cycle** with a 0.4-second warning, staggered by up to 0.4 seconds. Pausing mid-stage preserves the cycle. Standard shots travel at 2.5 tiles per second on every stage. The beam has its own cycle.
 
 | Source | What to watch |
 | --- | --- |
 | Sentinel | One shot down a fixed lane. |
 | Spinner | Each volley turns 0.46 radians. Watermill uses a single shot. The Heart adds a second shot in the opposite direction. |
-| Sniper | Locks the traveller’s tile at the warning and fires at triple speed. Move after the mark appears. |
+| Sniper | Aims the opening shot at the traveller’s starting tile. Later shots lock onto the traveller’s tile when the warning appears. Sniper shots travel at 6.9 tiles per second. |
 | Radial | Ten evenly spaced spokes. The next burst rotates. |
 | Waves | Five-shot fans alternate between vertical and horizontal axes. |
 | Ring | An expanding ring leaves three adjacent positions empty out of eighteen. The opening rotates. |
-| Split | Four shots, each branching into three after 1.2 seconds. |
+| Split | Four shots, each branching into three after one second. |
 | Beam | A rotating line reaches 5.3 tiles on either side. Each 2.4-second cycle begins with roughly 0.6 seconds of warning. |
 
 ### Terrain and interactions
 
 | Feature | Rule |
 | --- | --- |
-| Walls, trees, crates, mirrors and fragile walls | Block walking, Dash and hunter sight. A closed gate also blocks them. Crates can move. Fragile walls can break. |
-| Mirror | Turns a shot according to the mirror’s angle and makes it safe for the party. Only a shot redirected by the square can damage an enemy or emitter. |
+| Walls, trees, crates and fragile walls | Block walking, Dash and hunter sight. A closed gate also blocks them. Crates can move. Fragile walls can break. |
 | Water, pits and bridges | Early rivers block walking harmlessly. Dark pits in dangerous stages deal a normal hit and return the hero to safety. Dash across or fill a pit with a crate. |
 | Current and sticky ground | Arrows carry the traveller forward and block reverse entry. Currents also bend shots. Walking off sticky ground takes two clicks. |
 | Timed gate | A nine-click cycle includes two warning clicks before four closed clicks. A crate holds it open. If it closes on the hero or any follower, walking and Dash stop until the gate opens. |

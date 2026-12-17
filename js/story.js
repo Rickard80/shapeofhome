@@ -1,5 +1,5 @@
 import { TRIANGLE_DAMAGE } from './forms.js'
-import { abilityName, actor, controlLabel, cottage, drift, flowers, repeat, riverFlow, sky } from './art.js'
+import { abilityName, actor, controlLabel, cottage, drift, drill, flowers, mirrorGlass, repeat, riverFlow, sky } from './art.js'
 import { scenes } from './scenes.js'
 import { palette, colors } from './stage.js'
 
@@ -16,14 +16,14 @@ const props = {
   reunion: 'home brook', offeringkey: 'brook', recognition: 'thought', drill: 'blueprint',
   drain: 'brook', match: 'blueprint', upstream: 'brook', together: 'stones windtrail',
   lane: 'volley', wound: 'volley', corners: 'volley', bells: 'chimes',
-  marks: 'pinewood mark', watch: 'pursuit', wheel: 'waterwheel brook',
+  watch: 'pursuit', wheel: 'waterwheel brook',
   current: 'brook', transfer: 'channels', memorial: 'portrait',
   march: 'debris', warhit: 'volley', smoke: 'debris', boundary: 'chase',
   panorama: 'towers train', convoy: 'train', openingring: 'orbit', sweep: 'bar',
-  eye: 'lens', alarm: 'siren', fields: 'farms brook', pipes: 'arches brook', ram: 'partition',
-  factory: 'towers crane', divide: 'branch', mirrorpath: 'ricochet',
-  map: 'chart', route: 'chart routepath', memory: 'dream', remains: 'wreck', toy: 'doll',
-  opening: 'peak fissure drill', socket: 'blueprint', driven: 'blueprint',
+  eye: 'lens', alarm: 'siren', fields: 'farms brook', pipes: 'brook', ram: 'partition',
+  factory: 'towers crane', divide: 'branch', crosshairs: 'lock-on',
+  map: 'chart', route: 'chart routepath',
+  opening: 'peak fissure drill', socket: 'blueprint', driven: 'citadel',
   collapse: 'citadel debris', blackout: 'ruinbase', darkcity: 'ruinbase', refill: 'brook',
   escapeview: 'debris brook', valley: 'home sun brook',
   intercept: 'volley', struck: 'volley', splinter: 'impact', leave: 'well', farewell: 'towers',
@@ -62,6 +62,10 @@ function prop(kind, damage, scene) {
     room: () => '<i class="windowpane"></i><i class="bed"></i>',
     home: () => cottage() + cottage(true) + cottage(),
     towers: skyline,
+    crane: () => `
+      <i class="steel-frame">${repeat(3, () => '<i></i>')}</i>
+      <i class="mast"></i><i class="stays"></i><i class="jib"></i><i class="cab"></i>
+      <i class="hoist"><i class="cable"></i><i class="sling"><i class="girder"></i></i></i>`,
     dream: () => actor('child'),
     train: () => repeat(5, () => '<i></i>'),
     chart: () => '<i></i><i></i><i></i>',
@@ -73,7 +77,6 @@ function prop(kind, damage, scene) {
       <i class="pebbles far"></i><i class="pebbles bend"></i><i class="pebbles near"></i>`,
     waterwheel: () => '<i class="sails"><i></i><i></i></i>',
     gift: () => '<i class="bloom"></i>',
-    doll: () => actor('child'),
     basket: () => repeat(5, (index) => `<i style="--n:${index}"></i>`),
     doorway: () => '<i></i>',
     distress: () => '?',
@@ -93,7 +96,7 @@ function prop(kind, damage, scene) {
       const machine = `<i class="motor"><i class="slot"></i>${key}</i><i class="drill-head"></i>`
       return scene === 'drill' ? `<i class="machine">${machine}</i>` : machine
     },
-    portrait: () => actor('mentor'),
+    portrait: mirrorGlass,
     volley: () => source + bullet,
     impact: () => '',
     portalpath: () => piece('portal square-rim moving') +
@@ -102,13 +105,17 @@ function prop(kind, damage, scene) {
         ${piece('tree')}${piece('portal square-rim')}${piece('tree')}
         ${piece('tree')}${piece('wind')}${piece('tree')}</i>`,
     pursuit: () => piece('tree') + piece('target') + actor('guard') + actor('soldier', { form: 'square' }),
-    chase: () => piece('territory') + actor('guard') + piece('runner', '<i class="bug"></i>'),
+    chase: () => piece('territory') + actor('guard') + actor('soldier', { form: 'square', damage: 3 }),
     partition: () => rock + slab + piece('target') + actor('guard'),
     orbit: () => repeat(15, (n) => `<i class="spoke" style="rotate:${(n + 3) * 20}deg">${bullet}</i>`),
     bar: () => piece('source beam', '<i class="laser"></i><i class="core"></i>'),
     branch: () => source + bullet.repeat(3),
-    ricochet: () => source + piece('mirror') + bullet + actor('soldier', { form: 'square' }),
-    citadel: () => '<i class="drill-head"></i><i class="facade"></i><i class="facade"></i>',
+    'lock-on': () => piece('wall battlement') + piece('source sniper', '<i class="core"></i>') +
+      piece('line') + piece('target') + actor('soldier', { form: 'square' }) + piece('bullet fast'),
+    citadel: () => `<i class="powerhouse">
+      ${repeat(2, () => '<i class="facade"><i class="stack"></i></i>')}
+      <i class="generator"></i>
+    </i>${drill}<i class="sparks"></i>`,
   }
   return `<i class="prop ${kind}">${parts[kind]?.() ?? repeat(7, (idx) => `<i style="--n:${idx}"></i>`)}</i>`
 }
@@ -118,8 +125,8 @@ function performer(role, w, scene) {
   let state = {}
   if (name === 'hero') state = w
   if (name === 'mentor' && !['intercept', 'struck'].includes(scene)) state.form = w.warrior ?? 'square'
-  if (name === 'veteran' || scene === 'corners') state.form = 'square'
-  if (scene === 'wound' || scene === 'warhit') state.damage = 1
+  if (name === 'veteran') state.form = 'square'
+  if (name === 'young' && ['wound', 'corners', 'warhit'].includes(scene)) state.damage = 1
   if (name === 'child' && (scene === 'orchardpath' || (w.id === 'again' && ['welcome', 'reunion'].includes(scene)))) {
     state.carriesKey = true
   }
@@ -135,7 +142,7 @@ class StoryPanel extends HTMLElement {
     const [scene, ...roles] = list[index].split(' ')
     this.scene = scene
     const hint = instructions[scene]
-    const valley = ['refill', 'valley', 'escapeview', 'memory'].includes(scene)
+    const valley = ['refill', 'valley', 'escapeview'].includes(scene)
     const setting = scene === 'haven' ? 'city ruins' : valley ? 'wild village' : palette(w)
     this.className = setting + ' ' + scene + (hint ? ' training' : '')
     this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
@@ -143,13 +150,18 @@ class StoryPanel extends HTMLElement {
     this.classList.toggle('riverside', roles.length > 0 && sceneProps.includes('brook') && !sceneProps.includes('banks'))
     const indoors = sceneProps.includes('room')
     const city = !indoors && this.classList.contains('city') &&
-      !['valley', 'memory', 'refill', 'escapeview', 'factory', 'farewell'].includes(scene)
+      !['valley', 'refill', 'escapeview', 'factory', 'farewell'].includes(scene)
+    const cast = roles.map((role) => performer(role, w, scene))
+    if (scene === 'withdraw') {
+      const family = cast.splice(1)
+      cast.push(`<i class="family">${family.join('')}</i>`)
+    }
     this.innerHTML = `<section class="shot" aria-label="${w.name}, panel ${index + 1} of ${list.length}${hint ? '. ' + hint : ''}">
       ${indoors ? '' : sky(sceneProps.includes('sun'))}
       ${city ? skyline() : ''}
       ${indoors ? '' : `<i class="earth">${city ? '' : flowers(95, 21, 80)}</i>`}
       ${sceneProps.filter((kind) => kind !== 'sun').map((kind) => prop(kind, w.damage, scene)).join('')}
-      <i class="cast">${roles.map((role) => performer(role, w, scene)).join('')}</i>
+      <i class="cast">${cast.join('')}</i>
       ${drift()}
     </section>
     <nav>${repeat(list.length, (i) => `<span class="${i === index ? 'current' : ''}"></span>`)}</nav>

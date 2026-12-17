@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld } from '../js/levels.js'
-import { ability, CLICK, DIRECTIONS, step } from '../js/simulation.js'
+import { ability, CLICK, DIRECTIONS, step, TICKS_PER_SECOND } from '../js/simulation.js'
 
 const [right, down, left, up] = DIRECTIONS
 const position = ({ x, y }) => [x, y]
@@ -41,7 +41,7 @@ test('Force redirects only shots in front and retains speed', () => {
 
 test('redirected split shots stay friendly after splitting', () => {
   const w = arena()
-  w.shots = [{ x: 2, y: 7, vx: -0.03, vy: 0, age: CLICK * 6 - 1, kind: 'split' }]
+  w.shots = [{ x: 2, y: 7, vx: -0.03, vy: 0, age: TICKS_PER_SECOND - 1, kind: 'split' }]
   ability(w)
   step(w)
   assert.equal(w.shots.length, 3)
@@ -67,7 +67,7 @@ test('a grabbed crate moves one tile at a time and can be dropped during cooldow
 })
 
 test('a blocked crate stays on its last tile and the hero cannot walk through it', () => {
-  for (const kind of ['wall', 'crate', 'fragile', 'tree', 'mirror', 'spinner', 'patrol', 'portal']) {
+  for (const kind of ['wall', 'crate', 'fragile', 'tree', 'spinner', 'patrol', 'portal']) {
     const w = yard({ kind, x: 6, y: 3, id: 1, homeX: 6, homeY: 3, a: 6, b: 3 })
     ability(w)
     stride(w, right)
@@ -124,7 +124,9 @@ test('a crate still fills a hole and becomes a bridge', () => {
 test('a redirected shot can hit its source without hurting the hero', () => {
   const w = arena()
   w.objects = [{ kind: 'sentinel', x: 3, y: 7, id: 0, a: -1, b: 0 }]
-  w.shots = [{ x: 2, y: 7, vx: -0.05, vy: 0, age: CLICK * 11 - 1, kind: 'shot' }]
+  stride(w)
+  stride(w)
+  assert.equal(w.shots.length, 1)
   ability(w)
   stride(w)
   assert.equal(w.damage, 2)

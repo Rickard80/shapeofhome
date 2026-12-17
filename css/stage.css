@@ -605,16 +605,29 @@ stage-view[data-retry='open'] {
   border-radius: 43%;
   border: 0.07em dotted #634b366b;
 }
-.piece.mirror i {
-  inset: 42% 2%;
-  rotate: 45deg;
-  background: #c7fffd;
-  border: 0.035em solid #3c728c;
-  border-radius: 1em;
-  box-shadow: 0 0.06em #27506e;
+.piece.wall.battlement i {
+  inset: -14% 6% 6%;
+  border-radius: 0 0 16% 16%;
+  background:
+    linear-gradient(90deg, #fff5, transparent 22% 64%, #1a244c77),
+    repeating-linear-gradient(#7892b7 0 .23em, #51658e .23em .27em);
+  box-shadow: 0 .08em #303958, 0 .14em #26213d55;
 }
-.piece.reverse i {
-  rotate: -45deg;
+.battlement i::before {
+  content: '';
+  position: absolute;
+  inset: -18% -13% 74%;
+  background: linear-gradient(#def4ff, #95b5ce 75%, #344469 76%);
+  clip-path: polygon(0 0, 20% 0, 20% 37%, 40% 37%, 40% 0, 60% 0, 60% 37%,
+    80% 37%, 80% 0, 100% 0, 100% 100%, 0 100%);
+}
+.battlement i::after {
+  content: '';
+  position: absolute;
+  inset: 36% 35% 20%;
+  border-radius: 50% 50% 8% 8%;
+  background: linear-gradient(#ffed97, #ffa14a);
+  border: .065em solid #2e385b;
 }
 .piece.exit > i:not(.actor) {
   background: #594958;
@@ -888,10 +901,6 @@ button.piece * {
   box-shadow:
     0 0 0 0.037em #9c2635,
     0 0 0.12em 0.025em #ffb75c;
-}
-.bullet.deflected i {
-  background: #afffe7;
-  border-color: #358971;
 }
 .piece.target i {
   inset: 14%;

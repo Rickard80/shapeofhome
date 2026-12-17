@@ -1,4 +1,4 @@
-import { stageIds, finalStage } from './levels.js'
+import { stageIds, finalStage, stageOnRoute } from './levels.js'
 import { TRIANGLE_DAMAGE, endingFor } from './forms.js'
 
 const saveName = 'shape-of-home-v2'
@@ -25,16 +25,16 @@ export function restoreCheckpoint(record) {
   const { id, stage, damage, seen } = record
   if (!Number.isSafeInteger(damage) || damage < 0 || damage > Number.MAX_SAFE_INTEGER - 10000)
     throw Error('Invalid damage')
-  const index = stageIds.indexOf(id) + 1
   const { warrior, learned, pending } = record
-  if (!index || ![null, 'square', 'triangle'].includes(warrior) ||
+  if (![null, 'square', 'triangle'].includes(warrior) ||
       !Array.isArray(learned) || !learned.every((room) => ['F1', 'F2', 'S1'].includes(room)) ||
       ![null, 'F1', 'F2', 'S1'].includes(pending) ||
       (record.lessonSeen != null && record.lessonSeen !== pending) ||
       (pending === 'S1' && damage < TRIANGLE_DAMAGE) ||
       (pending?.startsWith('F') && (damage < 2 || damage >= TRIANGLE_DAMAGE)))
     throw Error('Invalid journey')
-  return checkpoint(index, damage, seen === stage ? index : 0, record)
+  const index = stageOnRoute(record)
+  return checkpoint(index, damage, seen === stage && stageIds[index - 1] === id ? index : 0, record)
 }
 
 function validate(data) {

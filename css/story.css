@@ -507,25 +507,20 @@ kbd {
   animation: drift 5s infinite linear;
   animation-delay: calc(var(--n) * -0.63s);
 }
-.prop.pinewood,
 .prop.logs,
 .prop.debris,
-.prop.arches,
 .prop.leafrain {
   width: 100%;
   height: 100%;
   top: 50%;
 }
-.pinewood i,
-.logs i,
-.arches i {
+.logs i {
   height: 73%;
   width: 7%;
   left: calc(var(--n) * 16%);
   background: linear-gradient(90deg, #433e35, #865132);
   border-radius: 0 0 20% 20%;
 }
-.pinewood i::before,
 .oakshade::before {
   content: '';
   position: absolute;
@@ -536,13 +531,6 @@ kbd {
   top: -30%;
   left: -140%;
   box-shadow: inset 0 -3em #1d5e43;
-}
-.prop.mark {
-  clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 50% 29%, 20% 87%, 80% 87%, 50% 29%);
-  background: #8ffaff;
-  width: 6em;
-  height: 6em;
-  left: 51%;
 }
 .prop.bug,
 .prop.lens,
@@ -580,8 +568,15 @@ kbd {
   top: 50%;
   scale: 0.55;
 }
+.wheel {
+  --wheel-x: 76%;
+}
+.wheel .brook {
+  /* The first bend runs 10% of the frame width from the brook's left edge. */
+  left: calc(var(--wheel-x) - 10%);
+}
 .prop.waterwheel {
-  left: 69%;
+  left: var(--wheel-x);
   top: calc(73% - 10.5em);
   width: 21em;
   height: 21em;
@@ -592,7 +587,7 @@ kbd {
 }
 .waterwheel .sails {
   left: 0;
-  scale: 0.52;
+  scale: 0.35;
   animation-duration: 8s;
 }
 .skyline {
@@ -720,37 +715,91 @@ kbd {
   border-bottom: 0.8em dashed #ee533e;
   rotate: -17deg;
 }
+.factory .towers { opacity: .48; }
+.factory .performer { font-size: 13em; }
 .prop.crane {
-  width: 35em;
-  height: 37em;
-  background: repeating-linear-gradient(-40deg, #e9bf63 0 1em, #384562 1em 2em);
-  clip-path: polygon(0 0, 100% 0, 100% 16%, 65% 16%, 65% 100%, 53% 100%, 53% 16%, 0 16%);
+  font-size: min(1.18vw, 1.52dvh);
+  width: 80em;
+  height: 34em;
+  top: 66%;
+  translate: -50% -100%;
+  color: #ffba37;
+  filter: drop-shadow(0 .3em #28394c) drop-shadow(.2em 0 #28394c);
+  pointer-events: none;
 }
-.arches i {
-  background: transparent;
-  border: 2em solid #678eae;
-  border-radius: 7em 7em 0 0;
-  width: 18%;
-  top: 8%;
-  height: 60%;
-  box-shadow: inset 0 0 0 0.4em #173652;
+.crane .mast, .crane .jib {
+  border: .65em solid;
+  background:
+    linear-gradient(45deg, transparent 43%, currentColor 44% 56%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, #d57b2c 44% 56%, transparent 57%);
+  background-size: 3em 3em;
+  box-shadow: inset 0 .25em #fff099;
 }
-.prop.wreck {
-  left: 68%;
-  width: 25em;
-  height: 14em;
-  background: #80645b;
-  rotate: 18deg;
-  top: 60%;
-  clip-path: polygon(0 100%, 0 0, 36% 15%, 28% 42%, 55% 60%, 92% 10%, 100% 100%);
+.crane .mast { left: 18em; bottom: 0; width: 4.3em; height: 27em; }
+.crane .mast::after {
+  content: ''; position: absolute; inset: auto -3em -.65em; height: 2em;
+  background: repeating-linear-gradient(-55deg, #364657 0 1.5em, currentColor 1.5em 3em);
 }
-.doll .actor {
-  font-size: 6em;
-  left: 100%;
-  top: 160%;
-  rotate: 65deg;
-  filter: saturate(0.55);
+.crane .stays {
+  top: 0; left: 4em; width: 69em; height: 7em;
+  background: #354156;
+  clip-path: polygon(0 100%, 23% 0, 24% 0, 100% 100%, 94% 100%, 24% 8%, 24% 100%,
+    23% 100%, 23% 8%, 3% 100%);
 }
+.crane .jib { top: 7em; left: 1em; width: 77em; height: 4.3em; }
+.crane .jib::before {
+  content: ''; position: absolute; left: 0; top: 100%; width: 9em; height: 4em;
+  background: repeating-linear-gradient(90deg, #57657a 0 2.5em, #354156 2.5em 3em);
+}
+.crane .cab {
+  left: 22em; top: 11em; width: 6em; height: 5.5em;
+  border: .65em solid; border-bottom-width: 1.4em; border-bottom-right-radius: 1.5em;
+  background: linear-gradient(130deg, #77ced4 35%, #c5ffff 36% 48%, #528ca8 49%);
+}
+.crane .hoist { left: 54em; top: 11em; width: 2em; height: 5em; }
+.crane .cable {
+  inset: 0 .35em;
+  border-inline: .35em solid #26384a;
+  transform-origin: top;
+}
+.crane .sling {
+  top: 100%; width: 100%; height: 2em; border-radius: 0 0 50% 50%;
+  background: #ffb02d;
+}
+.crane .sling::after {
+  content: ''; position: absolute; top: 80%; left: -5em; width: 12em; height: 3em;
+  background: #293d52;
+  clip-path: polygon(0 100%, 48% 0, 52% 0, 100% 100%, 93% 100%, 50% 16%, 7% 100%);
+}
+.crane .girder {
+  top: 4.5em; left: -9em; width: 20em; height: 2em;
+  background: #ac4433; border-top: .5em solid #ff9960; border-bottom: .45em solid #ee6b3b;
+}
+.crane .steel-frame {
+  left: 39em; bottom: 0; width: 34em; height: 10em;
+  display: flex; border-left: 1em solid #35495e;
+}
+.crane .steel-frame::after {
+  content: ''; position: absolute; inset: 1.4em -1em 0 -2em;
+  border-block: 1em solid #7899aa;
+}
+.crane .steel-frame i {
+  position: relative; flex: 1; border-right: 1em solid #35495e;
+  margin-top: 2em;
+  background:
+    linear-gradient(to top right, transparent 46%, #597788 47% 53%, transparent 54%),
+    linear-gradient(to top left, transparent 46%, #597788 47% 53%, transparent 54%);
+}
+.crane .steel-frame i::before {
+  content: ''; position: absolute; right: -1em; bottom: 100%;
+  width: 1em; height: 2em; background: #35495e;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crane .cable { animation: reel-in 3s ease-in-out infinite alternate; }
+  .crane .sling { animation: lift-girder 3s ease-in-out infinite alternate; }
+}
+@keyframes reel-in { to { scale: 1 .4; } }
+@keyframes lift-girder { to { translate: 0 -3em; } }
 .prop.fissure {
   width: 15%;
   height: 62%;
@@ -819,16 +868,31 @@ kbd {
 .prop.doorway {
   background: #563733;
   width: 32em;
-  height: 76%;
-  left: 27%;
-  top: 56%;
+  height: min(36em, 70%);
+  left: var(--threshold);
+  top: auto;
+  bottom: calc(var(--cast-bottom) - 2em);
+  translate: -50% 0;
+  overflow: hidden;
   border: 2em solid #d5a257;
-  border-radius: 50% 50% 0 0;
+  border-radius: 16em 16em 0 0;
+  box-shadow: inset 0 2em 3em #2e1927, 0 .75em #693e31;
 }
 .doorway i {
-  inset: 0 45% 0 0;
-  background: #985938;
-  border-radius: 15em 0 0 0;
+  inset: 0 0 0 78%;
+  background: repeating-linear-gradient(90deg, #985938 0 1.8em, #784332 1.8em 2em);
+  border-left: .6em solid #be8050;
+}
+.doorway i::after {
+  content: '';
+  position: absolute;
+  left: .5em;
+  top: 57%;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: #ffcf61;
+  box-shadow: 0 .4em #633126;
 }
 .prop.shutter {
   background: #784332;
@@ -904,9 +968,6 @@ kbd {
   }
   .performer:first-child:nth-last-child(2) {
     margin-left: 4%;
-  }
-  .prop.doll {
-    top: 50%;
   }
 }
 

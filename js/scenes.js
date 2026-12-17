@@ -10,12 +10,16 @@ const introductions = {
   'way-back': ['orchardpath hero child.wave'],
   again: ['welcome child.wave hero.wave elder'],
   garden: ['together hero mentor'],
-  outpost: ['lane recruit.wave', 'wound recruit.fear', 'corners recruit.surprise'],
+  outpost: ['lane young.wave', 'wound young.fear', 'corners young.surprise'],
   stones: ['crossing hero.surprise'],
   shrine: ['bells hero'],
-  forest: ['marks hero.surprise', 'watch'],
+  forest: ['watch'],
   mill: ['wheel hero.surprise', 'current hero'],
   aqueduct: ['transfer'],
+  battlefield: [
+    'memorial hero', 'morning young.sleep', 'welcome gardener.wave young.wave elder',
+    'march young guard', 'warhit young.fear', 'smoke veteran.sad', 'memorial hero mentor.sad',
+  ],
   hilltop: ['boundary'],
   railway: ['convoy guard guard', 'openingring'],
   gates: ['sweep hero'],
@@ -23,8 +27,7 @@ const introductions = {
   fields: ['fields guard guard', 'pipes hero'],
   quarry: ['ram'],
   yard: ['factory guard guard', 'divide'],
-  tower: ['mirrorpath'],
-  settlement: ['remains hero.sad', 'toy hero.sad', 'memory hero'],
+  tower: ['crosshairs'],
   heart: ['opening hero.surprise', 'socket hero'],
   passage: ['escapeview hero'],
   home: ['welcome hero.wave'],
@@ -64,14 +67,7 @@ const events = {
 
 export function scenes(w, after = false) {
   if (w.event) return events[w.event]
-  if (!after) {
-    if (w.id === 'battlefield') return [
-      'memorial hero', 'morning young.sleep', 'welcome gardener.wave young.wave elder',
-      'march young guard', 'warhit young.fear', 'smoke veteran.sad',
-      w.warrior ? 'memorial hero.surprise' : 'memorial hero mentor.sad',
-    ]
-    return introductions[w.id] ?? []
-  }
+  if (!after) return introductions[w.id] ?? []
   if (w.id === 'gates' && !w.warrior) return ['farewell hero mentor.wave', 'leave hero.wave mentor']
   if (w.id === 'home') return endings[endingFor(w)]
   return interludes[w.id] ?? []

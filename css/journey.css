@@ -109,8 +109,7 @@ stage-controls .restart {
   font-size: calc(.6 * var(--control));
   padding: 0;
 }
-.actor.soldier, .actor.veteran, .actor.young { --color: #82b851; }
-.actor.recruit { --color: #ff9760; }
+.actor.soldier, .actor.veteran { --color: #82b851; }
 .follower .mentor { font-size: .73em; }
 .piece .child.giggling { animation-name: skip-step; }
 .follower:has(.actor) { pointer-events: none; }
@@ -140,7 +139,7 @@ stage-controls .restart {
 }
 [frightened] .land.house .window { background: #4a3e47; }
 [frightened] .land.house .door { filter: brightness(.4); }
-.piece.monument > i:not(.actor) { inset: -28% 2% 2%; background: #817d7b; border: .08em solid #695662; }
+.piece.monument > .portrait { inset: -28% 2% 2%; background: #817d7b; border: .08em solid #695662; }
 .piece.monument .actor { filter: grayscale(1); }
 .piece.to-parent .actor { font-size: .82em; }
 .piece.to-parent::after { display: none; }
@@ -245,7 +244,6 @@ stage-controls .restart {
 .territory::after { content: ''; position: absolute; inset: 24%; border: .1em solid #7f6071; border-radius: 50%; }
 .piece.sight { z-index: 6; }
 .piece.beam:not(.active) .laser { background: repeating-linear-gradient(90deg,#ffe5cbcc 0 .24em,transparent .24em .44em); }
-.piece.bullet.deflected:not(.pushed) i { background: transparent; border: .06em solid #efffff; box-shadow: 0 0 0 .035em #226c7d; }
 .piece.bullet.pushed i::after {
   content: ''; position: absolute; right: 100%; top: -25%; width: .37em; height: 150%;
   background: linear-gradient(90deg,transparent,#ff3049); clip-path: polygon(0 45%,100% 0,100% 100%);
@@ -262,17 +260,40 @@ stage-controls .restart {
 .piece.socket:not(.active) i { background: #233451; }
 .piece.socket.active i { animation: chime .5s; }
 .drill-head {
-  width: 1.45em; height: 2.7em; left: 7.77em; top: .1em;
+  width: 1.45em; height: 2.7em;
   background: repeating-linear-gradient(-22deg,#bdd7e5 0 .27em,#325271 .29em .44em);
   clip-path: polygon(0 0,100% 0,50% 100%);
-  transition: translate .6s;
 }
-[data-drive="2"] .drill-head, [data-drive="3"] .drill-head, [data-drive="4"] .drill-head {
+.borer {
+  width: 3em; height: 1.45em;
+  filter: drop-shadow(0 .06em .02em #142943);
+  pointer-events: none;
+}
+.borer .drill-head {
+  left: .625em; top: -.625em; rotate: 90deg;
+  background-image: linear-gradient(90deg, #fff8, transparent 40%, #0c193c70),
+    repeating-linear-gradient(-22deg,#bdd7e5 0 .27em,#325271 .29em .44em);
+}
+.borer::after {
+  content: ''; position: absolute; inset: -4% 0 -4% 86%;
+  background: linear-gradient(#ffe49b, #d98a39 52%, #8e442e);
+  border: .07em solid #263957; border-radius: .1em;
+  box-shadow: inset 0 .11em #fff7, inset 0 -.16em #53334880;
+}
+.field .borer { right: 0; top: calc(50% - .725em); z-index: 2; }
+stage-view[inert] .borer { z-index: 11; }
+:is([data-drive="2"], [data-drive="3"], [data-drive="4"], .citadel) .drill-head {
   animation: drive .45s linear infinite;
 }
-[paused] .drill-head { animation-play-state: paused; }
-[data-drive="3"] .drill-head { translate: 0 .56em; }
-[data-drive="4"] .drill-head { translate: 0 1.6em; }
+[data-drive="3"] .borer, [data-drive="4"] .borer { translate: -.56em; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-drive="3"] .borer { transition: translate .6s; }
+  [data-drive="4"] .borer { animation: rattle .105s linear infinite; }
+}
+@keyframes rattle {
+  25% { transform: translate(-.04em, .085em) rotate(-2deg); }
+  75% { transform: translate(.04em, -.085em) rotate(2deg); }
+}
 @keyframes drive { to { background-position: 0 .48em; } }
 
 /* The same window, greeting and stance return in the warrior's memory. */
@@ -296,7 +317,7 @@ stage-controls .restart {
 }
 .prop.gem { top: 63%; width: 9em; height: 11em; filter: drop-shadow(0 .15em #193456); }
 .prop.banks, .prop.channels, .prop.chase, .prop.partition, .prop.branch,
-.prop.ricochet, .prop.chimes {
+.prop.lock-on, .prop.chimes {
   width: 8em;
   height: 3em;
   font-size: min(11vw, 18dvh);
@@ -433,7 +454,7 @@ stage-controls .restart {
 }
 /* Keep the diamond at hand height, attached to its recipient after each pass. */
 :is(.offeringkey, .upstream) .cast { justify-content: center; gap: 7em; }
-:is(.offeringkey, .upstream) .performer { animation: none; }
+:is(.offeringkey, .drain, .upstream) .performer { animation: none; }
 .performer > .jewel {
   font-size: var(--unit);
   width: 7em;
@@ -490,6 +511,8 @@ stage-controls .restart {
   inset: 6% 40% 8%; border: .8em solid #3c5378;
   background: repeating-linear-gradient(#29728a 0 2em, #90fbe9 2em 2.6em);
 }
+.drain .brook { left: 50%; translate: -50% 0; }
+.drain .cast { right: 0; width: 100%; justify-content: center; gap: 38%; }
 .drain .flow { animation: drain 2.6s ease-in-out both; }
 @keyframes drain { 0%, 12% { transform: none; } 100% { transform: scaleX(.04); opacity: 0; } }
 .upstream .flow { display: none; }
@@ -498,7 +521,7 @@ stage-controls .restart {
 .refill .earth { height: 74%; }
 .prop.blueprint { background: repeating-linear-gradient(0deg,#4c7597 0 2em,#537fa2 2em 2.12em); }
 .blueprint .motor {
-  inset: 12% 46% 12% 7%; border-radius: 2em;
+  inset: 12% 7% 12% 46%; border-radius: 2em;
   border: .8em solid #a9cad3; background: #314368; box-shadow: inset 0 0 0 .46em #162f4b;
 }
 .motor .slot, .motor .key-stone {
@@ -508,11 +531,8 @@ stage-controls .restart {
 .motor .slot { background: #0c1932; outline: 1em solid white; scale: 1.22; }
 .motor .key-stone { animation: fit 3.5s ease-in-out infinite; }
 @keyframes fit { 0%,25%,100% { translate: var(--key-start, -130%) 0; } 55%,80% { translate: 0; } }
-.blueprint .drill-head { font-size: 7em; left: 62%; top: 7%; rotate: -90deg; }
-/* The warrior's diagram points upstream. The city scenes keep their own orientation. */
-:is(.drill, .match) .blueprint .motor { inset: 12% 7% 12% 46%; }
-:is(.drill, .match) .blueprint .drill-head { left: 14.5%; top: calc(50% - 1.35em); rotate: 90deg; }
-.match .key-stone { --key-start: 120%; }
+.blueprint .drill-head { font-size: 7em; left: 14.5%; top: calc(50% - 1.35em); rotate: 90deg; }
+.blueprint .key-stone { --key-start: 120%; }
 .drill .machine { inset: 0 0 0 24%; }
 .drill .machine .drill-head { font-size: 5.4em; }
 .drill .mentor .mouth { background: var(--line); }
@@ -529,9 +549,6 @@ stage-controls .restart {
   25%, 80% { scale: .75 1.55; border-radius: 50%; }
   55% { scale: 1 .3; }
 }
-.driven .blueprint { top: 50%; scale: 1.46; }
-.driven .key-stone { animation: none; }
-.driven .drill-head { animation: drive .38s linear infinite; }
 .march .performer:last-child .actor { scale: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .upstream { --walk: 1.8s; }
@@ -552,12 +569,14 @@ stage-controls .restart {
 @keyframes walk-upstream { to { translate: 22vw 0; } }
 @keyframes look-upstream { to { translate: 9% 0; } }
 @keyframes depart { from { translate: -10% 0; } to { translate: 7% -6%; } }
+.portrait > .glass { inset: 0; border-radius: inherit; overflow: hidden; }
 .prop.portrait {
   width: 25em; height: 32em; left: 67%; top: 42%;
   border-radius: 50% 50% 3% 3%; border: 1em solid #785646;
   background: linear-gradient(145deg,#dece9d,#97765f); box-shadow: 0 2em #735547;
 }
-.portrait .actor { font-size: 16em; bottom: 10%; left: 15%; filter: sepia(.49); }
+.prop.portrait .actor { font-size: 16em; bottom: 10%; left: 15%; filter: sepia(.49); }
+.portrait .actor, .portrait .actor * { animation: none; }
 .memorial:has(.performer .mentor) .portrait { left: 50%; }
 .memorial .performer .mentor { animation: look-away 1s .6s both; }
 @keyframes look-away { to { scale: 1 1; rotate: 10deg; } }
@@ -592,7 +611,12 @@ stage-controls .restart {
 .prop.impact { top: 57%; width: 42em; height: 42em; border-radius: 50%; background: radial-gradient(#fffeaf,#ffe67488 45%,transparent 71%); }
 .squareturn .actor, .triangleturn .actor, .splinter .actor, .corners .actor, .smoke .actor { animation: change 1.9s both; }
 .squareturn .skin, .corners .skin, .smoke .skin { animation: grow-corners 1.9s both; }
-.corners .actor, .corners .skin { animation-delay: 1.32s; }
+.corners .cracks { animation: mend-crack 1.9s both; }
+.corners .actor, .corners .skin, .corners .cracks { animation-delay: 1.32s; }
+@keyframes mend-crack {
+  0%, 67% { opacity: 1; }
+  72%, 100% { opacity: 0; }
+}
 @keyframes change {
   0%, 14%, 27%, 40%, 50%, 58%, 64%, 71% { transform: rotate(0); }
   18% { transform: scale(1.18,.74); }
@@ -619,20 +643,91 @@ stage-controls .restart {
 .squareturn .eyes, .triangleturn .eyes { animation: glance 1.8s both; }
 @keyframes glance { 32%,60% { translate: 10% -38%; } }
 
+:is(.driven, .collapse) .skyline { opacity: .46; }
 .prop.citadel {
-  top: 46%; width: 26em; height: 39em;
+  font-size: min(1.25vw, 1.9dvh);
+  top: 50%; width: 26em; height: 28em;
+  --impact: .85s;
 }
-.citadel .drill-head { font-size: 8em; top: -25%; left: 28%; z-index: 1; animation: bore 1.8s both; }
-@keyframes bore { to { translate: 0 80%; } }
+.powerhouse {
+  inset: 0;
+  filter: drop-shadow(0 .75em #18263c) drop-shadow(0 1.2em .5em #13243b77);
+}
 .citadel .facade {
-  bottom: 0; width: 53%; height: 85%; border: .7em solid #233d60;
-  background: repeating-linear-gradient(#307796 0 2em,#a1fce5 2em 2.8em);
-  clip-path: polygon(0 26%,100% 0,85% 50%,100% 57%,76% 74%,100% 100%,0 100%);
-  transform-origin: left bottom;
-  animation: topple 1.7s .9s both;
+  bottom: 0; width: 50%; height: 88%;
+  background:
+    repeating-linear-gradient(90deg, #204563 0 .65em, transparent .65em 2.75em),
+    repeating-linear-gradient(#307796 0 1.55em, #99fff0 1.55em 2.65em);
+  border: solid #233d60; border-width: 1.4em 0 2em 1.6em;
+  box-shadow: inset .5em 0 #77bcc5, inset 0 1em #173652;
+  transform-origin: center bottom;
 }
-.citadel .facade:last-child { right: 0; scale: -1 1; transform-origin: center bottom; }
-@keyframes topple { to { transform: translate(-40%, 39%) rotate(-58deg); filter: brightness(.3); } }
+.citadel .facade + .facade { right: 0; scale: -1 1; }
+.facade::before {
+  content: ''; position: absolute; inset: -4.5em 0 100% 34%;
+  background: linear-gradient(#85d6da 0 12%, #264767 12% 35%, #467c98 35% 78%, #173652 78%);
+  clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%);
+}
+.facade::after {
+  content: ''; position: absolute; inset: auto 0 -2em -2.6em; height: 4em;
+  background: linear-gradient(#86bcc6 0 12%, #33597b 12% 65%, #233d60 65%);
+  border-radius: .6em 0 0;
+}
+.facade .stack {
+  left: -.85em; bottom: calc(100% + 1.4em); width: 4em; height: 8em;
+  background: linear-gradient(90deg,#ffffff55, transparent 40%, #19314d88),
+    repeating-linear-gradient(#c95941 0 2em, #ffe7b0 2em 4em);
+  border-block: .8em solid #263d5a;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+}
+.powerhouse .generator {
+  width: 12em; height: 12em; left: 7em; top: 8em;
+  border-radius: 50%; border: .75em solid #ffca65;
+  background: radial-gradient(#3085a7, #142945 70%);
+  box-shadow: 0 0 0 .7em #213453, 0 1em 0 .8em #13264299, inset 0 0 1em #59eade;
+}
+.generator::before {
+  content: ''; position: absolute; inset: 8% 20%;
+  background: linear-gradient(#fffde9, #ffdb63);
+  clip-path: polygon(56% 0, 98% 0, 61% 40%, 100% 40%, 12% 100%, 39% 56%, 0 56%);
+}
+.citadel .borer {
+  font-size: 6.5em; left: 100%; top: 55%;
+  translate: -38% -50%;
+}
+.citadel .sparks {
+  width: 17em; height: 17em; left: 100%; top: 55%; translate: -50% -50%;
+  background: radial-gradient(#fffde2 15%, #ffdc61 40%, #ff7626 68%);
+  clip-path: polygon(0 48%, 34% 39%, 11% 6%, 45% 28%, 53% 0, 61% 36%, 96% 9%,
+    70% 44%, 100% 53%, 68% 59%, 87% 90%, 54% 68%, 37% 100%, 35% 65%, 4% 78%, 25% 55%);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .driven .borer { animation: approach-plant var(--impact) linear, penetrate .45s var(--impact) ease-out forwards; }
+  .driven .powerhouse { animation: plant-impact .45s var(--impact); }
+  .driven .sparks { animation: strike-sparks .38s var(--impact); }
+  .collapse .facade { animation: topple 1.7s .12s both; }
+  .collapse .generator { animation: power-down 1.2s ease-in both; }
+  .collapse .borer { animation: bury-drill .85s ease-in both; }
+}
+@keyframes approach-plant {
+  from { translate: calc(50vw - 2em) -50%; }
+  to { translate: 0 -50%; }
+}
+@keyframes penetrate { from { translate: 0 -50%; } to { translate: -38% -50%; } }
+@keyframes plant-impact {
+  20% { translate: -1.1em .3em; rotate: -3deg; }
+  50% { translate: .4em -.3em; rotate: 1deg; }
+  75% { translate: -.25em 0; }
+}
+@keyframes strike-sparks {
+  from { opacity: 1; scale: .2; }
+  40% { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 1.3; }
+}
+@keyframes topple { to { transform: translate(-45%, 36%) rotate(-64deg); filter: brightness(.3); } }
+@keyframes power-down { to { translate: 0 105%; rotate: -60deg; filter: brightness(.24); } }
+@keyframes bury-drill { to { translate: -95% 55%; opacity: 0; } }
 .blackout .skyline i { animation: outage .5s calc(var(--n) * .13s) both; }
 .blackout .skyline i:nth-child(even) { animation-delay: calc(var(--n) * .075s); }
 @keyframes outage { to { background: #223751; filter: brightness(.6); } }
@@ -641,18 +736,69 @@ stage-controls .restart {
 .darkcity .shot { animation-delay: -2.5s; }
 @keyframes dusk { to { filter: brightness(.62) saturate(.62); } }
 .prop.ruinbase { top: 63%; width: 53%; height: 30%; background: #24314a; clip-path: polygon(0 100%,11% 52%,34% 72%,42% 16%,51% 58%,80% 34%,100% 100%); }
-.withdraw .doorway { left: 83%; }
-.withdraw .performer:nth-child(2) { animation: reach 2.6s both; }
-.withdraw .performer:last-child { animation: retreat-home 2.6s both; }
-@keyframes reach {
-  28% { translate: -65% -15%; }
-  52% { translate: 28% 0; }
-  87%,100% { translate: 255% -12%; opacity: 0; }
+story-panel.withdraw {
+  --unit: min(1vw, 1.8dvh);
+  --threshold: calc(50% + 24em);
+  --withdraw-time: 3.6s;
 }
-@keyframes retreat-home {
-  42% { translate: -67% 0; }
-  87%,100% { translate: 17% -13%; opacity: 0; }
+.withdraw .cast { width: 100%; }
+.withdraw .cast > .performer {
+  position: absolute; left: calc(50% - 38 * var(--unit)); bottom: var(--cast-bottom);
+  margin: 0; font-size: 16em;
 }
+/* Once their hands meet, move the pair together relative to the door sill. */
+.withdraw .family {
+  left: var(--threshold); margin-left: -15em; bottom: var(--cast-bottom);
+  width: 30em; height: 16em; transform-origin: center bottom;
+}
+.family .performer { position: absolute; bottom: 0; animation: none; }
+.family .performer:first-child { left: 0; margin: 0; }
+.family .performer:last-child { right: 0; font-size: 16em; }
+.withdraw .family .performer .actor { rotate: 0deg; }
+.family .parent .mouth { rotate: 180deg; }
+.family .parent::after {
+  content: ''; position: absolute; right: -20%; bottom: 26%;
+  width: 29%; height: 20%; background: var(--color);
+  border: .025em solid var(--line); border-radius: 50%;
+}
+.family .child .body::after { animation: wave .5s alternate 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .family { animation: pull-inside var(--withdraw-time) ease-in-out both; }
+  .family .performer:first-child { animation: approach-hero var(--withdraw-time) ease-in-out both; }
+  .family .performer:last-child { animation: catch-child var(--withdraw-time) ease-in-out both; }
+  .family .child .mouth { animation: lose-smile var(--withdraw-time) both; }
+  .withdraw .doorway { animation: lose-door var(--withdraw-time) ease-in both; }
+}
+@keyframes approach-hero {
+  0%,6% { translate: 55% 0; }
+  23%,100% { translate: 0; }
+}
+@keyframes catch-child {
+  0%,15% { translate: 84% 0; }
+  33%,100% { translate: 0; }
+}
+@keyframes lose-smile {
+  0%,33% { scale: 1; }
+  38%,100% { scale: 1 -1; }
+}
+@keyframes pull-inside {
+  0%,36% { translate: -26em 0; }
+  42% { translate: -27em 0; }
+  65% { translate: -4em 0; scale: .9; }
+  74% { translate: -3em -2em; scale: .62; opacity: 1; }
+  82%,100% { translate: -3em -4em; scale: .45; opacity: 0; }
+}
+@keyframes lose-door {
+  0%,88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .withdraw .family { translate: -3em -2em; scale: .62; animation: hide-family step-end both; }
+  .withdraw .doorway { animation: lose-door step-end both; }
+  .withdraw :is(.family, .doorway) { animation-duration: var(--withdraw-time) !important; }
+  .family .child .mouth { scale: 1 -1; }
+}
+@keyframes hide-family { 0% { opacity: 1; } 82%,100% { opacity: 0; } }
 .alone .performer:only-child { font-size: 13em; margin-right: 56%; }
 .alone .sky { filter: saturate(.65); }
 .alone .cast { padding-bottom: 12vh; }
@@ -660,11 +806,59 @@ stage-controls .restart {
 .offering .gift { top: auto; bottom: calc(7vh + 4em); }
 
 /* Sight and timing demonstrations play independently of the live board. */
-.chase .territory { left: 4.65em; top: 1.15em; scale: .58; }
-.chase .guard { left: 4.65em; bottom: .85em; animation: defend 4s ease-in-out infinite; }
-.chase .runner { left: 3.8em; top: 1.15em; animation: flee 4s infinite; }
-@keyframes defend { 44% { translate: -1.6em 0; } 80% { translate: 0; } }
-@keyframes flee { 12% { translate: 0; } 60%,100% { translate: -3.4em 0; } }
+.chase { --cycle: 4s; }
+.chase .territory, .chase .guard { left: 4.65em; top: 1.15em; }
+.chase .territory { scale: .64; }
+.chase .territory i { animation: boundary-alert var(--cycle) infinite; }
+.chase .guard { animation: defend var(--cycle) ease-in-out infinite; }
+.chase .soldier { left: .65em; top: 1.15em; animation: enter-and-flee var(--cycle) ease-in-out infinite; }
+.chase .soldier .mouth { scale: 1.3 -1.2; }
+.chase .soldier .cracks::before { left: 62%; width: .3em; height: .42em; }
+@media (prefers-reduced-motion: no-preference) {
+  .chase .soldier .cracks { animation: boundary-crack var(--cycle) infinite; }
+  .chase .soldier .mouth { animation: boundary-frown var(--cycle) infinite; }
+  .chase .soldier .eyes { animation: boundary-wince var(--cycle) infinite; }
+}
+@keyframes boundary-crack {
+  0%,45%,96%,100% { opacity: 0; }
+  46%,90% { opacity: 1; }
+}
+@keyframes boundary-frown {
+  0%,44%,96%,100% { scale: 1; }
+  46%,90% { scale: 1.3 -1.2; }
+}
+@keyframes boundary-wince {
+  0%,44%,90%,100% { scale: 1; }
+  46%,52% { scale: 1.15 .15; }
+  56%,70% { scale: 1.15; }
+}
+.chase::after {
+  content: ''; position: absolute; z-index: 5;
+  left: 3.6em; top: 1.45em; width: .75em; height: .75em;
+  background: radial-gradient(white 20%, #ffdf57 45%, #e86227 70%);
+  clip-path: polygon(50% 0, 60% 32%, 94% 8%, 72% 44%, 100% 58%, 66% 62%,
+    78% 100%, 48% 72%, 18% 98%, 30% 62%, 0 52%, 32% 40%, 12% 9%, 42% 30%);
+  animation: boundary-hit var(--cycle) infinite;
+}
+@keyframes boundary-alert {
+  0%,23%,60%,100% { background-color: #fffad530; border-color: #fff8cd; }
+  27%,56% { background-color: #ffad523b; border-color: #ffb64f; }
+}
+@keyframes enter-and-flee {
+  0%,6%,70%,100% { translate: 0; rotate: 0deg; }
+  34%,46% { translate: 2.35em; rotate: 0deg; }
+  50% { translate: 2.15em; rotate: -12deg; animation-timing-function: ease-out; }
+}
+@keyframes defend {
+  0%,32%,90%,100% { translate: 0; rotate: 0deg; }
+  39% { translate: .1em; rotate: 7deg; animation-timing-function: ease-in; }
+  46%,49% { translate: -.7em; rotate: -10deg; }
+  55%,70% { translate: -.7em; rotate: 0deg; }
+}
+@keyframes boundary-hit {
+  0%,45%,53%,100% { scale: 0; }
+  47%,49% { scale: 1; }
+}
 .partition .guard { left: .5em; bottom: .9em; animation: ram 3s infinite; }
 .partition .target { left: 6.5em; top: 1.1em; }
 .partition::before {
@@ -685,18 +879,36 @@ stage-controls .restart {
 .bar .piece.beam .laser { animation: brighten 3s steps(1) infinite; }
 @keyframes patrol-beam { from { rotate: -34deg; } to { rotate: 35deg; } }
 @keyframes brighten { 33%, 90% { background: white; box-shadow: 0 0 .13em #ed3b27; } }
-.branch .piece, .ricochet .piece { top: 1em; }
-.branch .bullet, .ricochet .bullet { animation: split-demo 3s linear infinite; }
+.branch .piece { top: 1em; }
+.branch .bullet { animation: split-demo 3s linear infinite; }
 .branch .bullet:nth-child(2) { --spread: -1.4em; }
 .branch .bullet:nth-child(4) { --spread: 1.4em; }
-@keyframes split-demo { 46% { translate: 3em 0; } to { translate: 7em var(--spread,0); } }
-.ricochet .mirror { left: 4em; }
-.ricochet .bullet { animation: turn-demo 3s linear infinite; }
-.ricochet .bullet i { animation: hollow 3s steps(1) infinite; }
-.ricochet .soldier { bottom: -.25em; left: 5.3em; animation: cross-demo 3s infinite; }
-@keyframes turn-demo { 50% { translate: 4em 0; } to { translate: 4em 2.35em; } }
-@keyframes hollow { 50% { background: transparent; border-color: #e0fffd; } }
-@keyframes cross-demo { 50% { translate: 0; } 90%,100% { translate: -2.5em 0; } }
+@keyframes split-demo { 33.333% { translate: 2.5em 0; } to { translate: 7em var(--spread,0); } }
+.lock-on { --angle: 0deg; --reach: 5.2em; }
+.lock-on .piece { left: .4em; top: .6em; }
+.lock-on .battlement { top: 1.6em; }
+.lock-on .soldier { left: 5.6em; top: .6em; z-index: 4; }
+.lock-on .target { left: 5.6em; scale: 1.65; z-index: 6; }
+@media (prefers-reduced-motion: no-preference) {
+  .lock-on .target, .lock-on .line { animation: mark-tile 3s step-end infinite; }
+  .lock-on .soldier { animation: sidestep 3s ease-in-out infinite; }
+  .lock-on .bullet { animation: sniper-shot 3s linear infinite; }
+}
+/* Lock for .4s, then fire along the original line at 6.9 tiles per second. */
+@keyframes mark-tile {
+  0%,33.333% { opacity: 0; }
+  20% { opacity: 1; }
+}
+@keyframes sidestep {
+  0%,25%,92%,100% { translate: 0; }
+  35%,75% { translate: 0 1.4em; }
+}
+@keyframes sniper-shot {
+  0%,33.333% { translate: 0; opacity: 0; }
+  34% { opacity: 1; }
+  67% { opacity: 1; }
+  70%,100% { translate: 7.59em; opacity: 0; }
+}
 .training .cast .performer:has(.hero) { left: 35%; font-size: 15em; margin: 0; animation: none; }
 .training .cast .performer:has(.guard) { left: 78%; }
 .training .practice .prompt { left: 29%; }
@@ -719,7 +931,6 @@ stage-controls .restart {
   .morning .cast, .tie .cast { padding-bottom: 25%; }
   .prop.volley { bottom: 20%; }
   .prop.well { bottom: 19%; }
-  .driven .blueprint { scale: 1.3; }
   .offering .gift { bottom: calc(16vh + 4em); }
   .training .practice, .training .cast { bottom: 34%; }
   .prop.banks { top: 55%; }
@@ -727,7 +938,7 @@ stage-controls .restart {
 }
 @media (prefers-reduced-motion: reduce) {
   .leave .performer:last-child, .partition .guard, .partition .fragile,
-  .spoke .bullet, .channels .bullet, .chase .runner, .branch .bullet, .ricochet .bullet {
+  .spoke .bullet, .channels .bullet, .branch .bullet {
     animation: none;
   }
   .leave .performer:last-child { scale: .6; }
@@ -735,11 +946,13 @@ stage-controls .restart {
   .channels .bullet { translate: 5em 1em; }
   .spoke .bullet { translate: 2.25em; }
   .branch .bullet { translate: 6em var(--spread,0); }
-  .ricochet .bullet { translate: 4em 1.1em; }
-  .chase .runner { translate: -3em; }
+  .lock-on .soldier { translate: 0 1.4em; }
+  .lock-on .bullet { translate: 5.2em; }
+  .chase .actor, .chase .territory i, .chase::after { animation: none; }
+  .chase .soldier { translate: 2.35em; }
+  .chase .guard { translate: -.7em; rotate: -10deg; }
   .partition .fragile { opacity: .6; rotate: 20deg; }
   .motor .key-stone { translate: var(--key-start, -120%) 0; }
-  .driven .key-stone { translate: 0; }
 }
 .piece.source.ring.warning::after {
   content: '';
@@ -837,12 +1050,12 @@ stage-controls .restart {
 .prop.train { animation-delay: -3.4s; }
 @media (prefers-reduced-motion: reduce) {
   story-panel *, story-panel *::before, story-panel *::after { animation-delay: 0s !important; }
+  story-panel.corners .skin, story-panel.corners .cracks { animation-delay: 1.32s !important; }
   story-panel .shot { animation: none; }
   .blackout .shot, .darkcity .shot { filter: brightness(.62); }
   .blackout .skyline i { background: #223751; }
-  .prop.train, .refill .flow, .bar .beam, .ricochet .bullet i, .pursuit .actor, .pursuit .target,
+  .prop.train, .refill .flow, .bar .beam, .pursuit .actor, .pursuit .target,
   .prop.banks .child, .volley .bullet { animation: none; }
-  .ricochet .bullet i { background: transparent; border-color: white; }
   .pursuit .soldier { translate: 4em -1.7em; }
   .volley .bullet { translate: -48vw 0; }
   .intercept .bullet { translate: -32vw 0; }
@@ -851,11 +1064,10 @@ stage-controls .restart {
     content: ''; position: absolute; inset: 44% -440%;
     rotate: 18deg; background: white; box-shadow: 0 0 .13em #ed3b27;
   }
-  .withdraw .performer:nth-child(2), .withdraw .performer:last-child { animation: none; }
-  .withdraw .performer:nth-child(2) { translate: 115% 0; }
   .morning .sleep .eyes { animation: none; }
-  .citadel .facade { animation: none; transform: rotate(-31deg) translateX(-8%); }
-  .citadel .drill-head { animation: none; translate: 0 65%; }
+  .collapse .facade { transform: translate(-26%, 24%) rotate(-42deg); filter: brightness(.4); }
+  .collapse .generator { translate: 0 98%; rotate: -45deg; filter: brightness(.35); }
+  .collapse .borer { display: none; }
 }
 .prop.portalpath {
   width: 5em;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createWorld } from '../js/levels.js'
+import { createWorld, stageOnRoute } from '../js/levels.js'
 import { scenes } from '../js/scenes.js'
 import { checkpoint, restoreCheckpoint, restoreWins } from '../js/save.js'
 import { endingFor } from '../js/forms.js'
@@ -13,17 +13,44 @@ test('the second departure follows a complete playable reunion', () => {
   assert.deepEqual(scenes(createWorld(4)), ['roll', 'vanish hero.surprise'])
   assert.deepEqual(panels(createWorld(7), true), ['reunion', 'offeringkey', 'recognition', 'drill', 'drain', 'match', 'upstream'])
   assert.deepEqual(panels(createWorld(8)), ['together'])
-  assert.deepEqual(panels(createWorld(9)), ['lane', 'wound', 'corners'])
 })
 
-test('the flashback survives an early departure and there is only one goodbye', () => {
-  for (const fate of [null, 'triangle']) {
-    const memory = scenes(createWorld(15, 0, fate))
-    assert.ok(memory.includes('morning young.sleep'))
-    assert.equal(memory.at(-1).includes('mentor'), !fate)
+test('the Outpost introduces the same young warrior seen at the memorial', () => {
+  assert.deepEqual(scenes(createWorld(9)), ['lane young.wave', 'wound young.fear', 'corners young.surprise'])
+  assert.ok(scenes(createWorld(15)).includes('warhit young.fear'))
+})
+
+test('the warrior’s form chooses one crossing between Aqueduct and Hilltop', () => {
+  for (const [fate, crossing] of [[null, 15], ['triangle', 13]]) {
+    const route = [12, 14, crossing, 16]
+    for (const [i, stage] of route.entries()) {
+      const w = createWorld(stage, 0, fate)
+      if (i > 0) assert.equal(stageOnRoute(w, -1), route[i - 1])
+      if (i + 1 < route.length) assert.equal(stageOnRoute(w, 1), route[i + 1])
+    }
+    const saved = checkpoint(crossing, 0, crossing, { warrior: fate })
+    assert.deepEqual(restoreCheckpoint(saved), saved)
+    const intro = scenes(createWorld(crossing, 0, fate))
+    if (fate) assert.deepEqual(intro, ['wheel hero.surprise', 'current hero'])
+    else {
+      assert.ok(intro.includes('morning young.sleep'))
+      assert.equal(intro.at(-1), 'memorial hero mentor.sad')
+    }
     assert.deepEqual(panels(createWorld(18, 0, fate), true), fate ? [] : ['farewell', 'leave'])
     assert.equal(createWorld(19, 0, fate).followers.length, 0)
   }
+})
+
+test('older checkpoints off the current route open the correct introduction', () => {
+  assert.deepEqual(restoreCheckpoint(checkpoint(13, 0, 13)), checkpoint(14))
+  const solo = { warrior: 'triangle', learned: ['F1', 'F2'] }
+  assert.deepEqual(restoreCheckpoint(checkpoint(15, 2, 15, solo)), checkpoint(13, 2, 0, solo))
+})
+
+test('Cartographer’s Tower teaches sniper targeting before play and reveals the map afterwards', () => {
+  const tower = createWorld(23)
+  assert.deepEqual(panels(tower), ['crosshairs'])
+  assert.deepEqual(panels(tower, true), ['map', 'route', 'socket'])
 })
 
 test('the drill destroys the city before the river returns, then the warrior’s fate shapes the welcome', () => {
