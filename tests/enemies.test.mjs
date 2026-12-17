@@ -4,7 +4,7 @@ import { createWorld } from '../js/levels.js'
 import { ability, CLICK, step, TICKS_PER_SECOND } from '../js/simulation.js'
 
 function arena(...objects) {
-  const w = createWorld(20, 2)
+  const w = createWorld(19, 2)
   w.y = 7
   w.objects = objects
   return w

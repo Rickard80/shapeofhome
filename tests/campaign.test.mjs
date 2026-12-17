@@ -21,21 +21,21 @@ function trace(w, path) {
 }
 
 const paths = [
-  'RRRRRR', 'UUURRURRRRR', 'DRRRDRUURRRR', 'RRRR', 'DRRRR', 'UUURRRRURDDDRRDR',
-  'LLLLLLDDLL', 'LLLLLDLLDDD', 'R!.R..!.RR', 'RRRRRRR',
+  'RRRRRR', 'UUURRURRRRR', 'DRRRDRUURRRR', 'RRRR', 'UUURRRRURDDDRRDR',
+  'LLLLLLLUULLL', 'LLLLLDLLDDD', 'R!.R..!.RR', 'RRRRRRR',
   'DDRDRDRRUUUUURUURURRDDDDRR', 'UUUUUURRRRRLDDLLLDDDUURRRRRRRR',
-  'RRRRRUURRRRUUUUR', 'RRR...UUURRUUURRRDDDRRRR', 'RRRRRR', 'RR.RRRDRURRRR',
+  'RRRRRUURRRRUUUUR', 'RRR...RRUUUUUURRRRRRRDDD', 'RRRRRR', 'RR.RRRDRURRRR',
   'RRRLLLDDDDRRRRRRRRRRUUUU', 'UUUUURRRRDDDDDRRRRRRRRRDU...UUUUUUR',
   'RURURRRRURRDDRRRRRR..D', 'UUUUUUUUDDDDDDDDRRRRRRRRRRRRUUUU..UUUU', 'RRR..RRDDRRRUUURR.UURRDDDRR',
   '...U...LDLLLL', 'UUUUUURDDRRDDRDDDRRUURRRRRUUU..UUUUR', 'UULLLLLUUUUUURRRRRRRRRUULLLL',
   'DDDDDDRRRRRUURUUUURRRR', 'URUUUUUUUUUDDDDDDDDDDRRRRRRRR.......RRRRRUUUUUULLLLLLUL.',
-  'RRRRUURRRRDRRRRRRDRR', 'LLLLLDLLDDD',
+  'RRRRUURRRRDRR....R.....RRRRDRR', 'LLLLLDLLDDD',
 ]
 test('all main crossings have a clean circle route, including both escorts', () => {
   assert.equal(paths.length, stageIds.length)
   const failures = []
   for (const [i, path] of paths.entries()) {
-    for (const damage of i < 9 ? [0] : [0, 2, 5]) {
+    for (const damage of i < 8 ? [0] : [0, 2, 5]) {
       const w = createWorld(i + 1, damage, damage ? 'triangle' : null)
       trace(w, path)
       if (!w.done || w.event || w.damage !== damage || needsRetry(w)) {
@@ -46,9 +46,40 @@ test('all main crossings have a clean circle route, including both escorts', () 
   assert.deepEqual(failures, [], JSON.stringify(failures))
 })
 
+test('a closing stone gate holds the whole party until it opens again', () => {
+  for (const x of [4, 5, 6]) {
+    const w = createWorld(15)
+    w.x = x
+    w.followers[0].x = x - 1
+    w.followers.push({ x: x - 2, y: w.y, role: 'child' })
+    const positions = () => [w.x, ...w.followers.map(f => f.x)]
+    ticks(w, CLICK)
+    assert.ok(w.objects.find(o => o.kind === 'gate' && o.x === 4).active)
+    ability(w)
+    assert.ok(!w.cooldown && !w.move)
+    ticks(w, 4 * CLICK, right)
+    assert.deepEqual(positions(), [x, x - 1, x - 2])
+    ticks(w, x === 6 ? 2 * CLICK : CLICK, right)
+    assert.deepEqual(positions(), [x + 1, x, x - 1])
+  }
+})
+
+test('a follower caught mid-stride stops the hero too', () => {
+  const w = createWorld(15)
+  w.x = 5
+  w.followers[0].x = 4
+  ticks(w, CLICK - 3)
+  ticks(w, 3, right)
+  const positions = [w.x, w.followers[0].x]
+  ticks(w, CLICK, right)
+  assert.deepEqual([w.x, w.followers[0].x], positions)
+  ticks(w, 3 * CLICK + CLICK - 3)
+  assert.deepEqual([w.x, w.followers[0].x], [6, 5])
+})
+
 test('the four narrow rooms require their matching power', () => {
   for (const [stage, damage, route] of [
-    [9, 0, paths[8]], ['F1', 2, 'R!U!DRRRRR'], ['F2', 2, 'R!RRRRR'], ['S1', 5, 'R!..RRRRR'],
+    [8, 0, paths[7]], ['F1', 2, 'R!U!DRRRRR'], ['F2', 2, 'R!RRRRR'], ['S1', 5, 'R!..RRRRR'],
   ]) {
     const walking = createWorld(stage, damage)
     ticks(walking, CLICK * 16, right)
@@ -61,7 +92,7 @@ test('the four narrow rooms require their matching power', () => {
 
 test('a shot hitting either party member spends one protection, even on a double hit', () => {
   for (const [targets, event] of [[[2], 'intercept'], [[1], 'struck'], [[2, 1], 'intercept']]) {
-    const w = createWorld(10)
+    const w = createWorld(9)
     ticks(w, CLICK, right)
     w.shots = targets.map(x => ({ x, y: w.y, vx: 0, vy: .01, age: 0 }))
     step(w)
@@ -81,7 +112,12 @@ test('a shot hitting either party member spends one protection, even on a double
 })
 
 test('a portal can be revisited and keeps each pair separate for shots and walkers', () => {
-  const w = createWorld(5)
+  const w = createWorld(4)
+  w.height = 4
+  w.y = 2
+  w.objects = [[2, 1, 0], [4, 1, 0], [2, 3, 1], [8, 3, 1]].map(
+    ([x, y, a], id) => ({ kind: 'portal', x, y, a, id })
+  )
   trace(w, 'URR')
   assert.deepEqual([w.x,w.y], [4,1])
   trace(w, 'RL')
@@ -93,14 +129,45 @@ test('a portal can be revisited and keeps each pair separate for shots and walke
   assert.deepEqual([w.x,w.y], [8,3])
 })
 
+test('a shot hits a traveller standing on either end of a portal link', () => {
+  for (const route of ['RU', 'RULR']) {
+    const w = createWorld(14, 0, 'triangle')
+    trace(w, route)
+    const { x, y } = w
+    assert.deepEqual([x, y], route === 'RU' ? [6, 1] : [2, 2])
+    w.shots = [{ x, y: y - 0.51, vx: 0, vy: 0.04, age: 0 }]
+    step(w)
+    assert.equal(w.damage, 1)
+    assert.equal(w.shots.length, 0)
+    assert.deepEqual([w.x, w.y], [x, y])
+  }
+})
+
+test('portal contact protects neither the warrior nor the hero from an approaching enemy', () => {
+  const party = createWorld(14)
+  trace(party, 'RUR')
+  assert.deepEqual([party.followers[0].x, party.followers[0].y], [6, 1])
+  party.shots = [{ x: 6, y: 0.49, vx: 0, vy: 0.04, age: 0 }]
+  step(party)
+  assert.equal(party.event, 'struck')
+  assert.equal(party.shots.length, 0)
+
+  const solo = createWorld(14, 0, 'triangle')
+  trace(solo, 'RU')
+  solo.objects.push({ kind: 'sleeper', x: 5, y: 1 })
+  ticks(solo, CLICK * 2)
+  assert.equal(solo.damage, 1)
+  assert.deepEqual([solo.x, solo.y], [6, 1])
+})
+
 test('inspection isolates the portal shot and late starts catch the last traveller', () => {
-  const original = createWorld(15)
+  const original = createWorld(14)
   const demo = inspectEnemy(original, 0)
   for (let i = 0; i < 184; i++) stepInspection(demo)
   assert.equal(demo.world.shots[0].x, 6)
-  assert.deepEqual(original, createWorld(15))
+  assert.deepEqual(original, createWorld(14))
   for (const wait of [192, 228, 240, 300]) {
-    const w = createWorld(15)
+    const w = createWorld(14)
     ticks(w, wait)
     trace(w, 'RRRRRR')
     if (wait === 192) assert.equal(w.event, 'struck')
@@ -109,7 +176,7 @@ test('inspection isolates the portal shot and late starts catch the last travell
 })
 
 test('flying across a plate does not press it, and followers alone cannot either', () => {
-  const w = createWorld(10)
+  const w = createWorld(9)
   const plate = { kind: 'plate', x: 2, y: 4 }
   w.objects = [plate]
   ability(w)
@@ -121,45 +188,103 @@ test('flying across a plate does not press it, and followers alone cannot either
   assert.ok(!plate.active)
 })
 
-test('the patrol catches a trailing child before the hero, and the retry restores them together', () => {
-  for (const [wait, caught] of [[35, 'follower'], [52, 'player']]) {
-    const w = createWorld(7)
+test('The Way Back has one moving portal, with a safe crossing for both travellers', () => {
+  const w = createWorld(6)
+  const portals = w.objects.filter(o => o.kind === 'portal')
+  assert.equal(portals.length, 2)
+  const portal = portals.find(o => o.sweep)
+  const landing = portals.find(o => !o.sweep)
+  assert.equal(portal.a, landing.a)
+  assert.deepEqual([landing.x, landing.y], [9, 1])
+  assert.equal(w.objects.filter(o => o.kind === 'wind').length, 1)
+  trace(w, 'LLLLLLL')
+  assert.deepEqual([w.x, w.y, w.followers[0].x], [3, 3, 4])
+  assert.ok(portal.y > portal.homeY)
+  trace(w, 'R')
+  assert.equal(w.x, 4)
+  trace(w, 'LUULLL')
+  assert.ok(w.done)
+})
+
+test('catching the hero or the trailing child only costs time on The Way Back', () => {
+  for (const [wait, caught] of [[12, 'child'], [24, 'hero']]) {
+    const w = createWorld(6)
+    const portal = w.objects.find(o => o.kind === 'portal' && o.sweep)
     ticks(w, wait)
-    trace(w, paths[6])
-    assert.equal(w.patrolHit, caught)
-    assert.equal(w.damage, 0)
-    assert.equal(needsRetry(w), true)
-    const retry = createWorld(w.stage, w.damage)
-    assert.deepEqual(retry.followers, [{ x: retry.x, y: retry.y, role: 'child' }])
-    trace(retry, paths[6])
-    assert.ok(retry.done)
+    ticks(w, 81 - wait, left)
+    const child = w.followers[0]
+    assert.ok(Math.abs((caught === 'hero' ? w : child).x - portal.x) < .3)
+    const before = portal.y
+    step(w, left)
+    assert.deepEqual([w.x, w.y, child.x, child.y], [9, 1, 9, 1])
+    assert.equal(w.move, null)
+    assert.equal(w.effects.at(-1).kind, 'warp')
+    assert.ok(!w.damage && !w.event && !needsRetry(w))
+    assert.ok(portal.y > before)
+    trace(w, 'LRU')
+    assert.deepEqual([w.x, w.y], [9, 1])
+    trace(w, 'D')
+    assert.deepEqual([w.x, w.y], [9, 2])
+    trace(w, 'UU')
+    assert.deepEqual([w.x, w.y], [9, 3])
+    trace(w, 'LLLLLLUULLL')
+    assert.ok(w.done)
   }
+})
+
+test('Watermill arrows carry the hero forward and block reverse entry', () => {
+  const w = createWorld(13)
+  trace(w, 'RRRUUUU')
+  assert.deepEqual([w.x, w.y], [3, 7])
+  trace(w, 'R')
+  assert.deepEqual([w.x, w.y], [4, 7])
+})
+
+test('walking into pits and stationary enemies hurts and returns to the last safe tile', () => {
+  for (const kind of ['hole', 'sentinel', 'spinner', 'beam']) {
+    const w = createWorld(10, 0, 'triangle')
+    w.objects = [{ kind, x: 1, y: 4, a: 0, b: -1, id: 0 }]
+    trace(w, 'RR')
+    assert.deepEqual([w.x, w.y, w.damage, w.move], [0, 4, 1, null])
+    ability(w)
+    ticks(w, CLICK)
+    assert.deepEqual([w.x, w.y, w.damage], [3, 4, 1])
+  }
+})
+
+test('the warrior protects the hero from a pit and early rivers are harmless barriers', () => {
+  const w = createWorld(10)
+  trace(w, 'RRR')
+  assert.deepEqual([w.x, w.y, w.damage, w.event], [2, 4, 0, 'intercept'])
+  const stream = createWorld(5)
+  trace(stream, 'RRRR')
+  assert.deepEqual([stream.x, stream.y, stream.damage], [2, 5, 0])
 })
 
 test('the Quarry lock has the documented early and late limits', () => {
   for (const wait of [0, 35, 36, 37, 58, 59]) {
-    const w = createWorld(22)
+    const w = createWorld(21)
     ticks(w, wait)
     trace(w, 'U...LDLLLL')
     assert.equal(w.done && !w.damage, wait < 59)
   }
 })
 
-test('the last wound takes priority over reaching the exit and a change suspends it', () => {
+test('a final wound or a transformation prevents a simultaneous stage clear', () => {
   for (const damage of [1, 4, 8]) {
-    const w = createWorld(10, damage, 'triangle')
+    const w = createWorld(9, damage, 'triangle')
     Object.assign(w, w.exit)
     w.triangleHits = damage >= 5 ? 3 : 0
     w.shots = [{ x: w.x, y: w.y, vx: 0, vy: .01, age: 0 }]
     step(w)
     assert.equal(needsRetry(w), damage >= 5)
-    assert.equal(w.done, damage < 5)
+    assert.equal(w.done, false)
     assert.equal(w.event, damage === 1 ? 'square' : damage === 4 ? 'triangle' : undefined)
   }
 })
 
 test('the Heart requires the socket and every control even if a threat has gone', () => {
-  const w = createWorld(26, 5, 'triangle')
+  const w = createWorld(25, 5, 'triangle')
   w.objects = w.objects.filter(obj => obj.kind !== 'spinner')
   Object.assign(w, w.exit)
   step(w)
@@ -182,7 +307,7 @@ test('the Heart requires the socket and every control even if a threat has gone'
 
 test('a mid-stride hit drops the crate and clears a charging or parrying action', () => {
   for (const damage of [4, 5]) {
-    const w = createWorld(20, damage)
+    const w = createWorld(19, damage)
     const crate = { kind: 'crate', x: w.x + 1, y: w.y }
     w.objects = [crate]
     ability(w)
@@ -202,25 +327,25 @@ test('a mid-stride hit drops the crate and clears a charging or parrying action'
 })
 
 test('the three Stepping Stones solutions work with the current party and shot cadence', () => {
-  const circle = createWorld(11)
+  const circle = createWorld(10)
   trace(circle, 'RR!.UR.')
   ability(circle)
   ticks(circle, CLICK)
   trace(circle, 'RD')
   assert.ok(circle.done && !circle.damage && !circle.warrior)
-  const square = createWorld(11, 2, 'triangle')
+  const square = createWorld(10, 2, 'triangle')
   trace(square, 'DR!RRRRUUD')
   square.facing = right
   trace(square, '!RRRRR')
   assert.ok(square.done && square.damage === 2)
   assert.equal(square.objects.filter(o => o.kind === 'bridge').length, 2)
-  const triangle = createWorld(11, 5, 'triangle')
+  const triangle = createWorld(10, 5, 'triangle')
   trace(triangle, 'DDDDRRRRUUUUURUUURRRRRDDDD')
   assert.ok(triangle.done && triangle.damage === 5)
 })
 
 test('Orchard, Garden and Shrine use the same bell and drawbridge rule', () => {
-  for (const stage of [3, 9, 12]) {
+  for (const stage of [3, 8, 11]) {
     const w = createWorld(stage)
     const bridge = w.objects.find(obj => obj.kind === 'drawbridge')
     assert.ok(w.route.length > 0)
@@ -234,7 +359,7 @@ test('Orchard, Garden and Shrine use the same bell and drawbridge rule', () => {
 })
 
 test('shrine bells reject the wrong order and a flyover', () => {
-  const w = createWorld(12)
+  const w = createWorld(11)
   Object.assign(w, { x: 2, y: 6 })
   step(w)
   assert.equal(w.next, 0)
@@ -248,28 +373,48 @@ test('shrine bells reject the wrong order and a flyover', () => {
   assert.ok(w.objects.some(obj => obj.kind === 'drawbridge'))
 })
 
-test('the first rescue and return transfer the party, then the warrior takes over', () => {
-  const stream = createWorld(6)
+test('the child giggles once on the first adjacent step, including diagonals, before rescue', () => {
+  for (const [x, y, approach, retreat, rescue] of [
+    [3, 2, 'R', 'L', 'UR'],
+    [5, 3, 'U', 'D', 'U'],
+  ]) {
+    const w = createWorld(5)
+    Object.assign(w, { x, y })
+    assert.equal(w.childGiggleTick, undefined)
+    trace(w, approach)
+    const first = w.tick
+    assert.equal(w.childGiggleTick, first)
+    assert.equal(w.followers.length, 0)
+    trace(w, retreat + approach)
+    assert.equal(w.childGiggleTick, first)
+    trace(w, rescue)
+    assert.equal(w.followers[0].role, 'child')
+    assert.equal(w.childGiggleTick, first)
+  }
+})
+
+test('the child follows through the orchard and village, then the warrior takes over', () => {
+  const stream = createWorld(5)
   trace(stream, 'UUURRRRUR')
   assert.equal(stream.followers[0].role, 'child')
   assert.equal(stream.next, 1)
   trace(stream, 'D')
   assert.deepEqual(stream.followers[0], { x: 5, y: 1, role: 'child' })
-  const w = createWorld(7)
-  trace(w, 'LLLLLLDD')
-  assert.deepEqual(w.followers[0], { x: 2, y: 1, role: 'child' })
-  assert.equal(createWorld(8).followers[0].role, 'child')
-  assert.equal(createWorld(9).followers[0].role, 'mentor')
-  assert.equal(createWorld(16, 1, 'triangle').followers.length, 0)
+  const w = createWorld(6)
+  trace(w, 'LLLLLLLUU')
+  assert.deepEqual(w.followers[0], { x: 3, y: 2, role: 'child' })
+  assert.equal(createWorld(7).followers[0].role, 'child')
+  assert.equal(createWorld(8).followers[0].role, 'mentor')
+  assert.equal(createWorld(15, 1, 'triangle').followers.length, 0)
 })
 
 test('each main stage has one stable id and exactly two endpoints per portal link', () => {
-  assert.equal(new Set(stageIds).size, 28)
+  assert.equal(new Set(stageIds).size, 27)
   const removed = new Set(['pulse', 'plant', 'crumble', 'shepherd', 'curtain', 'bomb', 'bounce', 'returning'])
   for (const [i,id] of stageIds.entries()) {
     const w = createWorld(i + 1)
     assert.equal(w.id, id)
-    assert.equal(w.act, i < 8 ? 1 : i < 19 ? 2 : 3)
+    assert.equal(w.act, i < 7 ? 1 : i < 18 ? 2 : 3)
     for (const obj of w.objects) {
       assert.ok(!removed.has(obj.kind))
       if (obj.kind === 'portal') {

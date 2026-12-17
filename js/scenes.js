@@ -6,7 +6,6 @@ const introductions = {
   village: ['welcome gardener.wave hero.wave elder', 'worry hero.surprise parent.sad'],
   orchard: ['missing hero.sad parent.sad'],
   rabbit: ['roll', 'vanish hero.surprise'],
-  wells: ['pairs hero'],
   stream: ['trinket child.surprise'],
   'way-back': ['orchardpath hero child.wave'],
   again: ['welcome child.wave hero.wave elder'],
@@ -37,7 +36,7 @@ const interludes = {
   stream: ['rescue hero.wave child.wave'],
   again: [
     'reunion hero.wave child.wave parent', 'offeringkey child mentor.surprise', 'recognition hero mentor.fear',
-    'drain hero.sad mentor.sad', 'match hero mentor', 'upstream hero.wave mentor',
+    'drill hero.surprise mentor', 'drain hero.sad mentor.sad', 'match hero mentor', 'upstream hero mentor',
   ],
   hilltop: ['panorama'],
   tower: ['map hero', 'route hero.surprise', 'socket hero'],

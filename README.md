@@ -4,7 +4,7 @@
 
 A child goes missing. A little yellow circle ties on a red scarf and sets out from the village. The trail leads through orchards and over waterfalls, all the way to a city of machines.
 
-*The Shape of Home* is a wordless puzzle adventure told across three acts and 28 stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
+*The Shape of Home* is a wordless puzzle adventure told across three acts and 27 stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
 
 ## Play locally
 
@@ -24,16 +24,21 @@ Open [The Shape of Home](http://127.0.0.1:8419/) to start the journey. The [play
 | Move during play | Arrow keys or WASD | Directional pad |
 | Use your shape’s power | Shift | 💨 Dash, ✋ Force or 💥 Shatter |
 | Inspect while paused | Esc closes the demonstration | Select an enemy or emitter, then tap again or tap the field |
-| Advance a panel | Space or Enter | Tap the panel or next arrow |
+| Previous panel | ← or A | — |
+| Next panel | →, D, Space or Enter | Tap the panel or next arrow |
 | Skip a stage introduction | Esc | Skip button when shown |
 
 Each crossing starts paused. Look for the glowing ring, then resume to move. The ring marks the next objective. Pause as often as you like. Movement and power inputs during pause are ignored.
+
+While paused, every enemy has a dashed ring. Hover to highlight one or select it to keep the highlight and dim other enemy types. During play, a stone gate that closes on anyone in the party stops everyone until it opens again. Standing on a portal offers no protection from enemies or shots.
+
+Ground arrows carry you forward and block the way back. Early rivers are safe barriers. In dangerous stages, walking into a dark pit or a stationary enemy costs a hit and returns you to the last safe tile.
 
 - **Dash** becomes available in the Warrior’s Garden. Face a gap and leap up to three tiles. Your companion lands with you.
 - **Force** lets a square grab an adjacent crate. Push, pull or sidestep with it, then use Force again to let go. Facing a shot and using Force sends it back.
 - **Shatter** lets a triangle break fragile walls, crates and threats. Keep moving during the charge and face the target at release.
 
-A change of shape pauses your crossing for a demonstration and a short playable lesson. There are two rooms for Force and one for Shatter. The circular arrow in a lesson restarts that room. Completing the lesson restores the paused crossing. After a reload, you’ll return to the saved stage entrance instead.
+A change of shape pauses your crossing for a demonstration and a short playable lesson. There are two rooms for Force and one for Shatter. The circular arrow in a lesson restarts that room. After the lessons, you restart the stage paused at its entrance with your new shape. If the old warrior transforms, you restart alone after his cutscene.
 
 The grey pictures at the top left of the title screen hint at possible endings. Each picture fades into colour the first time you reach that ending. Its number shows how often you’ve reached it.
 
@@ -41,7 +46,7 @@ Progress is saved in this browser. Continue resumes the current stage with your 
 
 ## Design and verification
 
-The [game design document](GAME_DESIGN.md) covers the three acts, puzzles and endings, including spoilers. Run `npm test` with Node.js 18 or later to replay the campaign routes and check powers, party state, timing, cutscene branches and save migration.
+The [game design document](GAME_DESIGN.md) covers the three acts, puzzles and endings, including spoilers. Run `npm test` with Node.js 18 or later to replay the campaign routes and check powers, party state, timing, cutscene branches and checkpoint restoration.
 
 ## How it was made
 

@@ -3,6 +3,7 @@ story-panel {
   display: grid;
   place-items: center;
   --unit: min(1vw, 1.8dvh);
+  --cast-bottom: 7vh;
 }
 story-panel .shot {
   position: absolute;
@@ -74,7 +75,7 @@ story-panel nav .current {
   display: flex;
   justify-content: space-evenly;
   align-items: flex-end;
-  padding-bottom: 7vh;
+  padding-bottom: var(--cast-bottom);
 }
 .performer {
   position: relative;
@@ -203,9 +204,13 @@ story-panel nav .current {
   width: 52%;
   height: 38%;
 }
-.rescue .brook {
-  left: 34%;
-  width: 34%;
+.riverside .brook {
+  left: 77%;
+  width: 26%;
+}
+.riverside .cast {
+  right: 21%;
+  width: min(79vw, 95em);
 }
 /* The exposed bank follows the same bends as the water. */
 .brook::before,
@@ -334,6 +339,50 @@ story-panel nav .current {
 }
 .trinket .gem {
   left: 65%;
+  animation: none;
+}
+.trinket .cast {
+  inset: 26% calc(35% + 7em) 0 0;
+  width: auto;
+  padding: 0;
+  align-items: center;
+  justify-content: flex-end;
+}
+.trinket .performer:only-child {
+  margin: 0;
+  animation: none;
+}
+.trinket .face {
+  translate: 10% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trinket .performer:only-child {
+    --stop: 1.2s;
+    animation: approach-diamond var(--stop) ease-out both;
+  }
+  .trinket .child {
+    animation: skip-step .2s ease-in-out 6, catch-balance .28s var(--stop) ease-out;
+  }
+  .trinket .shoe { animation: portal-stride .4s linear 3; }
+  .trinket .shoe.other { animation-delay: -.2s; }
+  .trinket .mouth { animation: lose-smile .12s var(--stop) ease-out backwards; }
+  .trinket .eyes { animation: widen-eyes .12s var(--stop) ease-out backwards; }
+}
+@keyframes approach-diamond {
+  from { left: calc(-100% + .55em); rotate: 9deg; }
+  82% { rotate: 6deg; }
+  to { left: 0; rotate: 0deg; }
+}
+@keyframes catch-balance {
+  30% { transform: scale(1.06, .9) rotate(-5deg); }
+  65% { transform: scale(.96, 1.05); }
+}
+@keyframes lose-smile {
+  from { left: 37%; width: 26%; height: 14%; border-radius: 0 0 1em 1em; background: transparent; }
+}
+@keyframes widen-eyes {
+  from { scale: 1; }
+  to { scale: 1.2; }
 }
 .prop.stones {
   width: 55%;
@@ -797,15 +846,13 @@ kbd {
 @media (max-aspect-ratio: 1) {
   story-panel {
     --unit: 1.33vw;
+    --cast-bottom: 20vh;
   }
   story-panel.together {
     --unit: 1.1vw;
   }
   .performer {
     font-size: 16em;
-  }
-  .cast {
-    padding-bottom: 20vh;
   }
   .prop {
     max-width: 100%;
@@ -849,8 +896,8 @@ kbd {
   .shot {
     inset: 14% 0;
   }
-  .cast {
-    padding-bottom: 16vh;
+  story-panel {
+    --cast-bottom: 16vh;
   }
   .performer:only-child {
     font-size: 26em;
@@ -1056,10 +1103,6 @@ story-panel.training {
 }
 
 /* The warrior joins the traveller on the bank, then leads them back to the city. */
-.company .brook {
-  left: 64%;
-  width: 42%;
-}
 .company .cast {
   translate: -6% 0;
   padding-bottom: 12vh;

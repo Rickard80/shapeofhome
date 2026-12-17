@@ -61,6 +61,12 @@ const keys = new Map([
   ['KeyW', 3],
 ])
 const frameTime = 1000 / TICKS_PER_SECOND
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+function logStage(world) {
+  if (isLocal) {
+    console.log(`Stage ${world.stage} · ${world.name} (${world.id})`)
+  }
+}
 // Allow 1 ms for rounded frame timestamps. Still deduct a full tick to avoid drift.
 const tickThreshold = frameTime - 1
 
@@ -200,7 +206,6 @@ class HomeJourney extends HTMLElement {
   start(record) {
     this.inspection = null
     history.replaceState(null, '', '#journey')
-    if (!record.pending || record.id !== this.record?.id) this.suspended = null
     this.record = record
     this.world = createWorld(record.stage, record.damage, record.warrior)
     this.paused = true
@@ -208,12 +213,46 @@ class HomeJourney extends HTMLElement {
     this.buffer = null
     this.impactUntil = 0
     this.view = null
-    if (record.pending) this.openLesson(record.pending, record.lessonSeen === record.pending)
-    else if (record.seen === record.stage || !scenes(this.world).length) this.play()
+    if (record.pending) return this.openLesson(record.pending, record.lessonSeen === record.pending)
+    logStage(this.world)
+    if (record.seen === record.stage || !scenes(this.world).length) this.play()
     else {
       this.store(record)
       this.showScene(false, 0)
     }
+  }
+
+  showScreen(screen) {
+    this.main.replaceChildren(screen)
+    if (!isLocal) return
+    const { stage, name } = this.world
+    const title = document.createElement('button')
+    title.className = 'local-title'
+    title.disabled = stage === 1
+    if (!title.disabled) title.title = 'Go to previous stage'
+    title.textContent = `${stage} · ${name}`
+    if (screen.scene) {
+      const scene = screen.scene
+      title.textContent += ` · ${scene[0].toUpperCase()}${scene.slice(1)} (${this.page + 1}/${scenes(this.world, this.after).length})`
+    }
+    this.main.append(title)
+  }
+
+  previousStage() {
+    const { stage, lesson, damage, warrior, id } = this.world
+    if (!isLocal || stage === 1) return
+    if (lesson) {
+      // The first lesson follows the campaign stage that triggered the change.
+      const pending = id === 'F2' ? 'F1' : null
+      this.start({ ...this.record, pending, lessonSeen: null })
+      return
+    }
+    // The garden requires Dash, and the square warrior leaves at City Gates.
+    if (id === 'outpost') return this.start(checkpoint(stage - 1))
+    this.start(checkpoint(stage - 1, damage, 0, {
+      warrior: id === 'survey' && warrior === 'square' ? null : warrior,
+      learned: this.record?.learned,
+    }))
   }
 
   showScene(isAfter, index) {
@@ -227,16 +266,15 @@ class HomeJourney extends HTMLElement {
     this.after = isAfter
     this.page = index
     this.story.configure(this.world, isAfter, index)
-    this.main.replaceChildren(this.story)
+    this.showScreen(this.story)
   }
 
   advance() {
     const w = this.world
     if (this.page + 1 < scenes(w, this.after).length) this.showScene(this.after, this.page + 1)
     else if (w.event) {
-      w.event = null
       if (this.record.pending) this.openLesson(this.record.pending, true)
-      else this.restoreCrossing()
+      else this.start(this.record)
     } else if (this.after) this.nextStage()
     else this.play()
   }
@@ -247,25 +285,16 @@ class HomeJourney extends HTMLElement {
     this.freeze()
     this.view = document.createElement('stage-view')
     this.view.configure(this.world)
-    this.main.replaceChildren(this.view)
+    this.showScreen(this.view)
     if (this.world.lesson) this.store({ ...this.record, lessonSeen: this.world.id })
     else this.store({ ...this.record, seen: this.world.stage })
   }
 
   openLesson(room, demonstrated) {
-    // Keep references (including a moving party, shots and timers) intact.
-    // After a reload the suspended world is a fresh campaign entrance.
-    this.suspended ??= this.world
     this.world = createWorld(room, this.record.damage)
+    logStage(this.world)
     if (demonstrated) this.play()
     else this.showScene(false, 0)
-  }
-
-  restoreCrossing() {
-    this.world = this.suspended ?? this.world
-    this.suspended = null
-    this.play()
-    if (this.world.done) this.resolveStage()
   }
 
   finishLesson() {
@@ -273,7 +302,7 @@ class HomeJourney extends HTMLElement {
     const learned = [...new Set([...this.record.learned, room])]
     this.store({ ...this.record, learned, pending: room === 'F1' ? 'F2' : null, lessonSeen: null })
     if (room === 'F1') this.openLesson('F2', false)
-    else this.restoreCrossing()
+    else this.start(this.record)
   }
 
   async resolveStage() {
@@ -315,11 +344,10 @@ class HomeJourney extends HTMLElement {
   }
 
   async retryStage() {
-    const { stage, damage, patrolHit, lesson } = this.world
+    const { stage, damage, lesson } = this.world
     const previous = this.view
     this.freeze()
-    if (patrolHit) this.music.cue('hit')
-    await previous.transitionRetry('close', patrolHit ? '.' + patrolHit : '.player')
+    await previous.transitionRetry('close', '.player')
     if (this.view !== previous) return
     if (lesson) this.openLesson(stage, true)
     else this.start({ ...this.record, damage })
@@ -362,6 +390,7 @@ class HomeJourney extends HTMLElement {
       this.confirm.returnValue = ''
       this.confirm.showModal()
     }
+    if (cls.contains('local-title')) return this.previousStage()
     if (cls.contains('next')) this.advance()
     if (cls.contains('skip')) this.play()
     if (cls.contains('home')) this.showTitle()
@@ -394,6 +423,14 @@ class HomeJourney extends HTMLElement {
     e.preventDefault()
     if (e.repeat || this.view?.inert) return
     this.music.enable()
+    if (this.story && (code === 'ArrowLeft' || code === 'KeyA')) {
+      if (this.page > 0) this.showScene(this.after, this.page - 1)
+      return
+    }
+    if (this.story && (code === 'ArrowRight' || code === 'KeyD')) {
+      this.advance()
+      return
+    }
     if (!this.view) {
       if (this.story && !this.after && code === 'Escape') this.play()
       if (code === 'Enter' || code === 'Space') {
@@ -470,6 +507,7 @@ class HomeJourney extends HTMLElement {
   }
 
   cues() {
+    if (this.world.childGiggleTick === this.world.tick) this.music.giggle()
     if (this.world.theme === 'village') {
       for (const obj of this.world.objects) {
         if (obj.giggleTick === this.world.tick) this.music.giggle()

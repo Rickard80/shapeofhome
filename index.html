@@ -5,30 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Home is waiting. For anyone who’s ever come back a little different and wondered if they still belong."
+      content="Home, sweet home. A game for anyone who’s ever came back wondering if they still belong."
     />
+    <style>
+      #local-server {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: linear-gradient(#74cde1, #ffefbf 54%, #ffdb9d);
+        color: #193f46;
+      }
+
+      #local-server {
+        align-content: center;
+        padding: 2rem;
+        text-align: center;
+        text-underline-offset: 0.3em;
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" sizes="any" href="icons/traveller.svg" />
     <title>The Shape of Home</title>
     <link rel="stylesheet" href="css/world.css" />
-    <link rel="stylesheet" href="css/intro.css" />
     <link rel="preload" href="css/style.css" as="style" />
     <link rel="modulepreload" href="js/app.js" />
   </head>
   <body>
     <div id="intro" role="status" aria-label="Loading The Shape of Home">
-      <i class="sky"><i class="cloud cloud0"></i><i class="cloud cloud1"></i><i class="cloud cloud3"></i></i>
+      <i class="sky"><i class="cloud cloud0"></i><i class="cloud cloud1"></i><i class="cloud cloud3"></i><i class="cloud cloud4"></i><i class="cloud cloud6"></i></i>
       <i class="meadow"></i>
+      <i class="river"></i>
+      <i class="bank left-bank"></i>
+      <i class="bank right-bank"></i>
+      <i class="near-bank"></i>
       <i class="slope"></i>
       <i class="hilltop"></i>
-      <i class="flower-bed" aria-hidden="true">
-        <i class="bloom large" style="left: 9%; bottom: 45%"></i>
-        <i class="bloom tint2" style="left: 16%; bottom: 34%"></i>
-        <i class="bloom tint1 large" style="left: 27%; bottom: 18%; animation-delay: -2s"></i>
-        <i class="bloom" style="left: 38%; bottom: 28%"></i>
-        <i class="bloom tint2" style="left: 59%; bottom: 23%"></i>
-        <i class="bloom large" style="left: 70%; bottom: 34%; animation-delay: -1s"></i>
-        <i class="bloom tint1" style="left: 80%; bottom: 22%"></i>
-        <i class="bloom tint2 large" style="left: 91%; bottom: 49%; animation-delay: -3s"></i>
+      <i class="foreground"></i>
       </i>
     </div>
     <a id="local-server" hidden href="http://127.0.0.1:8419/#play">Open the playing field on the local server</a>

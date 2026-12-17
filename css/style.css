@@ -237,6 +237,31 @@ finish-tally .reveal svg {
     min-width: 1.35em;
   }
 }
+.local-title {
+  position: absolute;
+  height: auto;
+  box-shadow: none;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 100%;
+  padding: 0 .75em;
+  border-radius: 0 0 .65em .65em;
+  background: #122f38e6;
+  color: var(--cream);
+  font: 600 clamp(11px, 2.8vw, 15px) / calc(2 * var(--gap)) system-ui, sans-serif;
+}
+.local-title:hover {
+  scale: 1;
+}
+.local-title:enabled:hover {
+  background: var(--ink);
+  text-decoration: underline;
+}
+.local-title:disabled {
+  cursor: default;
+}
 game-tools {
   display: flex;
   gap: var(--gap);

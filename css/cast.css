@@ -14,7 +14,7 @@ button.traveller {
   left: 0;
 }
 .traveller.giggling,
-.villager .actor.giggling {
+.actor.giggling {
   animation: giggle 0.16s ease-in-out 3;
 }
 .giggling .eyes {

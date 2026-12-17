@@ -112,7 +112,7 @@ stage-controls .restart {
 .actor.soldier, .actor.veteran, .actor.young { --color: #82b851; }
 .actor.recruit { --color: #ff9760; }
 .follower .mentor { font-size: .73em; }
-.follower .child { font-size: .6em; }
+.piece .child.giggling { animation-name: skip-step; }
 .follower:has(.actor) { pointer-events: none; }
 .piece.follower.gathered .actor { translate: -115% -25%; }
 .piece .cracks { filter: drop-shadow(.025em 0 #fff2ad); }
@@ -167,14 +167,6 @@ stage-controls .restart {
   background: repeating-linear-gradient(90deg,#346573 0 .12em,#357e88 .13em .24em);
 }
 .piece.exit.active.to-lift > i:not(.actor)::before { rotate: -90deg; }
-.piece.exit.active.to-ball > i:not(.actor), .toyball {
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 21%, white 5%, transparent 15%),
-    linear-gradient(135deg,#fc6250 38%,#fff5b4 39% 61%,#e54635 62%);
-  border: .045em solid #913e2f;
-  box-shadow: inset -.07em -.09em #a626353b, 0 .08em #704e4644;
-}
-.piece.exit.active.to-ball > i:not(.actor)::before { display: none; }
 .piece.exit .bolt {
   left: 4%; top: calc(23% + var(--n) * 15%); height: 12%; width: 92%;
   border-radius: 1em;
@@ -203,10 +195,6 @@ stage-controls .restart {
   animation: rim 2s -1s ease-in-out infinite;
 }
 @keyframes rim { 25% { scale: 1.16; filter: brightness(1.35); } }
-.chapter-garden .hole i, .chapter-orchard .hole i, .chapter-shrine .hole i {
-  background: linear-gradient(170deg, #55acbe 44%, #aaf2da 45% 51%, #5abeca 52%);
-  border-radius: 10%;
-}
 .piece.drawbridge i, .piece.bridge i {
   background: repeating-linear-gradient(90deg,#eeb562 0 .15em,#874533 .16em .19em);
   border-block: .07em solid #6c4137;
@@ -263,11 +251,13 @@ stage-controls .restart {
   background: linear-gradient(90deg,transparent,#ff3049); clip-path: polygon(0 45%,100% 0,100% 100%);
 }
 .piece.bullet.pushed i { rotate: var(--heading); }
-.jewel, .piece.socket i, .prop.gem, .key-stone {
+.jewel, .piece.socket i, .prop.gem, .key-stone, .banks .artifact {
   clip-path: polygon(50% 0, 96% 50%, 50% 100%, 4% 50%);
   background: conic-gradient(from 43deg, #3199dd, #16458f 25%, #2b79d0 25% 50%, #befff9 50% 75%, #67ddff 75%);
 }
 .jewel { width: .38em; height: .48em; top: 39%; left: 62%; }
+.child > .jewel { width: .48em; height: .58em; top: 46%; left: 0; }
+.chapter-again.reunion .performer:has(.child) { z-index: 1; }
 .piece.socket { filter: drop-shadow(0 0 .055em white); }
 .piece.socket:not(.active) i { background: #233451; }
 .piece.socket.active i { animation: chime .5s; }
@@ -298,38 +288,51 @@ stage-controls .restart {
 .morning .scarf { display: none; }
 .morning .sleep .eyes { animation: eyes-open 2.1s both; }
 @keyframes eyes-open { 0%, 40%, 53% { scale: 1 .09; } 47%,100% { scale: 1; } }
-.tie .scarf, .upstream .hero .scarf { animation: knot 1.25s ease-out both; }
+.tie .scarf { animation: knot 1.25s ease-out both; }
 @keyframes knot {
   from { translate: -70% -200%; scale: .35; opacity: 0; }
   60% { translate: 0; scale: 1.23 .75; opacity: 1; }
   82% { scale: .92 1.1; }
 }
 .prop.gem { top: 63%; width: 9em; height: 11em; filter: drop-shadow(0 .15em #193456); }
-.prop.banks, .prop.rims, .prop.channels, .prop.chase, .prop.partition, .prop.branch,
+.prop.banks, .prop.channels, .prop.chase, .prop.partition, .prop.branch,
 .prop.ricochet, .prop.chimes {
   width: 8em;
   height: 3em;
   font-size: min(11vw, 18dvh);
   top: 51%;
 }
+/* Rabbit Hole's middle three cells line up with the current behind the board. */
+.board-river {
+  inset: 0 auto 0 50%;
+  translate: -50% 0;
+  width: calc(3 * var(--cell));
+  font-size: min(1vw, 1.66dvh);
+}
+.board-river::before, .board-river .flow { clip-path: none; }
+.board-river::before { transform-origin: center; scale: 1.05 1; }
+.board-river .flow {
+  box-shadow: inset 0.6em 0 0.8em #eaffcf73, inset -0.6em 0 0.8em #eaffcf73;
+}
 .chapter-rabbit .earth { height: 66%; }
-.chapter-rabbit .brook {
+.chapter-rabbit .banks { left: calc(50% + .26em); }
+.chapter-rabbit .prop.brook {
   top: 49.5%;
   height: 51%;
-  left: 50%;
+  left: calc(50% + min(3.5vw, 5.7dvh));
   translate: -50% 0;
-  width: min(31vw, 49dvh);
+  width: min(26.4vw, 43.2dvh);
 }
-.banks .portal, .rims .portal, .well .portal {
+.banks .portal, .well .portal {
   top: 1.55em; left: 1.5em; scale: 1.3 .68;
 }
 .banks .portal + .portal { left: 5.5em; }
-/* Both panels share the landing point. Move the child and ball together after pickup. */
-.banks > .child, .banks .far-bank, .banks > .toyball { z-index: 4; }
+/* Both panels share the landing point. Move the child and artifact together after pickup. */
+.banks > .child, .banks .far-bank, .banks > .artifact { z-index: 4; }
 .banks .child { bottom: .95em; left: 0; }
-.banks .toyball { bottom: 1em; left: 1em; width: .56em; height: .56em; }
+.banks .artifact { bottom: 1em; left: 1em; width: .56em; height: .68em; }
 .banks .far-bank { inset: 0; }
-.far-bank .toyball { left: 6.95em; rotate: 220deg; }
+.far-bank .artifact { left: 6.95em; }
 .far-bank .child { left: 6.05em; }
 .vanish .far-bank::after {
   content: '';
@@ -348,10 +351,10 @@ stage-controls .restart {
     --fade: .35s;
     --run: 3.25s;
   }
-  .roll .banks > .toyball {
+  .roll .banks > .artifact {
     animation: roll-in 1.6s .25s ease-in both, portal-out var(--fade) var(--transfer) linear both;
   }
-  .roll .far-bank .toyball {
+  .roll .far-bank .artifact {
     animation: bounce-out 1.4s var(--transfer) both, portal-in var(--fade) var(--transfer) linear both;
   }
   .vanish .banks > .child {
@@ -360,8 +363,8 @@ stage-controls .restart {
   .vanish .far-bank .child {
     animation: jump-out 1.65s var(--transfer) both, portal-in var(--fade) var(--transfer) linear both;
   }
-  .vanish .far-bank .toyball { animation: pick-up .43s 2.67s ease-in-out both; }
-  .vanish .far-bank::after { animation: reach-ball .5s 2.6s ease-in-out both; }
+  .vanish .far-bank .artifact { animation: pick-up .43s 2.67s ease-in-out both; }
+  .vanish .far-bank::after { animation: reach-artifact .5s 2.6s ease-in-out both; }
   .vanish .far-bank {
     animation: run-right 1s var(--run) ease-in both, skip-step .24s var(--run) ease-in-out 4;
   }
@@ -380,7 +383,7 @@ stage-controls .restart {
   37% { translate: -.86em -1em; scale: 1; animation-timing-function: ease-in; }
   64% { translate: -.5em 0; animation-timing-function: ease-out; }
   81% { translate: -.25em -.23em; animation-timing-function: ease-in; }
-  100% { translate: 0; rotate: 220deg; }
+  100% { translate: 0; rotate: 360deg; }
 }
 @keyframes jump-in {
   38% { transform: translate(.9em,0) scale(1.11,.8); }
@@ -395,22 +398,19 @@ stage-controls .restart {
   78% { transform: rotate(17deg) scale(1.03,.86); }
   100% { transform: rotate(6deg); }
 }
-@keyframes reach-ball {
+@keyframes reach-artifact {
   from { opacity: 0; translate: -.07em .05em; }
   25% { opacity: 1; translate: .17em .2em; }
   to { opacity: 1; translate: 0; }
 }
-@keyframes pick-up { to { translate: -.18em -.21em; rotate: 160deg; } }
+@keyframes pick-up { to { translate: -.18em -.21em; rotate: -12deg; } }
 @keyframes run-right { to { translate: calc(50vw - 1.8em) 0; } }
 @keyframes skip-step { 50% { transform: translateY(-.11em); } }
 @keyframes portal-stride { 50% { translate: 38% -38%; rotate: 18deg; } }
 @media (prefers-reduced-motion: reduce) {
-  .roll .banks > .toyball, .vanish .banks > .child { display: none; }
-  .vanish .far-bank .toyball { translate: -.18em -.21em; }
+  .roll .banks > .artifact, .vanish .banks > .child { display: none; }
+  .vanish .far-bank .artifact { translate: -.18em -.21em; }
 }
-.rims .portal { top: .1em; }
-.rims .portal:nth-child(n+3) { left: 5.5em; }
-.rims .portal.square-rim { top: 1.7em; }
 .channels .sentinel { left: 1em; --angle: 90deg; }
 .channels .portal { left: 1em; top: 2em; }
 .channels .portal + .portal { left: 6em; top: 0; }
@@ -431,15 +431,57 @@ stage-controls .restart {
   60% { translate: 90% -22%; }
   to { translate: 128% 0; rotate: 12deg; }
 }
-.offeringkey .gem { animation: give 1.5s ease-out both; }
-@keyframes give { from { translate: -185% 18%; } to { translate: 48% -84%; } }
+/* Keep the diamond at hand height, attached to its recipient after each pass. */
+:is(.offeringkey, .upstream) .cast { justify-content: center; gap: 7em; }
+:is(.offeringkey, .upstream) .performer { animation: none; }
+.performer > .jewel {
+  font-size: var(--unit);
+  width: 7em;
+  height: 8.5em;
+  top: auto;
+  bottom: 3em;
+  left: -2em;
+}
+.upstream .performer:first-child { z-index: 1; }
+.upstream .performer > .jewel { left: auto; right: -2em; }
+:is(.offeringkey, .upstream) .actor::after {
+  content: '';
+  position: absolute;
+  right: -5%;
+  bottom: 19%;
+  width: .22em;
+  height: .22em;
+  border-radius: 50%;
+  border: .024em solid var(--line);
+  background: var(--color);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .offeringkey .jewel { animation: offer-key .95s .4s ease-in-out both; }
+  .upstream .jewel { animation: pass-key .95s .4s ease-in-out both; }
+  :is(.offeringkey, .upstream) .actor::after { animation: reach-key .95s .4s ease-in-out; }
+}
+@keyframes offer-key {
+  from { translate: -10em 2.6em; scale: .76; }
+  55% { translate: -5em -.5em; }
+}
+@keyframes pass-key {
+  from { translate: 10em 0; }
+  50% { translate: 5em -1em; }
+}
+@keyframes reach-key { 50% { translate: calc(3 * var(--unit)) -25%; } }
 .recognition .performer:last-child { animation: recoil .65s ease-out; }
 .prop.thought, .prop.blueprint {
   width: 43em; height: 23em; border-radius: 2.7em;
   top: 30%; background: #fff6cf; box-shadow: 0 .6em #76463459;
   border: .6em solid #fffdf0;
 }
-.prop.thought::after, .match .blueprint::after {
+.chapter-again :is(.thought, .blueprint) {
+  font-size: min(1.86vw, 1.5dvh);
+  top: auto;
+  bottom: calc(var(--cast-bottom) + 24 * var(--unit));
+  translate: -50% 0;
+}
+.prop.thought::after, :is(.match, .drill) .blueprint::after {
   content:''; position:absolute; left: 78%; top: 100%; width: 5em; height: 4em;
   clip-path: polygon(0 0,100% 0,100% 100%); background: #fffdf0;
 }
@@ -448,12 +490,11 @@ stage-controls .restart {
   inset: 6% 40% 8%; border: .8em solid #3c5378;
   background: repeating-linear-gradient(#29728a 0 2em, #90fbe9 2em 2.6em);
 }
-.drain .brook, .refill .brook, .upstream .brook { width: 85%; left: 6%; }
 .drain .flow { animation: drain 2.6s ease-in-out both; }
 @keyframes drain { 0%, 12% { transform: none; } 100% { transform: scaleX(.04); opacity: 0; } }
 .upstream .flow { display: none; }
 .refill .flow { animation: drain 2.5s ease-out reverse both; }
-.refill .brook { height: 66%; top: 42%; }
+.refill .brook { width: 85%; left: 6%; height: 66%; top: 42%; }
 .refill .earth { height: 74%; }
 .prop.blueprint { background: repeating-linear-gradient(0deg,#4c7597 0 2em,#537fa2 2em 2.12em); }
 .blueprint .motor {
@@ -466,14 +507,51 @@ stage-controls .restart {
 }
 .motor .slot { background: #0c1932; outline: 1em solid white; scale: 1.22; }
 .motor .key-stone { animation: fit 3.5s ease-in-out infinite; }
-@keyframes fit { 0%,25%,100% { translate: -130% 0; } 55%,80% { translate: 0; } }
+@keyframes fit { 0%,25%,100% { translate: var(--key-start, -130%) 0; } 55%,80% { translate: 0; } }
 .blueprint .drill-head { font-size: 7em; left: 62%; top: 7%; rotate: -90deg; }
+/* The warrior's diagram points upstream. The city scenes keep their own orientation. */
+:is(.drill, .match) .blueprint .motor { inset: 12% 7% 12% 46%; }
+:is(.drill, .match) .blueprint .drill-head { left: 14.5%; top: calc(50% - 1.35em); rotate: 90deg; }
+.match .key-stone { --key-start: 120%; }
+.drill .machine { inset: 0 0 0 24%; }
+.drill .machine .drill-head { font-size: 5.4em; }
+.drill .mentor .mouth { background: var(--line); }
+@media (prefers-reduced-motion: no-preference) {
+  .drill .machine { animation: drill-return 2.4s infinite; }
+  .drill .machine .drill-head { animation: drive .38s linear infinite; }
+  .drill .mentor .mouth { animation: explain .42s ease-in-out 6; }
+}
+@keyframes drill-return {
+  0%, 12%, 86%, 100% { translate: 0; }
+  68%, 75% { translate: -29% 0; }
+}
+@keyframes explain {
+  25%, 80% { scale: .75 1.55; border-radius: 50%; }
+  55% { scale: 1 .3; }
+}
 .driven .blueprint { top: 50%; scale: 1.46; }
 .driven .key-stone { animation: none; }
 .driven .drill-head { animation: drive .38s linear infinite; }
-.upstream .performer:last-child .actor, .march .performer:last-child .actor { scale: 1; }
-.upstream .cast { animation: depart 2.6s ease both; }
-@keyframes depart { from { translate: -16% 0; } to { translate: 14% -6%; } }
+.march .performer:last-child .actor { scale: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .upstream { --walk: 1.8s; }
+  .upstream .performer:last-child .actor { animation: turn-upstream .34s 1.44s ease-in-out both; }
+  .upstream .cast { animation: walk-upstream 2.1s var(--walk) ease-in-out both; }
+  .upstream .performer { animation: skip-step .3s var(--walk) ease-in-out 7; }
+  .upstream .performer:last-child { animation-delay: calc(var(--walk) + .1s); }
+  .upstream .shoe { animation: portal-stride .6s var(--walk) linear 3; }
+  .upstream .other { animation-delay: calc(var(--walk) + .3s); }
+  .upstream .face { animation: look-upstream .3s var(--walk) both; }
+}
+@keyframes turn-upstream {
+  from { scale: -1 1; rotate: -6deg; }
+  49% { translate: 0 -7%; scale: -.88 1.04; animation-timing-function: step-end; }
+  50% { translate: 0 -7%; scale: .88 1.04; }
+  to { scale: 1 1; rotate: 5deg; }
+}
+@keyframes walk-upstream { to { translate: 22vw 0; } }
+@keyframes look-upstream { to { translate: 9% 0; } }
+@keyframes depart { from { translate: -10% 0; } to { translate: 7% -6%; } }
 .prop.portrait {
   width: 25em; height: 32em; left: 67%; top: 42%;
   border-radius: 50% 50% 3% 3%; border: 1em solid #785646;
@@ -576,7 +654,6 @@ stage-controls .restart {
   87%,100% { translate: 17% -13%; opacity: 0; }
 }
 .alone .performer:only-child { font-size: 13em; margin-right: 56%; }
-.alone .brook { width: 78%; left: 23%; }
 .alone .sky { filter: saturate(.65); }
 .alone .cast { padding-bottom: 12vh; }
 .alone .actor { rotate: 8deg; }
@@ -645,7 +722,7 @@ stage-controls .restart {
   .driven .blueprint { scale: 1.3; }
   .offering .gift { bottom: calc(16vh + 4em); }
   .training .practice, .training .cast { bottom: 34%; }
-  .prop.banks, .prop.rims { top: 55%; }
+  .prop.banks { top: 55%; }
   .training .practice .prompt { left: 10%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -661,7 +738,7 @@ stage-controls .restart {
   .ricochet .bullet { translate: 4em 1.1em; }
   .chase .runner { translate: -3em; }
   .partition .fragile { opacity: .6; rotate: 20deg; }
-  .motor .key-stone { translate: -120% 0; }
+  .motor .key-stone { translate: var(--key-start, -120%) 0; }
   .driven .key-stone { translate: 0; }
 }
 .piece.source.ring.warning::after {
@@ -687,7 +764,7 @@ stage-controls .restart {
   .prop.cups { bottom: 15vh; }
   .prop.banks { top: 65%; }
   .chapter-rabbit .earth { height: 55%; }
-  .chapter-rabbit .brook { top: 60.5%; height: 40%; }
+  .chapter-rabbit .prop.brook { top: 60.5%; height: 40%; }
   .together .windtrail { top: 40%; font-size: 5.3em; }
   .prop.impact { top: 69%; }
 }
@@ -780,15 +857,30 @@ stage-controls .restart {
   .citadel .facade { animation: none; transform: rotate(-31deg) translateX(-8%); }
   .citadel .drill-head { animation: none; translate: 0 65%; }
 }
-.prop.patrolpath {
-  width: 3em; height: 3em; top: 37%; font-size: min(10vw,16dvh);
-  background: linear-gradient(90deg, transparent 34%, #ffe1a3 34% 66%, transparent 66%);
+.prop.portalpath {
+  width: 5em;
+  height: 3em;
+  top: 31%;
+  font-size: min(12vw, 12dvh);
 }
-.patrolpath .tree + .tree { left: 2em; }
-.patrolpath .patroller { left: 1em; animation: pace 2s linear infinite alternate; }
-@keyframes pace { to { translate: 0 2em; } }
-@media (prefers-reduced-motion: reduce) {
-  .prop.patrolpath .patroller { animation: none; translate: 0 1em; }
+.portalpath .portal-grove {
+  top: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1em);
+}
+.portalpath .portal-grove .piece { position: relative; }
+.portalpath .portal-grove .wind { --angle: 90deg; }
+.portalpath .moving { top: 1em; }
+@media (prefers-reduced-motion: no-preference) {
+  .portalpath .moving { animation: sweep-orchard 1.25s ease-in-out infinite alternate; }
+}
+@keyframes sweep-orchard {
+  from { translate: 0 -1em; }
+  to { translate: 0 1em; }
+}
+.piece.wind {
+  filter: drop-shadow(0 .035em .025em #194952);
 }
 .piece.fx.warp i {
   border-color: #e6deff;

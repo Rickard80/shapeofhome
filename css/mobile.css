@@ -17,8 +17,10 @@
       --board-width: calc(100vw - var(--action) - var(--pad) - 2 * var(--pad-inset) - 48px);
       --cell: min(var(--board-width) / var(--cols), 78dvh / var(--rows));
     }
-    .field {
+    .field, .board-river {
       left: calc(50% + (var(--action) - var(--pad)) / 2);
+    }
+    .field {
       margin-top: 0;
     }
   }

@@ -11,7 +11,7 @@ function stride(w, dir) {
 }
 
 function arena() {
-  const w = createWorld(20, 2)
+  const w = createWorld(19, 2)
   w.y = 7
   w.objects = []
   return w
@@ -110,7 +110,7 @@ test('a carried crate latches the plate after the player lets go', () => {
 })
 
 test('a crate still fills a hole and becomes a bridge', () => {
-  const w = createWorld(11, 2, 'triangle')
+  const w = createWorld(10, 2, 'triangle')
   w.x = 1
   w.y = 5
   ability(w)

@@ -4,9 +4,10 @@ export const TICKS_PER_SECOND = 60
 export const CLICK = 12
 const volleyInterval = 2 * TICKS_PER_SECOND
 const warningStart = volleyInterval - 2 * CLICK
-export const needsRetry = (world) => !!world.patrolHit || world.triangleHits >= 4
+export const needsRetry = (world) => world.triangleHits >= 4
 export const abilityReady = (world) =>
   world.powers && !world.event && !world.drilling &&
+  !(heroShape(world.damage) === 'circle' && partyTrapped(world)) &&
   (!world.cooldown || !!world.carried) &&
   !world.charge &&
   !world.move?.dash &&
@@ -42,7 +43,15 @@ const inside = (w, p) => p.x >= 0 && p.y >= 0 && p.x < w.width && p.y < w.height
 const solid = (obj) => blockers.has(obj.kind) || (obj.kind === 'gate' && obj.active)
 const obstacle = (w, p) => w.objects.find((obj) => solid(obj) && at(obj, p))
 const on = (w, p, kindStr) => w.objects.find((obj) => obj.kind === kindStr && at(obj, p))
-const walkable = (w, p) => inside(w, p) && !obstacle(w, p) && !on(w, p, 'hole')
+const hazardAt = (w, p) => w.objects.find(obj => at(obj, p) && (obj.kind === 'hole' || sources.has(obj.kind)))
+const walkable = (w, p) => inside(w, p) && !obstacle(w, p) && !on(w, p, 'shallows') && !hazardAt(w, p)
+function partyTrapped(w) {
+  const trapped = member => {
+    const p = tile(member)
+    return on(w, p, 'wall') || on(w, p, 'gate')?.active
+  }
+  return trapped(w) || w.followers.some(trapped)
+}
 export const nextCheckpoint = (w) => w.route[w.next] ?? w.objects.find((obj) => obj.kind === 'plate' && !obj.active)
 export const ready = (w) => !nextCheckpoint(w)
 
@@ -194,8 +203,11 @@ function attachCrate(w, origin) {
 }
 
 function walk(w, origin, dest, duration) {
+  const arrow = on(w, dest, 'wind')
+  if (arrow && (dest.x - origin.x) * arrow.a + (dest.y - origin.y) * arrow.b < 0) return false
   const enteringCrate = w.carried && at(w.carried, dest)
-  if (!enteringCrate && !walkable(w, dest)) return false
+  if (!inside(w, dest) || on(w, dest, 'shallows') || (!enteringCrate && obstacle(w, dest))) return false
+  if ((!w.dangerous || w.immune) && hazardAt(w, dest)) return false
   startMove(w, dest, duration)
   if (w.carried) attachCrate(w, origin)
   if (enteringCrate && !w.carried) {
@@ -205,6 +217,12 @@ function walk(w, origin, dest, duration) {
   return true
 }
 
+function cancelStride(w, m) {
+  Object.assign(w, m.from)
+  w.followers.forEach((f, index) => Object.assign(f, m.group[index + 1]))
+  w.move = null
+}
+
 function moveCrate(w, m) {
   const { crate, to } = m.cargo
   // Recheck at the tile boundary. A gate can close or an enemy can move
@@ -212,11 +230,7 @@ function moveCrate(w, m) {
   if (!canPlace(w, crate, to)) {
     w.carried = null
     m.cargo = null
-    if (at(crate, m.to)) {
-      Object.assign(w, m.from)
-      w.followers.forEach((f, index) => Object.assign(f, m.group[index + 1]))
-      w.move = null
-    }
+    if (at(crate, m.to)) cancelStride(w, m)
     return
   }
   const hole = on(w, to, 'hole')
@@ -232,6 +246,12 @@ function moveGroup(w) {
   const m = w.move
   if (!m) return
   const portion = ++m.elapsed / m.duration
+  // Resolve contact before a carried crate can commit to the next tile.
+  if (!m.dash && m.elapsed === Math.ceil(m.duration / 2) && hazardAt(w, m.to)) {
+    cancelStride(w, m)
+    hurt(w, w)
+    return
+  }
   function interpolate(entity, from, to) {
     entity.x = from.x + (to.x - from.x) * portion
     entity.y = from.y + (to.y - from.y) * portion
@@ -249,14 +269,10 @@ function moveGroup(w) {
   Object.assign(w, m.to)
   w.move = null
   const portal = on(w, w, 'portal')
-  if (portal) {
-    w.carried = null
-    const other = mate(w, portal)
-    for (const entity of [w, ...w.followers]) {
-      entity.x = other.x
-      entity.y = other.y
-    }
-    effect(w, w, 'warp')
+  // Moving entrances handle contact throughout the stride. Their mates are exit-only.
+  if (portal && !portal.sweep) {
+    const destination = mate(w, portal)
+    if (!destination.sweep) warpParty(w, destination)
   }
   if (w.theme === 'village') {
     for (const villager of w.objects) {
@@ -272,8 +288,27 @@ function moveGroup(w) {
   if (w.history.length > 6) w.history.shift()
 }
 
+function warpParty(w, destination) {
+  w.move = null
+  w.carried = null
+  for (const entity of [w, ...w.followers]) {
+    entity.x = destination.x
+    entity.y = destination.y
+  }
+  effect(w, w, 'warp')
+}
+
 function updateFloor(w, obj) {
   switch (obj.kind) {
+    case 'portal': {
+      if (!obj.sweep) break
+      // Sweep the lane in both directions. A catch never resets the clock.
+      const span = obj.sweep
+      const phase = (w.tick * 1.8 / TICKS_PER_SECOND) % (2 * span)
+      obj.y = obj.homeY + span - Math.abs(span - phase)
+      if (contact(w, obj, 0.61)) warpParty(w, mate(w, obj))
+      break
+    }
     case 'plate':
       if (!obj.active && ((!w.move && at(w, obj)) || on(w, obj, 'crate'))) {
         // A plate locks down once fully depressed, even if its weight moves away.
@@ -284,8 +319,7 @@ function updateFloor(w, obj) {
     case 'gate': {
       const cycle = (w.tick + obj.x * CLICK) % (CLICK * 9)
       obj.warn = cycle >= CLICK * 3 && cycle < CLICK * 5
-      obj.active =
-        cycle >= CLICK * 5 && !at(obj, tile(w)) && !at(obj, w.move?.to ?? w) && !on(w, obj, 'crate')
+      obj.active = cycle >= CLICK * 5 && !on(w, obj, 'crate')
       break
     }
   }
@@ -469,6 +503,16 @@ function fly(w, shot, isDemo) {
   }
   const portal = on(w, p, 'portal')
   if (portal && !shot.warped) {
+    // A portal captures shots at the tile edge, outside the normal hit radius.
+    // Check the occupied entrance before moving the shot to the other end.
+    if (!isDemo && !shot.friendly && !w.move?.dash) {
+      deflect(w, shot)
+      const victim = contact(w, shot, 0.39) ?? contact(w, portal, 0.39)
+      if (!shot.friendly && victim) {
+        hurt(w, victim)
+        return false
+      }
+    }
     const other = mate(w, portal)
     shot.x = other.x
     shot.y = other.y
@@ -522,10 +566,7 @@ function hazards(w) {
     if (enemies.has(obj.kind)) {
       moveEnemy(w, obj)
       if (obj.kind === 'gone') continue
-      const victim = contact(w, obj, 0.61)
-      if (victim && w.act === 1 && obj.kind === 'patrol') {
-        w.patrolHit = victim === w ? 'player' : 'follower'
-      } else hurt(w, victim)
+      hurt(w, contact(w, obj, 0.61))
     } else if (sources.has(obj.kind)) {
       emit(w, obj)
       hurt(w, contact(w, obj, 0.53))
@@ -605,6 +646,9 @@ export function stepInspection(demo) {
 
 function arrive(w) {
   const target = w.route[w.next]
+  if (target?.role === 'child' && w.childGiggleTick == null && gridDistance(w, target) <= 1) {
+    w.childGiggleTick = w.tick
+  }
   if (target && at(w, target)) {
     if (target.role === 'child') w.followers.push({ x: w.x, y: w.y, role: 'child' })
     w.next++
@@ -636,9 +680,10 @@ export function step(w, dir) {
   if (w.cooldown) w.cooldown--
   if (w.immune) w.immune--
   if (!at(w, w.exit)) w.atLock = false
-  if (!w.move) {
+  const trapped = !w.move?.dash && partyTrapped(w)
+  if (!w.move && !trapped) {
     const wind = on(w, w, 'wind')
-    const vector = dir ?? (wind && [wind.a, wind.b])
+    const vector = wind ? [wind.a, wind.b] : dir
     if (vector) {
       w.facing = vector
       const dest = ahead(w, vector)
@@ -646,11 +691,13 @@ export function step(w, dir) {
     }
   }
   const flying = w.move?.dash
-  moveGroup(w)
+  if (!trapped) moveGroup(w)
   if (w.charge && !--w.charge) release(w)
   hazards(w)
   if (w.parry && !--w.parry.ticks) w.parry = null
-  if (!w.move && !needsRetry(w)) arrive(w)
-  if (w.drilling && !w.shots.length && !needsRetry(w)) w.done = true
+  if (!w.event && !needsRetry(w)) {
+    if (!w.move) arrive(w)
+    if (w.drilling && !w.shots.length) w.done = true
+  }
   if (flying && !w.move) effect(w, w, 'land')
 }

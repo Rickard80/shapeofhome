@@ -3,6 +3,10 @@ export { heroShape, abilityName } from './forms.js'
 
 export const repeat = (count, draw) => Array.from({ length: count }, (_, index) => draw(index)).join('')
 
+export function riverFlow() {
+  return `<i class="flow">${repeat(9, (index) => `<i style="--n:${index}"></i>`)}</i>`
+}
+
 export function seedFor(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -16,7 +20,7 @@ export function controlLabel(key, action) {
   return `<span class="key-label">${key}</span><span class="touch-icon" aria-hidden="true">${actionIcons[action]}</span>`
 }
 
-export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form } = {}, moodStr = '') {
+export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form, carriesKey = false } = {}, moodStr = '') {
   const shapeStr = roleStr === 'mentor' ? 'square' : roleStr === 'guard' ? 'triangle' : 'circle'
   const formStr = form ?? (roleStr === 'hero' ? heroShape(damage) : shapeStr)
   const cracks = roleStr === 'mentor' ? 2 : formStr === 'triangle' ? triangleHits : formStr === 'square' ? Math.max(0, damage - 2) : damage
@@ -31,6 +35,7 @@ export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form } =
       <i class="face"><i class="eyes"></i><i class="mouth"></i></i>
       <i class="scarf"><i></i></i><i class="sprig"></i>
     </i>
+    ${carriesKey ? '<b class="jewel"></b>' : ''}
   </i>`
 }
 

@@ -2,26 +2,18 @@ import { stageIds, finalStage } from './levels.js'
 import { TRIANGLE_DAMAGE, endingFor } from './forms.js'
 
 const saveName = 'shape-of-home-v2'
-const legacyKeys = ['shape-of-home-v1', 'home-quiet', 'home-music-quiet']
 
-// Earlier totals only recorded the traveller. Preserve those counts on the
-// original three endings without unlocking either triangular-warrior variant.
-export function restoreWins(wins = { circle: 0, square: 0, triangle: 0 }) {
-  const { circle, square, squareTriangle = 0, triangle, ruins = 0 } = wins
+export function restoreWins(wins = { circle: 0, square: 0, squareTriangle: 0, triangle: 0, ruins: 0 }) {
+  const { circle, square, squareTriangle, triangle, ruins } = wins
   const totals = { circle, square, squareTriangle, triangle, ruins }
   if (!Object.values(totals).every((n) => Number.isSafeInteger(n) && n >= 0))
     throw Error('Invalid finish totals')
   return totals
 }
 
-const oldStages = [
-  'village', 'orchard', 'stream', 'garden', 'stones', 'shrine', 'forest', 'mill', 'hilltop',
-  'survey', 'fields', 'quarry', 'tower', 'yard', 'aqueduct', 'settlement', 'railway', 'heart', 'passage', 'home',
-]
-
 export function checkpoint(stage = 1, damage = 0, seen = 0, previous = {}) {
   return {
-    id: stageIds[stage - 1], stage, damage, seen, damageVersion: 3,
+    id: stageIds[stage - 1], stage, damage, seen,
     warrior: previous.warrior ?? null,
     learned: previous.learned ?? [],
     pending: previous.pending ?? null,
@@ -30,21 +22,9 @@ export function checkpoint(stage = 1, damage = 0, seen = 0, previous = {}) {
 }
 
 export function restoreCheckpoint(record) {
-  let { id, stage, damage, seen, damageVersion = 1 } = record
+  const { id, stage, damage, seen } = record
   if (!Number.isSafeInteger(damage) || damage < 0 || damage > Number.MAX_SAFE_INTEGER - 10000)
     throw Error('Invalid damage')
-  if (id === undefined) {
-    if (!Number.isInteger(stage) || !oldStages[stage - 1]) throw Error('Invalid legacy stage')
-    const threshold = damageVersion === 2 ? 4 : 3
-    if (damageVersion < 3 && damage >= threshold) damage += TRIANGLE_DAMAGE - threshold
-    // A changed traveller cannot do the mandatory Dash. Rejoin at the Outpost.
-    id = oldStages[stage - 1]
-    if (damage >= 2 && stage <= 4) id = 'outpost'
-    stage = stageIds.indexOf(id) + 1
-    const warrior = stage >= stageIds.indexOf('survey') + 1 ? 'square' : null
-    const pending = damage >= TRIANGLE_DAMAGE ? 'S1' : damage >= 2 ? 'F1' : null
-    return checkpoint(stage, damage, 0, { warrior, pending })
-  }
   const index = stageIds.indexOf(id) + 1
   const { warrior, learned, pending } = record
   if (!index || ![null, 'square', 'triangle'].includes(warrior) ||
@@ -64,16 +44,6 @@ function validate(data) {
     throw Error('Invalid player profile')
   }
   return data
-}
-
-function legacyProfile() {
-  const record = JSON.parse(localStorage.getItem(legacyKeys[0]))
-  return validate({
-    record: record === null ? null : { stage: record.stage, damage: record.damage, seen: record.seen },
-    muted: localStorage.getItem(legacyKeys[1]) === 'true',
-    musicMuted: localStorage.getItem(legacyKeys[2]) === 'true',
-    wins: restoreWins(),
-  })
 }
 
 function openDatabase() {
@@ -107,7 +77,10 @@ async function seal(key, profile) {
 async function unseal(key, sealed) {
   const bytes = Uint8Array.from(atob(sealed), (char) => char.charCodeAt(0))
   const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12))
-  return validate(JSON.parse(new TextDecoder().decode(data)))
+  const profile = JSON.parse(new TextDecoder().decode(data))
+  // A removed stage should not prevent new journeys from saving.
+  if (profile.record && !stageIds.includes(profile.record.id)) profile.record = null
+  return validate(profile)
 }
 
 export async function openProfile() {
@@ -123,7 +96,7 @@ export async function openProfile() {
       const key =
         current?.key ??
         (await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']))
-      const data = current ? await unseal(key, current.sealed) : legacyProfile()
+      const data = current ? await unseal(key, current.sealed) : { record: null, muted: false, musicMuted: false, wins: restoreWins() }
       if (change?.finish) {
         if (data.record?.stage === finalStage && endingFor(data.record) === change.finish) {
           data.wins[change.finish]++
@@ -138,7 +111,6 @@ export async function openProfile() {
         await snapshot(db, { key, sealed })
       }
       if (localStorage.getItem(saveName) !== sealed) localStorage.setItem(saveName, sealed)
-      if (!change) legacyKeys.forEach((key) => localStorage.removeItem(key))
       return data
     })
   }

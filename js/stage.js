@@ -1,5 +1,5 @@
 import { TRIANGLE_DAMAGE, heroShape } from './forms.js'
-import { abilityName, actor, controlLabel, cottage, repeat, drift, flowers, seedFor } from './art.js'
+import { abilityName, actor, controlLabel, cottage, repeat, drift, flowers, riverFlow, seedFor } from './art.js'
 import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, TICKS_PER_SECOND, CLICK } from './simulation.js'
 
 export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
@@ -8,10 +8,10 @@ const staticKinds = new Set([
   'wall',
   'tree',
   'fragile',
-  'portal',
   'mirror',
   'soldier',
   'hole',
+  'shallows',
   'bridge',
   'sticky',
   'wind',
@@ -30,7 +30,6 @@ export function landmarks(w) {
     village: 'house',
     mill: 'mill',
     orchard: 'apple',
-    stream: 'bridge',
     garden: 'shrine',
     falls: 'falls',
     shrine: 'shrine',
@@ -56,7 +55,7 @@ export function landmarks(w) {
       return `<i class="land ${side} ${type}" style="top:${index * 4.5 - 10}%;--offset-num:${0.1 + random() * 0.23};font-size:${0.5 + random() * 0.65}em"></i>`
     })}
     ${repeat(
-      2,
+      feature ? 2 : 0,
       (i) => `<i class="land feature ${i ? 'east' : 'west'} ${feature}">
         ${['mill', 'house'].includes(feature) ? cottage(feature === 'mill') : ''}
       </i>`,
@@ -93,7 +92,7 @@ function icon(obj, w, reaction) {
   if (kind === 'mentor') return actor(kind, { form: w.warrior ?? 'square' }, reaction)
   if (kind === 'soldier') return actor(kind, { form: 'square' })
   if (kind === 'monument') return '<i></i>' + actor('mentor')
-  if (kind === 'child') return actor(kind, {}, 'wave') + (w.id === 'stream' ? '<b class="jewel"></b>' : '')
+  if (kind === 'child') return actor(kind, { carriesKey: true }, reaction ?? 'wave')
   if (kind === 'exit' && w.destination === 'parent') return actor('parent', {}, w.followers.length ? 'wave' : 'sad')
   if (kind === 'exit') {
     const count = w.route.length + w.objects.filter((item) => item.kind === 'plate').length
@@ -126,6 +125,7 @@ function stateOf(obj, w) {
   }
   if (obj.kind === 'exit') state.push('to-' + w.destination)
   if (obj.kind === 'portal' && obj.a === 1) state.push('square-rim')
+  if (obj.kind === 'portal' && obj.sweep) state.push('moving')
   if (obj.kind === 'child' || obj.kind === 'mentor') {
     if (gridDistance(w, obj) < .6) state.push('gathered')
   }
@@ -168,6 +168,7 @@ export class StageView extends HTMLElement {
     this.style.setProperty('--cols', world.width)
     this.style.setProperty('--rows', world.height)
     this.innerHTML = `${landmarks(world)}
+      ${world.id === 'rabbit' ? `<i class="brook board-river" aria-hidden="true">${riverFlow()}</i>` : ''}
       <div class="field">${ground(world)}</div>
       ${drift()}
       <stage-controls></stage-controls>`
@@ -242,19 +243,22 @@ export class StageView extends HTMLElement {
     if (inspectable) {
       node.toggleAttribute('disabled', !this.hasAttribute('paused'))
       setPressed(node, obj.id === this.selectedId)
+      node.toggleAttribute('data-dimmed', !!this.selectedKind && this.selectedKind !== obj.kind)
     }
     node.live = true
     let version = obj.kind
     let reaction
     if (obj.kind === 'hero') version = `hero-${w.damage}-${w.triangleHits}-${w.id === 'heart' && w.next > 0}`
-    if (obj.kind === 'villager') {
-      if (obj.giggleTick != null && w.tick - obj.giggleTick < 0.48 * TICKS_PER_SECOND) {
-        reaction = 'giggling'
-        version = `giggle-${obj.giggleTick}`
-      } else if (w.id === 'home' && obj.greeted && heroShape(w.damage) !== 'circle') {
-        reaction = w.damage >= TRIANGLE_DAMAGE ? 'fear' : 'surprise'
-        version = 'villager-' + reaction
-      }
+    const giggleTick = obj.kind === 'child' ? w.childGiggleTick : obj.giggleTick
+    if (giggleTick != null && w.tick - giggleTick < 0.48 * TICKS_PER_SECOND) {
+      reaction = 'giggling'
+      version = `giggle-${giggleTick}`
+    } else if (obj.kind === 'child' && layerStr === 'goal' && giggleTick == null) {
+      reaction = 'surprise'
+      version = 'child-surprise'
+    } else if (obj.kind === 'villager' && w.id === 'home' && obj.greeted && heroShape(w.damage) !== 'circle') {
+      reaction = w.damage >= TRIANGLE_DAMAGE ? 'fear' : 'surprise'
+      version = 'villager-' + reaction
     }
     if (obj.kind === 'mentor' && w.id === 'home' && heroShape(w.damage) === 'square' && gridDistance(w, obj) <= 3) {
       version = 'joy'
@@ -329,6 +333,7 @@ export class StageView extends HTMLElement {
   paint(world, isPaused, { inspection } = {}) {
     const w = inspection?.world ?? world
     this.selectedId = inspection?.enemy.id
+    this.selectedKind = inspection?.origin.kind
     this.toggleAttribute('inspecting', !!inspection)
     this.toggleAttribute('paused', isPaused)
     this.toggleAttribute('unlocked', ready(world))

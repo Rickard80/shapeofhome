@@ -22,31 +22,30 @@ const lostChild = [
     id: 'orchard', name: 'Orchard', theme: 'orchard',
     size: [9, 7], start: [0, 3], exit: [8, 3], destination: 'path',
     tree: [[2, 0], [2, 1], [2, 3], [2, 5], [2, 6], [7, 1], [7, 5]],
-    hole: column(6, 7, 3), drawbridge: [[6, 3]], route: [[4, 5, 'bell']],
+    shallows: column(6, 7, 3), drawbridge: [[6, 3]], route: [[4, 5, 'bell']],
   },
   {
-    id: 'rabbit', name: 'Rabbit Hole', theme: 'stream', destination: 'ball',
+    id: 'rabbit', name: 'Rabbit Hole', theme: 'stream',
     size: [9, 1], start: [0, 0], exit: [8, 0],
-    portal: [[2, 0, 0], [6, 0, 0]], hole: [[3, 0], [4, 0], [5, 0]],
-  },
-  {
-    id: 'wells', name: 'Twin Wells', theme: 'stream', destination: 'ball',
-    size: [11, 5], start: [0, 2], exit: [10, 3],
-    hole: [...column(3, 5), ...column(7, 5)],
-    portal: [[2, 1, 0], [2, 3, 1], [4, 1, 0], [8, 3, 1]],
-    tree: [[5, 3], [6, 3], [9, 1]],
+    portal: [[2, 0, 0], [6, 0, 0]], shallows: [[3, 0], [4, 0], [5, 0]],
   },
   {
     id: 'stream', name: 'Stream', theme: 'stream',
     size: [9, 7], start: [0, 5], exit: [8, 5],
-    hole: [...column(3, 7, 2), ...column(6, 7, 4)],
+    shallows: [...column(3, 7, 2), ...column(6, 7, 4)],
     tree: [[1, 3], [7, 3]], route: [[5, 1, 'child']],
   },
   {
     id: 'way-back', name: 'The Way Back', theme: 'orchard',
     size: [11, 7], start: [10, 3], exit: [0, 1], escort: 'child',
-    tree: [...column(8, 7, 3), ...column(6, 7, 3), [5, 2], [4, 2], [1, 4]],
-    patrol: [[7, 0, 7, 6]], hole: column(3, 7), portal: [[4, 5, 1], [2, 1, 1]],
+    tree: [
+      ...column(6, 7, 3), ...column(4, 7, 3),
+      [8, 0], [9, 0], [10, 0], [8, 1], [10, 1], [8, 2], [10, 2],
+      [8, 5], [2, 3], [1, 3], [2, 5],
+    ],
+    // The fourth coordinate is the last row of the moving entrance's sweep.
+    portal: [[5, 0, 1, 6], [9, 1, 1]],
+    wind: [[9, 2, 0, 1]],
   },
   {
     ...village, id: 'again', name: 'Home Again',
@@ -58,7 +57,7 @@ const oldWarrior = [
   {
     id: 'garden', name: 'Warrior’s Garden', theme: 'garden',
     size: [11, 1], start: [1, 0], exit: [10, 0],
-    hole: [[3, 0], [4, 0], [7, 0]], route: [[8, 0, 'bell']], drawbridge: [[9, 0]],
+    shallows: [[3, 0], [4, 0], [7, 0]], route: [[8, 0, 'bell']], drawbridge: [[9, 0]],
   },
   {
     id: 'outpost', name: 'Outpost', theme: 'garden',
@@ -90,7 +89,7 @@ const oldWarrior = [
     size: [13, 9], start: [0, 4], exit: [12, 4], slow: true,
     spinner: [[6, 4]],
     wind: [[3, 4, 0, 1], [3, 5, 0, 1], [3, 6, 0, 1], [9, 4, 0, -1], [9, 5, 0, -1], [9, 6, 0, -1]],
-    wall: [...column(4, 9, 3, 4), [2, 6], [2, 7], [3, 8], [7, 6], [7, 7]],
+    wall: [...column(4, 9, 3, 4, 7), [2, 6], [2, 7], [3, 8], [7, 6], [7, 7]],
     route: [[3, 7], [8, 1]],
   },
   {
@@ -215,7 +214,9 @@ export function createWorld(stage, damage = 0, warrior = null) {
   const objects = []
   for (const [kind, positions] of Object.entries(groups)) {
     for (const [x, y, a, b] of positions) {
-      objects.push({ kind, id: objects.length, x, y, a, b, homeX: x, homeY: y, timer: 0 })
+      const obj = { kind, id: objects.length, x, y, a, b, homeX: x, homeY: y, timer: 0 }
+      if (kind === 'portal' && b > y) obj.sweep = b - y
+      objects.push(obj)
     }
   }
   const role = act === 2 && !warrior ? 'mentor' : escort
@@ -223,7 +224,7 @@ export function createWorld(stage, damage = 0, warrior = null) {
     stage, id, name, theme, act, lesson, width, height, damage, warrior, slow, destination,
     powers: lesson || (act !== 1 && id !== 'home'),
     dangerous: !lesson && act !== 1 && !['garden', 'home'].includes(id),
-    triangleHits: 0, patrolHit: false, objects, x, y,
+    triangleHits: 0, objects, x, y,
     exit: { x: exit[0], y: exit[1] },
     route: route.map(([x, y, role]) => ({ x, y, role })),
     followers: role ? [{ x, y, role }] : [],
