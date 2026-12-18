@@ -1,4 +1,4 @@
-import { heroShape } from './forms.js'
+import { heroShape, TRIANGLE_DAMAGE } from './forms.js'
 export { heroShape, abilityName } from './forms.js'
 
 export const repeat = (count, draw) => Array.from({ length: count }, (_, index) => draw(index)).join('')
@@ -22,7 +22,7 @@ export function controlLabel(key, action) {
   return `<span class="key-label">${key}</span><span class="touch-icon" aria-hidden="true">${actionIcons[action]}</span>`
 }
 
-export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form, carriesKey = false } = {}, moodStr = '') {
+export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form, carriesKey = false, wearsFlower = false } = {}, moodStr = '') {
   const shapeStr = roleStr === 'mentor' ? 'square' : roleStr === 'guard' ? 'triangle' : 'circle'
   const formStr = form ?? (roleStr === 'hero' ? heroShape(damage) : shapeStr)
   const cracks = roleStr === 'mentor' ? 2 : formStr === 'triangle' ? triangleHits : formStr === 'square' ? Math.max(0, damage - 2) : damage
@@ -35,7 +35,7 @@ export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form, ca
         ${triangleHits >= 3 ? '<i class="fractures mirrored"></i>' : ''}
       </i>
       <i class="face"><i class="eyes"></i><i class="mouth"></i></i>
-      <i class="scarf"><i></i></i><i class="sprig"></i>
+      <i class="scarf"><i></i></i><i class="${wearsFlower ? 'bloom gift' : 'sprig'}"></i>
     </i>
     ${carriesKey ? '<b class="jewel"></b>' : ''}
   </i>`
@@ -45,13 +45,13 @@ export function mirrorGlass() {
   return `<i class="glass">${actor('mentor')}</i>`
 }
 
-const endingCards = [
-  ['circle', 'Circle with the villagers', 'circle'],
-  ['square', 'Square with the square warrior', 'square', 'square'],
-  ['squareTriangle', 'Square with the triangle warrior', 'square', 'triangle'],
-  ['triangle', 'Triangle alone', 'triangle'],
-  ['ruins', 'Two triangles in the city ruins', 'triangle', 'triangle'],
-]
+export const endingCards = {
+  circle: { label: 'Circle with the villagers', damage: 0 },
+  square: { label: 'Square with the square warrior', damage: 2, warrior: 'square' },
+  squareTriangle: { label: 'Square stays home, triangle warrior climbs the mountain', damage: 2, warrior: 'triangle' },
+  triangle: { label: 'Triangle alone', damage: TRIANGLE_DAMAGE },
+  ruins: { label: 'Two triangles in the city ruins', damage: TRIANGLE_DAMAGE, warrior: 'triangle' },
+}
 
 // Even-odd fill leaves a small opening where the paired shapes interlock.
 const hints = {
@@ -59,29 +59,32 @@ const hints = {
   square: '<path d="M11 11h26v26H11z M27 27h26v26H27z"/>',
   squareTriangle: '<path d="M9 12h28v28H9z M39 19l17 32H22z"/>',
   triangle: '<path d="M32 13L52 49H12z"/>',
+  ruins: '<path d="M19 18L34 46H4z M45 18L60 46H30z"/>',
 }
 
-export function endingTiles(wins, finish) {
-  return endingCards.map(([id, label, hero, warrior]) => {
+export function endingTiles(wins, finish, isLocal = false) {
+  return Object.entries(endingCards).map(([id, { label, damage, warrior }]) => {
     const count = wins[id]
-    if (id === 'ruins' && !count) return ''
+    if (id === 'ruins' && !count && !isLocal) return ''
+    const hero = heroShape(damage)
     const state = !count ? 'locked' : finish === id && count === 1 ? 'reveal' : 'earned'
-    const hint = state !== 'earned' && hints[id]
+    const hint = state === 'locked' || (state === 'reveal' && id !== 'ruins')
       ? `<svg viewBox="0 0 64 64" aria-hidden="true">${hints[id]}</svg>`
       : ''
-    const tile = `<span role="img" class="${state}" data-ending="${id}"`
+    const tile = `<button class="${state}" data-ending="${id}"`
     if (!count) {
       const shapes = warrior ? `${hero} and ${warrior}` : hero
-      return `${tile} aria-label="Undiscovered ending, ${shapes}">${hint}</span>`
+      const action = isLocal ? 'Preview ending' : 'Undiscovered ending'
+      return `${tile}${isLocal ? '' : ' disabled'} aria-label="${action}, ${shapes}">${hint}</button>`
     }
     const crowd = id === 'circle'
       ? `<i class="crowd">${['gardener', 'elder', 'baker', 'child'].map((role) => actor(role)).join('')}</i>`
       : ''
-    return `${tile} aria-label="${label}. Finishes: ${count}">
+    return `${tile} aria-label="Replay ending, ${label}. Finishes: ${count}">
       ${crowd}${actor('hero', { form: hero })}${warrior ? actor('mentor', { form: warrior }) : ''}
       ${id === 'ruins' ? '<i class="camp-flame"></i>' : ''}
       <b>${count}</b>${hint}
-    </span>`
+    </button>`
   }).join('')
 }
 

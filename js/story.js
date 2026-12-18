@@ -26,11 +26,12 @@ const props = {
   opening: 'peak fissure drill', socket: 'blueprint', driven: 'citadel',
   collapse: 'citadel debris', blackout: 'ruinbase', darkcity: 'ruinbase', refill: 'brook',
   escapeview: 'debris brook', valley: 'home sun brook',
-  intercept: 'volley', struck: 'volley', splinter: 'impact', leave: 'well', farewell: 'towers',
+  intercept: 'danger', struck: 'danger', splinter: 'impact', leave: 'well', farewell: 'towers',
   squareturn: 'impact', triangleturn: 'impact', haul: 'practice', reflect: 'practice',
-  smash: 'practice', span: 'practice', offering: 'gift', rest: 'oakshade gift',
+  smash: 'practice', span: 'practice', offering: 'home', celebration: 'home sun',
   greeting: 'home brook', scars: 'sun', tea: 'brook cups', sunset: 'sun brook cups',
-  drop: 'basket', shutters: 'home shutter', withdraw: 'doorway', alone: 'brook',
+  drop: 'basket', shutters: 'home', withdraw: 'home', alone: 'brook',
+  parting: 'peak home trail', ascent: 'peak home trail', overlook: 'sun peak home ledge',
   company: 'brook', outward: 'home towers', haven: 'ruinbase campfire',
 }
 
@@ -41,12 +42,31 @@ const instructions = {
   smash: 'Charge Shatter, then face the cracked slab at release.',
 }
 const piece = (kind, contents = '<i></i>') => `<i class="piece ${kind}">${contents}</i>`
-const source = piece('source sentinel', '<i class="core"></i>')
+const emitter = (kind) => piece(`source ${kind}`, '<i class="core"></i>')
+const source = emitter('sentinel')
 const bullet = piece('bullet')
 const rim = piece('portal')
 const rock = piece('wall')
 const slab = piece('fragile')
 const crate = piece('crate')
+
+function danger({ kind, source = 'sentinel', viaPortal }) {
+  if (kind === 'hole') return piece('hole')
+  if (kind === 'enemy') {
+    const boundary = source === 'guardian' ? piece('territory') : ''
+    return boundary + piece(`enemy ${source}`, actor('guard'))
+  }
+  if (kind === 'emitter') return emitter(source)
+  if (kind === 'beam') return piece('source beam active', '<i class="laser"></i><i class="core"></i>')
+  if (viaPortal) return emitter(source) + rim + rim + bullet
+  if (source === 'radial' || source === 'ring') {
+    const ring = source === 'ring'
+    // Aim one spoke at the warrior while keeping the ring's three-shot gap.
+    return emitter(source) + repeat(ring ? 15 : 10, (i) =>
+      `<i class="ray" style="rotate:${ring ? (i - 2) * 20 : i * 36}deg">${bullet}</i>`)
+  }
+  return emitter(source) + bullet
+}
 
 function practice(scene, damage) {
   const action = `<kbd>${controlLabel('Shift', abilityName(damage))}</kbd>`
@@ -56,9 +76,10 @@ function practice(scene, damage) {
     </i>${targets[scene]}`
 }
 
-function prop(kind, damage, scene) {
+function prop(kind, w, scene) {
   const parts = {
-    practice: () => practice(scene, damage),
+    practice: () => practice(scene, w.damage),
+    danger: () => danger(w.warriorHit),
     room: () => '<i class="windowpane"></i><i class="bed"></i>',
     home: () => cottage() + cottage(true) + cottage(),
     towers: skyline,
@@ -71,14 +92,14 @@ function prop(kind, damage, scene) {
     chart: () => '<i></i><i></i><i></i>',
     windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,
     cups: () => '<i></i><i></i>',
+    trail: () => '',
+    ledge: () => '',
     campfire: () => '<i></i><i></i><i></i>',
     brook: () => `
       ${riverFlow()}
       <i class="pebbles far"></i><i class="pebbles bend"></i><i class="pebbles near"></i>`,
     waterwheel: () => '<i class="sails"><i></i><i></i></i>',
-    gift: () => '<i class="bloom"></i>',
     basket: () => repeat(5, (index) => `<i style="--n:${index}"></i>`),
-    doorway: () => '<i></i>',
     distress: () => '?',
     gem: () => '',
     chimes: () => piece('bell') + piece('bell warning'),
@@ -123,7 +144,7 @@ function prop(kind, damage, scene) {
 function performer(role, w, scene) {
   const [name, mood = ''] = role.split('.')
   let state = {}
-  if (name === 'hero') state = w
+  if (name === 'hero') state = { ...w, wearsFlower: scene === 'offering' || scene === 'celebration' }
   if (name === 'mentor' && !['intercept', 'struck'].includes(scene)) state.form = w.warrior ?? 'square'
   if (name === 'veteran') state.form = 'square'
   if (name === 'young' && ['wound', 'corners', 'warhit'].includes(scene)) state.damage = 1
@@ -145,6 +166,11 @@ class StoryPanel extends HTMLElement {
     const valley = ['refill', 'valley', 'escapeview'].includes(scene)
     const setting = scene === 'haven' ? 'city ruins' : valley ? 'wild village' : palette(w)
     this.className = setting + ' ' + scene + (hint ? ' training' : '')
+    if (['intercept', 'struck', 'splinter'].includes(scene)) {
+      const { kind, viaPortal } = w.warriorHit
+      this.classList.add(`hit-${kind}`)
+      if (viaPortal) this.classList.add('via-portal')
+    }
     this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
     const sceneProps = props[scene].split(' ')
     this.classList.toggle('riverside', roles.length > 0 && sceneProps.includes('brook') && !sceneProps.includes('banks'))
@@ -160,7 +186,7 @@ class StoryPanel extends HTMLElement {
       ${indoors ? '' : sky(sceneProps.includes('sun'))}
       ${city ? skyline() : ''}
       ${indoors ? '' : `<i class="earth">${city ? '' : flowers(95, 21, 80)}</i>`}
-      ${sceneProps.filter((kind) => kind !== 'sun').map((kind) => prop(kind, w.damage, scene)).join('')}
+      ${sceneProps.filter((kind) => kind !== 'sun').map((kind) => prop(kind, w, scene)).join('')}
       <i class="cast">${cast.join('')}</i>
       ${drift()}
     </section>

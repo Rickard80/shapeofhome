@@ -592,13 +592,7 @@ stage-view[inert] .borer { z-index: 11; }
 }
 .lane .bullet { animation: none; display: none; }
 .wound .cracks, .warhit .cracks { animation: appear .18s 1.32s both; }
-.wound .performer, .warhit .performer, .struck .performer:last-child { animation: recoil .38s 1.3s; }
-.intercept .cast .performer:last-child { animation: protect 1.5s both; }
-@keyframes protect { 0% { translate: -235% 0; } 72%,100% { translate: -82% 0; } }
-.intercept .bullet { animation-name: stop-short; }
-.struck .bullet { animation-name: direct; }
-@keyframes stop-short { 0%,22% { translate: 0; } 88%,100% { translate: -36vw; } 88% { opacity: 1; } to { opacity: 0; } }
-@keyframes direct { 0%,22% { translate: 0; } 88%,100% { translate: -15vw; } 88% { opacity: 1; } to { opacity: 0; } }
+.wound .performer, .warhit .performer { animation: recoil .38s 1.3s; }
 .prop.well { top: auto; left: 70%; bottom: 4%; translate: -50%; font-size: min(17vw, 29dvh); width: 1em; height: .5em; }
 .well .portal { inset: auto auto -.17em 0; }
 .leave .performer:last-child { animation: sink 2s .22s ease-in-out both; transform-origin: bottom; }
@@ -738,7 +732,6 @@ stage-view[inert] .borer { z-index: 11; }
 .prop.ruinbase { top: 63%; width: 53%; height: 30%; background: #24314a; clip-path: polygon(0 100%,11% 52%,34% 72%,42% 16%,51% 58%,80% 34%,100% 100%); }
 story-panel.withdraw {
   --unit: min(1vw, 1.8dvh);
-  --threshold: calc(50% + 24em);
   --withdraw-time: 3.6s;
 }
 .withdraw .cast { width: 100%; }
@@ -746,10 +739,10 @@ story-panel.withdraw {
   position: absolute; left: calc(50% - 38 * var(--unit)); bottom: var(--cast-bottom);
   margin: 0; font-size: 16em;
 }
-/* Once their hands meet, move the pair together relative to the door sill. */
+/* Once their hands meet, the parent leads the boy out of view. */
 .withdraw .family {
-  left: var(--threshold); margin-left: -15em; bottom: var(--cast-bottom);
-  width: 30em; height: 16em; transform-origin: center bottom;
+  left: calc(50% - 17em); bottom: var(--cast-bottom);
+  width: 30em; height: 16em;
 }
 .family .performer { position: absolute; bottom: 0; animation: none; }
 .family .performer:first-child { left: 0; margin: 0; }
@@ -763,11 +756,10 @@ story-panel.withdraw {
 }
 .family .child .body::after { animation: wave .5s alternate 2; }
 @media (prefers-reduced-motion: no-preference) {
-  .family { animation: pull-inside var(--withdraw-time) ease-in-out both; }
+  .family { animation: pull-away var(--withdraw-time) ease-in-out both; }
   .family .performer:first-child { animation: approach-hero var(--withdraw-time) ease-in-out both; }
   .family .performer:last-child { animation: catch-child var(--withdraw-time) ease-in-out both; }
   .family .child .mouth { animation: lose-smile var(--withdraw-time) both; }
-  .withdraw .doorway { animation: lose-door var(--withdraw-time) ease-in both; }
 }
 @keyframes approach-hero {
   0%,6% { translate: 55% 0; }
@@ -781,21 +773,17 @@ story-panel.withdraw {
   0%,33% { scale: 1; }
   38%,100% { scale: 1 -1; }
 }
-@keyframes pull-inside {
-  0%,36% { translate: -26em 0; }
-  42% { translate: -27em 0; }
-  65% { translate: -4em 0; scale: .9; }
-  74% { translate: -3em -2em; scale: .62; opacity: 1; }
-  82%,100% { translate: -3em -4em; scale: .45; opacity: 0; }
-}
-@keyframes lose-door {
-  0%,88% { opacity: 1; }
-  100% { opacity: 0; }
+@keyframes pull-away {
+  0%,36% { translate: 0; }
+  42% { translate: -1em 0; }
+  82%,100% { translate: calc(50vw + 20em) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .withdraw .family { translate: -3em -2em; scale: .62; animation: hide-family step-end both; }
-  .withdraw .doorway { animation: lose-door step-end both; }
-  .withdraw :is(.family, .doorway) { animation-duration: var(--withdraw-time) !important; }
+  .withdraw .family {
+    translate: 20em 0;
+    animation: hide-family step-end both;
+    animation-duration: var(--withdraw-time) !important;
+  }
   .family .child .mouth { scale: 1 -1; }
 }
 @keyframes hide-family { 0% { opacity: 1; } 82%,100% { opacity: 0; } }
@@ -803,7 +791,6 @@ story-panel.withdraw {
 .alone .sky { filter: saturate(.65); }
 .alone .cast { padding-bottom: 12vh; }
 .alone .actor { rotate: 8deg; }
-.offering .gift { top: auto; bottom: calc(7vh + 4em); }
 
 /* Sight and timing demonstrations play independently of the live board. */
 .chase { --cycle: 4s; }
@@ -931,7 +918,6 @@ story-panel.withdraw {
   .morning .cast, .tie .cast { padding-bottom: 25%; }
   .prop.volley { bottom: 20%; }
   .prop.well { bottom: 19%; }
-  .offering .gift { bottom: calc(16vh + 4em); }
   .training .practice, .training .cast { bottom: 34%; }
   .prop.banks { top: 55%; }
   .training .practice .prompt { left: 10%; }
@@ -1058,8 +1044,6 @@ story-panel.withdraw {
   .prop.banks .child, .volley .bullet { animation: none; }
   .pursuit .soldier { translate: 4em -1.7em; }
   .volley .bullet { translate: -48vw 0; }
-  .intercept .bullet { translate: -32vw 0; }
-  .struck .bullet { translate: -17vw 0; }
   .bar .beam::after {
     content: ''; position: absolute; inset: 44% -440%;
     rotate: 18deg; background: white; box-shadow: 0 0 .13em #ed3b27;

@@ -60,6 +60,8 @@ A follower retraces the preceding character’s path one tile behind. Turning a 
 
 **Act II.** The old warrior joins with two large cracks. The first damaging contact with either character spends his protection. Freeze just before a hit on the hero and show him intercepting it. On a direct follower hit, keep the impact on him. In both cases the hero takes no wound, the warrior changes into a triangle and a cutscene shows him using a familiar portal to go home. Restart the stage paused at the entrance, alone. Count a simultaneous hit only once.
 
+Show what caused the change. The warrior can catch himself at a pit’s edge, collide with an enemy or emitter, take a shot or get caught in a sweeping beam. Keep the firing pattern and show a portal transfer only if the shot made it through. Carry his reaction into the close-up as his corners fold together. Remember the hit while paging back and forth. Only his resulting form carries into the next attempt.
+
 **If protected**, he leaves as a square at the city gates. Show the farewell only if he is still present. Keep the diamond with the traveller on both paths. No mandatory switch, plate or cutscene may require his presence after the first possible hit. Act III is solo.
 
 ## What a hit changes
@@ -305,11 +307,11 @@ Keep the four neighbours, paths, trees and river in their original positions on 
 
 | Traveller and warrior | The walk | The closing scene |
 | --- | --- | --- |
-| Circle and green square | The neighbours approach and giggle as before. A circle who returns to a triangular warrior also gets this welcome. | The boy runs up and greets the hero. He offers a flower. If there is a crack, let the flower cover it briefly before falling away. Rest beneath the tree. |
+| Circle and either warrior | The neighbours approach and giggle as before. | The boy greets the hero and places a flower on their head. The hero wears it and waves as the whole village celebrates behind them. |
 | Square and green square | After the neighbours hesitate, the warrior hurries over, delighted. | The boy greets the traveller. The warrior reveals his old scars. Share tea by the river. |
-| Square and green triangle | The scarred warrior gives the same delighted wave in his new triangular form. | The triangular warrior and the square traveller share tea and watch the sunset. |
-| Triangle alone | Neighbours back away. A basket drops and shutters close. Suppress the ordinary proximity giggle throughout this walk. | The boy recognises the scarf and starts to greet the hero. The parent draws him inside. Leave the traveller alone beside the flowing river. |
-| Triangle and green triangle | Neighbours back away. The parent draws the boy inside. | The old warrior joins the traveller by the river. They leave the village together and settle beside a fire in the ruins of the city. |
+| Square and green triangle | The scarred warrior gives the same delighted wave in his new triangular form. | After the boy greets them, the two friends wave goodbye. The square traveller stays beside the cottages. The warrior climbs the mountain alone and looks back at the village. |
+| Triangle alone | Neighbours back away. A basket drops and shutters close. Suppress the ordinary proximity giggle throughout this walk. | The boy recognises the scarf and starts to greet the hero. The parent leads him away through the village. Leave the traveller alone beside the flowing river. |
+| Triangle and green triangle | Neighbours back away. The parent leads the boy away through the village. | The old warrior joins the traveller by the river. They leave the village together and settle beside a fire in the ruins of the city. |
 
 ## Presentation
 
@@ -338,7 +340,7 @@ Keep the four neighbours, paths, trees and river in their original positions on 
 | Start a new journey | Confirm replacement of an existing journey. Start in Sleeping Quarters as an intact circle. Keep finish totals and sound preferences. |
 | Complete Home | Count one finish for the ending and retire the checkpoint. Play its closing panels and return to the title. Fade a newly earned picture from grey to colour and show the number of finishes for that ending. |
 
-The title starts with four grey tiles in two rows. The circle gains a crowd of villagers when earned. The two versions of the tea scene have separate counts. Keep the two triangles by the campfire hidden until their first finish, then add a wide tile beneath the other four.
+The title starts with four grey tiles in two rows. The circle gains a crowd of villagers when earned. The riverside tea and the mountain farewell have separate counts. Keep the two triangles by the campfire hidden until their first finish, then add a wide tile beneath the other four.
 
 **Save boundary.** The game records a spent interception as the departure sequence opens. The protected farewell records a square when City Gates clears. Reloading during the panels keeps that outcome. Each stage clear saves the next entrance before its closing panels. Reloading skips those panels. Within an attempt, damage and pending or completed lessons persist. The route, plate state, projectiles and triangle cracks reset on reload. Restarting a lesson preserves the campaign checkpoint.
 
@@ -408,7 +410,7 @@ The second Dash fails if pressed immediately after the step right. Waiting one c
 ## Implementation baseline
 
 - [Layouts](js/levels.js) group named stages by act. A single shared layout keeps the three village walks aligned. The largest board is the 17 × 13 Heart of the City.
-- [Scenes](js/scenes.js) select introductions, interruptions, closing panels and endings. The same warrior outcome governs the flashback, farewell, final walk, tea scene and return to the ruins.
+- [Scenes](js/scenes.js) select introductions, interruptions, closing panels and endings. The warrior’s fate shapes the flashback, farewell, final walk and choice of ending.
 - [The game loop](js/app.js) restarts the stage after a transformation and any required lessons. [Inspection](js/simulation.js) demonstrates a selected threat on a copy. Only a manual pause requires explicit resume.
 
 - The game runs from a static server using native Web Components, plain JavaScript modules, CSS and Web Audio. Progress stays in the current browser. Web Crypto seals the profile, with an IndexedDB copy and a local storage record. If encrypted storage is unavailable, the game warns that progress lasts for the tab.

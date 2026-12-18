@@ -40,7 +40,7 @@ Ground arrows carry you forward and block the way back. Early rivers are safe ba
 
 A change of shape pauses your crossing for a demonstration and a short playable lesson. There are two rooms for Force and one for Shatter. The circular arrow in a lesson restarts that room. After the lessons, you restart the stage paused at its entrance with your new shape. If the old warrior transforms, you restart alone after his cutscene.
 
-The grey pictures at the top left of the title screen hint at possible endings. Each picture fades into colour the first time you reach that ending. Its number shows how often you’ve reached it.
+The grey pictures at the top left of the title screen hint at possible endings. Each picture fades into colour the first time you reach that ending. Its number shows how often you’ve reached it. Select a numbered picture to replay the ending without changing your totals or saved journey. Finish the panels or press Esc to return to the title. On localhost you can also select grey pictures to preview every ending.
 
 Progress is saved in this browser. Continue resumes the current stage with your form and the warrior’s fate intact. The circular arrow on the title starts a new journey after confirmation and preserves finish totals and sound settings.
 

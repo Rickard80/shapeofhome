@@ -46,21 +46,27 @@ const interludes = {
   heart: ['driven', 'collapse', 'blackout', 'refill', 'darkcity'],
   passage: ['valley hero'],
 }
-// The warrior keeps his own form in both versions of the tea scene.
-const tea = ['greeting mentor.wave hero.wave child.wave', 'scars mentor hero', 'tea mentor hero', 'sunset mentor hero']
+
+const greeting = 'greeting mentor.wave hero.wave child.wave'
 const endings = {
-  circle: ['reunion hero.wave child.wave parent', 'offering child hero', 'rest hero.sleep'],
-  square: tea,
-  squareTriangle: tea,
+  circle: [
+    'reunion hero.wave child.wave parent', 'offering child.wave hero',
+    'celebration elder.giggling baker.wave parent.giggling child.giggling hero.wave mentor.giggling gardener.giggling neighbour.wave',
+  ],
+  square: [greeting, 'scars mentor hero', 'tea mentor hero', 'sunset mentor hero'],
+  squareTriangle: [
+    greeting, 'parting hero.wave mentor.wave', 'ascent hero.wave mentor.sad', 'overlook mentor.sad',
+  ],
   triangle: ['drop parent.fear hero', 'shutters hero.sad', 'withdraw hero.sad child.wave parent', 'alone hero.sad'],
   ruins: [
     'drop parent.fear hero', 'withdraw hero.sad child.wave parent',
     'company hero.sad mentor.wave', 'outward hero mentor', 'haven hero mentor',
   ],
 }
+const departure = ['splinter mentor.sad', 'leave hero.sad mentor']
 const events = {
-  intercept: ['intercept hero.surprise mentor', 'splinter mentor', 'leave hero.sad mentor'],
-  struck: ['struck hero.surprise mentor', 'splinter mentor', 'leave hero.sad mentor'],
+  intercept: ['intercept hero.surprise mentor.sad', ...departure],
+  struck: ['struck hero.surprise mentor.sad', ...departure],
   square: ['squareturn hero.surprise', ...introductions.F1],
   triangle: ['triangleturn hero.surprise', ...introductions.S1],
 }

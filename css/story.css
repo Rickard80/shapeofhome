@@ -521,17 +521,6 @@ kbd {
   background: linear-gradient(90deg, #433e35, #865132);
   border-radius: 0 0 20% 20%;
 }
-.oakshade::before {
-  content: '';
-  position: absolute;
-  background: #397b4e;
-  width: 460%;
-  height: 75%;
-  border-radius: 50%;
-  top: -30%;
-  left: -140%;
-  box-shadow: inset 0 -3em #1d5e43;
-}
 .prop.bug,
 .prop.lens,
 .prop.siren,
@@ -806,26 +795,6 @@ kbd {
   clip-path: polygon(60% 0, 42% 42%, 68% 53%, 35% 100%, 46% 56%, 36% 45%);
   background: #fff292;
 }
-.prop.oakshade {
-  width: 12%;
-  height: 94%;
-  left: 70%;
-  background: #865e47;
-  border-radius: 50%;
-}
-.prop.gift {
-  z-index: 1;
-  top: 62%;
-  left: 56%;
-  font-size: 3em;
-  width: 1em;
-  height: 1em;
-  animation: appear 1.4s;
-}
-.rest .gift {
-  left: 30%;
-  animation: fall 4s both;
-}
 @keyframes fall {
   to {
     translate: 170% 350%;
@@ -864,35 +833,6 @@ kbd {
   background: #f17431;
   left: calc(var(--n, 1) * 1em);
   border-radius: 50%;
-}
-.prop.doorway {
-  background: #563733;
-  width: 32em;
-  height: min(36em, 70%);
-  left: var(--threshold);
-  top: auto;
-  bottom: calc(var(--cast-bottom) - 2em);
-  translate: -50% 0;
-  overflow: hidden;
-  border: 2em solid #d5a257;
-  border-radius: 16em 16em 0 0;
-  box-shadow: inset 0 2em 3em #2e1927, 0 .75em #693e31;
-}
-.doorway i {
-  inset: 0 0 0 78%;
-  background: repeating-linear-gradient(90deg, #985938 0 1.8em, #784332 1.8em 2em);
-  border-left: .6em solid #be8050;
-}
-.doorway i::after {
-  content: '';
-  position: absolute;
-  left: .5em;
-  top: 57%;
-  width: 2em;
-  height: 2em;
-  border-radius: 50%;
-  background: #ffcf61;
-  box-shadow: 0 .4em #633126;
 }
 .prop.shutter {
   background: #784332;
@@ -943,19 +883,6 @@ kbd {
 .shutters .shutter {
   animation: shut 1s both;
 }
-.offering .gift {
-  left: 70%;
-  top: 53%;
-  animation: offer 2s both;
-}
-@keyframes offer {
-  from {
-    translate: -9em 3em;
-  }
-  to {
-    translate: -0.65em -1em;
-  }
-}
 @media (max-aspect-ratio: 3/4) {
   .shot {
     inset: 14% 0;
@@ -969,6 +896,102 @@ kbd {
   .performer:first-child:nth-last-child(2) {
     margin-left: 4%;
   }
+}
+
+:is(.offering, .celebration, .withdraw) .earth {
+  height: 65%;
+}
+:is(.offering, .celebration, .withdraw) .prop.home {
+  left: 44%;
+  top: auto;
+  bottom: 39%;
+  translate: -50% 0;
+  font-size: min(1.7vw, 3dvh);
+}
+.withdraw .prop.home {
+  left: 72%;
+}
+.offering .cast {
+  justify-content: center;
+  gap: 7em;
+}
+.offering .performer:last-child .hero {
+  scale: 1;
+  rotate: 0deg;
+}
+.hero .gift {
+  left: 53%;
+  bottom: 94%;
+  font-size: .24em;
+  rotate: 14deg;
+  filter: drop-shadow(0 .05em .04em #81452580);
+}
+.offering .gift {
+  animation: offer 1.6s .35s ease-in-out both;
+}
+@keyframes offer {
+  0%, 15% { translate: -3.8em 2.7em; rotate: -18deg; }
+  76% { translate: -.3em -.6em; rotate: 24deg; }
+  100% { translate: 0; rotate: 14deg; }
+}
+
+/* The back row rises towards the centre, leaving room for the boy and hero. */
+story-panel.celebration {
+  --unit: min(1vw, 1.8dvh);
+}
+.celebration .cast {
+  width: 100em;
+  bottom: var(--cast-bottom);
+  top: auto;
+  padding: 0;
+  z-index: 1;
+}
+.celebration .performer {
+  position: absolute;
+  translate: -50% 0;
+  font-size: 12em;
+  animation: none;
+}
+.celebration .performer:has(.elder) { left: 8%; bottom: .7em; }
+.celebration .performer:has(.baker) { left: 20%; bottom: .96em; }
+.celebration .performer:has(.parent) { left: 31.5%; bottom: 1.15em; }
+.celebration .performer:has(.child) { left: 33%; bottom: .38em; font-size: 9em; }
+.celebration .performer:has(.hero) { left: 50%; bottom: 0; font-size: 22em; z-index: 1; }
+.celebration .performer:has(.mentor) { left: 68.5%; bottom: 1em; font-size: 13em; }
+.celebration .performer:has(.gardener) { left: 81%; bottom: .96em; }
+.celebration .performer:has(.neighbour) { left: 92%; bottom: .7em; }
+@media (max-aspect-ratio: 3/4) {
+  .celebration .cast { bottom: min(16vh, 39vh - 42vw); }
+  .celebration .performer { font-size: 18em; }
+  .celebration .performer:has(.elder) { left: 16%; bottom: 2.1em; }
+  .celebration .performer:has(.baker) { left: 38%; bottom: 2.35em; }
+  .celebration .performer:has(.gardener) { left: 62%; bottom: 2.35em; }
+  .celebration .performer:has(.neighbour) { left: 84%; bottom: 2.1em; }
+  .celebration .performer:has(.parent) { left: 18%; bottom: .68em; font-size: 21em; }
+  .celebration .performer:has(.child) { left: 26%; font-size: 14em; bottom: .2em; }
+  .celebration .performer:has(.hero) { font-size: 32em; }
+  .celebration .performer:has(.mentor) { left: 82%; bottom: .58em; font-size: 22em; }
+}
+.celebration .mentor { scale: -1 1; }
+.celebration .mouth {
+  height: 22%;
+  background: radial-gradient(ellipse at 50% 110%, #ff8880 45%, transparent 48%), #602433;
+}
+.celebration .drift i { background: #ff785b; }
+.celebration .drift i:nth-child(3n) { background: #ffcc32; }
+.celebration .drift i:nth-child(3n + 1) { background: #fffbe0; }
+@media (prefers-reduced-motion: no-preference) {
+  .celebration .actor:not(.hero) {
+    animation: cheer 1.25s ease-in-out infinite;
+  }
+  .celebration .performer:nth-child(even) .actor { animation-delay: -.3s; }
+  .celebration .performer:nth-child(3n) .actor { animation-delay: -.6s; }
+  .celebration .actor.child { animation-duration: .85s; }
+}
+@keyframes cheer {
+  0%, 64%, 100% { transform: none; }
+  10%, 54% { transform: scale(1.06, .94); }
+  32% { transform: translateY(-18%) scale(.97, 1.03) rotate(5deg); }
 }
 
 /* Isolated power demonstrations share the cast's ground line. */
@@ -1161,6 +1184,159 @@ story-panel.training {
     top: 65%;
     color: #b51a32;
   }
+}
+
+/* Hold the cottages and the traveller in place across the goodbye and the climb. */
+:is(.parting, .ascent, .overlook) .sky {
+  z-index: -2;
+  background: linear-gradient(#879ec8, #ffd39e 42%, #fff0ac);
+}
+.chapter-home .peak {
+  z-index: -1;
+  left: 77%;
+  top: max(12%, 70px - 6dvh);
+  translate: -50% 0;
+  width: 84%;
+  height: 50%;
+  background: linear-gradient(160deg, #edbca0, #9d8394 50%, #506282);
+}
+.chapter-home .peak::before,
+.chapter-home .peak::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#686491, #434c70);
+  clip-path: polygon(20% 38%, 21% 68%, 7% 100%, 38% 100%, 49% 49%, 46% 52%, 51% 0, 100% 0, 100% 100%, 0 100%);
+}
+.chapter-home .peak::after {
+  background: linear-gradient(100deg, #fff8df 49%, #cbd6e8 50%);
+  clip-path: polygon(30% 0, 70% 0, 62% 35%, 55% 22%, 53% 32%, 49% 24%, 42% 39%, 44% 26%, 36% 41%);
+}
+:is(.parting, .ascent) .earth {
+  height: 66%;
+  border-radius: 35% 50% 0 0 / 9% 12% 0 0;
+  rotate: 0deg;
+}
+:is(.parting, .ascent) .prop.home {
+  left: 6%;
+  top: auto;
+  bottom: 45%;
+  translate: none;
+  font-size: min(1.7vw, 2.45dvh);
+}
+.prop.trail {
+  inset: 0;
+  width: auto;
+  height: auto;
+  translate: none;
+  background: linear-gradient(#bd9265 50%, #ffe1a0 90%);
+  clip-path: polygon(0 85%, 56% 80%, 75% 67%, 64% 59%, 79% 50%, 81% 50%, 69% 59%, 83% 68%, 61% 92%, 0 100%);
+}
+:is(.parting, .ascent, .overlook) .cast {
+  width: 100%;
+}
+:is(.parting, .ascent, .overlook) .cast .performer {
+  position: absolute;
+  left: 23%;
+  bottom: 15%;
+  translate: -50% 0;
+  margin: 0;
+  font-size: min(17vw, 24dvh);
+  animation: none;
+  transform-origin: 50% 100%;
+}
+:is(.parting, .ascent) .performer:has(.mentor) {
+  left: 59%;
+  font-size: min(18vw, 27dvh);
+}
+.parting .scarf, .ascent .hero .scarf {
+  scale: -1 1;
+}
+.parting .face, .ascent .hero .face {
+  translate: 8% 0;
+}
+.ascent .shot {
+  animation: none;
+}
+.ascent .cast .performer:last-child {
+  transform: translate(20vw, -15dvh) scale(.62);
+}
+.ascent .mentor .face {
+  translate: -9% -4%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ascent .cast .performer:last-child {
+    animation: climb 2.8s .45s ease-in-out both;
+  }
+  .ascent .mentor .shoe {
+    animation: portal-stride .7s .45s linear 4;
+  }
+  .ascent .mentor .other {
+    animation-delay: .8s;
+  }
+  .ascent .mentor .body {
+    animation: uphill-step .35s .45s ease-in-out 8;
+  }
+}
+@keyframes climb {
+  from { transform: none; }
+}
+@keyframes uphill-step {
+  50% { translate: 0 -4%; rotate: -3deg; }
+}
+
+/* The same mill is far below the warrior on the last ridge. */
+.overlook .sky {
+  background: linear-gradient(#444774, #dc8690 34%, #ffc47c 53%, #526985 64%);
+}
+.overlook .peak {
+  height: 62%;
+}
+.overlook .sun {
+  left: 28%;
+  top: 32%;
+}
+.overlook .earth {
+  height: 56%;
+  filter: brightness(.68) saturate(.6);
+}
+.overlook .prop.home {
+  left: 12%;
+  top: auto;
+  bottom: 22%;
+  translate: none;
+  font-size: min(1.05vw, 1.6dvh);
+}
+.overlook .window {
+  background: #fff3a4;
+  box-shadow: 0 0 .7em #ffcd64;
+}
+.prop.ledge {
+  inset: 57% 0 0 39%;
+  width: auto;
+  height: auto;
+  translate: none;
+  background: linear-gradient(112deg, #ba8a82 28%, #615775 28% 42%, #3b3d60 42% 57%, #292d50 57%);
+  clip-path: polygon(0 17%, 32% 4%, 65% 6%, 100% 0, 100% 100%, 19% 100%, 28% 66%, 11% 48%);
+}
+.prop.ledge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #ffeac9, #98a8c9 46%);
+  clip-path: polygon(0 0, 100% 0, 100% 17%, 61% 24%, 43% 21%, 27% 32%, 31% 23%, 0 26%);
+}
+.overlook .cast .performer {
+  left: 69%;
+  bottom: 37%;
+  font-size: min(23vw, 30dvh);
+}
+.overlook .mentor .face {
+  translate: -9% 6%;
+}
+.overlook .drift i {
+  background: #fff9e7;
+  border-radius: 50%;
 }
 
 /* The warrior joins the traveller on the bank, then leads them back to the city. */

@@ -1,4 +1,4 @@
-import { actor, endingTiles, village } from './art.js'
+import { actor, endingCards, endingTiles, village } from './art.js'
 import { endingFor } from './forms.js'
 import { createWorld, finalStage, stageOnRoute } from './levels.js'
 import {
@@ -178,8 +178,7 @@ class HomeJourney extends HTMLElement {
       if (change.finish) {
         const changed = Object.keys(data.wins).some((id) => data.wins[id] !== this.wins[id])
         this.wins = data.wins
-        const tally = this.querySelector('finish-tally')
-        if (changed && tally) tally.innerHTML = endingTiles(this.wins)
+        if (changed) this.renderEndings()
       }
     } catch {
       this.notice('Storage unavailable. Progress lasts for this tab.')
@@ -193,9 +192,22 @@ class HomeJourney extends HTMLElement {
     this.world = null
     this.story = null
     this.main.innerHTML = '<title-screen></title-screen>'
-    this.querySelector('finish-tally').innerHTML = endingTiles(this.wins, finish)
+    this.renderEndings(finish)
     this.querySelector('.new').hidden = !this.record
     this.querySelector('.play').setAttribute('aria-label', this.record ? 'Continue journey' : 'Play')
+  }
+
+  renderEndings(finish) {
+    const tally = this.querySelector('finish-tally')
+    if (tally) tally.innerHTML = endingTiles(this.wins, finish, isLocal)
+  }
+
+  replayEnding(id) {
+    if (!isLocal && !this.wins[id]) return
+    const { damage, warrior } = endingCards[id]
+    this.world = createWorld(finalStage, damage, warrior)
+    this.world.replay = true
+    this.showScene(true, 0)
   }
 
   openField() {
@@ -228,7 +240,7 @@ class HomeJourney extends HTMLElement {
     const { stage, name } = this.world
     const title = document.createElement('button')
     title.className = 'local-title'
-    title.disabled = stage === 1
+    title.disabled = stage === 1 || this.world.replay
     if (!title.disabled) title.title = 'Go to previous stage'
     title.textContent = `${stage} · ${name}`
     if (screen.scene) {
@@ -240,7 +252,7 @@ class HomeJourney extends HTMLElement {
 
   previousStage() {
     const { stage, lesson, damage, warrior, id } = this.world
-    if (!isLocal || stage === 1) return
+    if (!isLocal || stage === 1 || this.world.replay) return
     if (lesson) {
       // The first lesson follows the campaign stage that triggered the change.
       const pending = id === 'F2' ? 'F1' : null
@@ -269,6 +281,7 @@ class HomeJourney extends HTMLElement {
   advance() {
     const w = this.world
     if (this.page + 1 < scenes(w, this.after).length) this.showScene(this.after, this.page + 1)
+    else if (w.replay) this.showTitle()
     else if (w.event) {
       if (this.record.pending) this.openLesson(this.record.pending, true)
       else this.start(this.record)
@@ -376,6 +389,7 @@ class HomeJourney extends HTMLElement {
     }
     if (e.detail) button.blur()
     const cls = button.classList
+    if (button.dataset.ending) return this.replayEnding(button.dataset.ending)
     if (button.hasAttribute('data-enemy')) {
       const id = Number(button.dataset.enemy)
       if (this.inspection?.enemy.id === id) this.stopInspection()
@@ -430,6 +444,7 @@ class HomeJourney extends HTMLElement {
       return
     }
     if (!this.view) {
+      if (this.world?.replay && code === 'Escape') return this.showTitle()
       if (this.story && !this.after && code === 'Escape') this.play()
       if (code === 'Enter' || code === 'Space') {
         if (this.story) this.advance()

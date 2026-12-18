@@ -58,11 +58,16 @@ export const ready = (w) => !nextCheckpoint(w)
 function effect(w, p, kindStr) {
   w.effects.push({ x: p.x, y: p.y, kind: kindStr, life: CLICK, id: w.serial++ })
 }
-function hurt(w, victim) {
+function hurt(w, victim, kind, hazard) {
   if (!victim || !w.dangerous || w.immune || w.move?.dash) return
   w.immune = CLICK * 9
   if (w.followers[0]?.role === 'mentor') {
     w.event = victim === w ? 'intercept' : 'struck'
+    // The shot and follower can both disappear on this tick. Keep only the
+    // cause for the panels, alongside the event, until the solo restart.
+    w.warriorHit = kind === 'shot'
+      ? { kind, source: hazard.source, viaPortal: !!hazard.viaPortal }
+      : { kind, source: hazard.kind }
     w.warrior = 'triangle'
     w.followers.length = 0
     return
@@ -247,10 +252,13 @@ function moveGroup(w) {
   if (!m) return
   const portion = ++m.elapsed / m.duration
   // Resolve contact before a carried crate can commit to the next tile.
-  if (!m.dash && m.elapsed === Math.ceil(m.duration / 2) && hazardAt(w, m.to)) {
-    cancelStride(w, m)
-    hurt(w, w)
-    return
+  if (!m.dash && m.elapsed === Math.ceil(m.duration / 2)) {
+    const hazard = hazardAt(w, m.to)
+    if (hazard) {
+      cancelStride(w, m)
+      hurt(w, w, hazard.kind === 'hole' ? 'hole' : 'emitter', hazard)
+      return
+    }
   }
   function interpolate(entity, from, to) {
     entity.x = from.x + (to.x - from.x) * portion
@@ -431,6 +439,7 @@ function fire(w, source, angle, kindStr = 'shot') {
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
     kind: kindStr,
+    source: source.source ?? source.kind,
     friendly: source.friendly,
     pushed: source.pushed,
     age: 0,
@@ -500,13 +509,14 @@ function fly(w, shot, isDemo) {
       deflect(w, shot)
       const victim = contact(w, shot, 0.39) ?? contact(w, portal, 0.39)
       if (!shot.friendly && victim) {
-        hurt(w, victim)
+        hurt(w, victim, 'shot', shot)
         return false
       }
     }
     const other = mate(w, portal)
     shot.x = other.x
     shot.y = other.y
+    shot.viaPortal = true
   }
   shot.warped = !!portal
   if (isDemo) return true
@@ -523,7 +533,7 @@ function fly(w, shot, isDemo) {
   } else if (!w.move?.dash) {
     const victim = contact(w, shot, 0.39)
     if (victim) {
-      hurt(w, victim)
+      hurt(w, victim, 'shot', shot)
       return false
     }
   }
@@ -552,12 +562,13 @@ function hazards(w) {
     if (enemies.has(obj.kind)) {
       moveEnemy(w, obj)
       if (obj.kind === 'gone') continue
-      hurt(w, contact(w, obj, 0.61))
+      hurt(w, contact(w, obj, 0.61), 'enemy', obj)
     } else if (sources.has(obj.kind)) {
       emit(w, obj)
-      hurt(w, contact(w, obj, 0.53))
+      hurt(w, contact(w, obj, 0.53), 'emitter', obj)
       if (obj.kind === 'beam' && obj.active) {
-        hurt(w, beamHits(obj, w) ? w : w.followers.find((f) => beamHits(obj, f)))
+        const victim = beamHits(obj, w) ? w : w.followers.find((f) => beamHits(obj, f))
+        hurt(w, victim, 'beam', obj)
       }
     } else updateFloor(w, obj)
   }
