@@ -40,6 +40,7 @@ export function restoreCheckpoint(record) {
 function validate(data) {
   if (data.record !== null) data.record = restoreCheckpoint(data.record)
   data.wins = restoreWins(data.wins)
+  data.skipCutscenes = data.wins.circle > 0 && data.skipCutscenes === true
   if (typeof data.muted !== 'boolean' || typeof data.musicMuted !== 'boolean') {
     throw Error('Invalid player profile')
   }
@@ -87,7 +88,7 @@ export async function openProfile() {
   const db = await openDatabase()
   db.onversionchange = () => db.close()
 
-  // Serialize read-modify-write across tabs and keep sound changes independent
+  // Serialize read-modify-write across tabs and keep preferences independent
   // of checkpoint writes. A completed journey is consumed with its win.
   function update(change) {
     return navigator.locks.request(saveName, async () => {

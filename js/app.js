@@ -45,7 +45,8 @@ class GameTools extends HTMLElement {
     if (this.children.length) return
     this.innerHTML = `<button class="music" aria-label="Mute music"><i></i></button>
       <button class="sound" aria-label="Mute all sound"><i></i></button>
-      <button class="full" aria-label="Fullscreen"><i></i></button>`
+      <button class="full" aria-label="Fullscreen"><i></i></button>
+      <button class="cutscenes" aria-label="Skip cutscenes" hidden><i></i></button>`
   }
 }
 customElements.define('game-tools', GameTools)
@@ -98,6 +99,8 @@ class HomeJourney extends HTMLElement {
       this.confirm = this.querySelector('dialog')
       this.record = profile?.data.record ?? null
       this.wins = profile?.data.wins ?? restoreWins()
+      this.skipCutscenes = profile?.data.skipCutscenes ?? false
+      this.updateCutscenes()
       this.music.muted = profile?.data.muted ?? false
       this.music.musicMuted = profile?.data.musicMuted ?? false
       if (!profile) this.notice('Encrypted storage unavailable. Progress lasts for this tab.')
@@ -200,6 +203,7 @@ class HomeJourney extends HTMLElement {
   renderEndings(finish) {
     const tally = this.querySelector('finish-tally')
     if (tally) tally.innerHTML = endingTiles(this.wins, finish, isLocal)
+    this.updateCutscenes()
   }
 
   replayEnding(id) {
@@ -227,7 +231,7 @@ class HomeJourney extends HTMLElement {
     this.impactUntil = 0
     if (record.pending) return this.openLesson(record.pending, record.lessonSeen === record.pending)
     logStage(this.world)
-    if (record.seen === record.stage || !scenes(this.world).length) this.play()
+    if (this.skipCutscenes || record.seen === record.stage || !scenes(this.world).length) this.play()
     else {
       this.store(record)
       this.showScene(false, 0)
@@ -268,20 +272,25 @@ class HomeJourney extends HTMLElement {
   }
 
   showScene(isAfter, index) {
+    this.after = isAfter
+    if (this.skipCutscenes && !this.world.replay) return this.finishScene()
     this.view = null
     this.freeze('auto')
     this.music.cue('panel')
     this.story = document.createElement('story-panel')
-    this.after = isAfter
     this.page = index
     this.story.configure(this.world, isAfter, index)
     this.showScreen(this.story)
   }
 
   advance() {
+    if (this.page + 1 < scenes(this.world, this.after).length) this.showScene(this.after, this.page + 1)
+    else this.finishScene()
+  }
+
+  finishScene() {
     const w = this.world
-    if (this.page + 1 < scenes(w, this.after).length) this.showScene(this.after, this.page + 1)
-    else if (w.replay) this.showTitle()
+    if (w.replay) this.showTitle()
     else if (w.event) {
       if (this.record.pending) this.openLesson(this.record.pending, true)
       else this.start(this.record)
@@ -347,6 +356,7 @@ class HomeJourney extends HTMLElement {
       const warrior = w.id === 'gates' && !w.warrior ? 'square' : w.warrior
       this.store(checkpoint(stageOnRoute(w, 1), w.damage, 0, { ...this.record, warrior }))
     }
+    if (this.skipCutscenes) return this.nextStage()
     const previous = this.view
     await previous.depart(w)
     if (this.view !== previous) return
@@ -379,6 +389,13 @@ class HomeJourney extends HTMLElement {
     music.title = this.music.musicMuted ? 'Unmute music' : 'Mute music'
   }
 
+  updateCutscenes() {
+    const button = this.querySelector('.cutscenes')
+    button.hidden = !this.wins.circle
+    button.setAttribute('aria-pressed', String(this.skipCutscenes))
+    button.title = this.skipCutscenes ? 'Show cutscenes' : 'Skip cutscenes'
+  }
+
   clickControl(e) {
     this.music.enable()
     const button = e.target.closest('button')
@@ -406,6 +423,12 @@ class HomeJourney extends HTMLElement {
     if (cls.contains('next')) this.advance()
     if (cls.contains('skip')) this.play()
     if (cls.contains('home')) this.showTitle()
+    if (cls.contains('cutscenes') && this.wins.circle) {
+      this.skipCutscenes = !this.skipCutscenes
+      this.persist({ skipCutscenes: this.skipCutscenes })
+      this.updateCutscenes()
+      if (this.skipCutscenes && this.story && !this.world.replay) this.finishScene()
+    }
     if (cls.contains('sound') || cls.contains('music')) {
       if (cls.contains('music')) this.music.toggleMusic()
       else this.music.toggle()

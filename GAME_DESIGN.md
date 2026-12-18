@@ -337,10 +337,12 @@ Keep the four neighbours, paths, trees and river in their original positions on 
 | Triangle death | Show the pieces falling apart, close around the impact and reopen upright at the stage start. Reset hazards, pickups, switches and plates. Keep cumulative damage, colour and warrior outcome. Clear triangle wounds. |
 | Clear a stage | Keep the current condition through any closing panels. Save the next stage entrance. Clear triangle wounds on entry. |
 | Reload or continue | Rebuild the saved stage at its entrance. Keep the saved party state and skip any introduction already seen. Normal movement and switches during an unfinished attempt are unsaved. |
-| Start a new journey | Confirm replacement of an existing journey. Start in Sleeping Quarters as an intact circle. Keep finish totals and sound preferences. |
+| Start a new journey | Confirm replacement of an existing journey. Start in Sleeping Quarters as an intact circle. Keep finish totals, sound preferences and the cutscene setting. |
 | Complete Home | Count one finish for the ending and retire the checkpoint. Play its closing panels and return to the title. Fade a newly earned picture from grey to colour and show the number of finishes for that ending. |
 
 The title starts with four grey tiles in two rows. The circle gains a crowd of villagers when earned. The riverside tea and the mountain farewell have separate counts. Keep the two triangles by the campfire hidden until their first finish, then add a wide tile beneath the other four.
+
+**Skip cutscenes.** The first circle finish unlocks a clapperboard beneath Fullscreen. Cutscenes stay on until the player selects it. A red X marks the setting that skips automatic panels and stage exit animations, including the ending. Keep playable lessons, checkpoints and finish counts intact. Replays selected from the title always play.
 
 **Save boundary.** The game records a spent interception as the departure sequence opens. The protected farewell records a square when City Gates clears. Reloading during the panels keeps that outcome. Each stage clear saves the next entrance before its closing panels. Reloading skips those panels. Within an attempt, damage and pending or completed lessons persist. The route, plate state, projectiles and triangle cracks reset on reload. Restarting a lesson preserves the campaign checkpoint.
 

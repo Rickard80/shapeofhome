@@ -382,6 +382,50 @@ game-tools button {
     linear-gradient(black 33%, transparent 33% 67%, black 67%);
   mask-composite: intersect;
 }
+.cutscenes {
+  position: absolute;
+  top: calc(100% + var(--gap));
+  right: 0;
+}
+.cutscenes i {
+  inset: 41% 23% 22%;
+  border-radius: 0 0 12% 12%;
+  background:
+    linear-gradient(var(--cream) 0 0) 50% 57% / 76% 8% no-repeat,
+    linear-gradient(var(--cream) 0 0) 26% 80% / 42% 8% no-repeat,
+    currentColor;
+}
+.cutscenes i::before,
+.cutscenes i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 30%;
+  background: repeating-linear-gradient(120deg, currentColor 0 17%, var(--cream) 17% 30%);
+  box-shadow: inset 0 0 0 0.045em currentColor;
+}
+.cutscenes i::before {
+  bottom: 100%;
+  transform-origin: left bottom;
+  rotate: -16deg;
+  border-radius: 0.08em 0.08em 0 0;
+}
+.cutscenes i::after {
+  top: 0;
+  scale: -1 1;
+}
+.cutscenes[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  width: 78%;
+  height: 78%;
+  rotate: 45deg;
+  background:
+    linear-gradient(#e32c2c 0 0) center / 100% 11% no-repeat,
+    linear-gradient(#e32c2c 0 0) center / 11% 100% no-repeat;
+  filter: drop-shadow(0 1px var(--cream)) drop-shadow(1px 0 var(--cream));
+}
 h1 {
   position: absolute;
   top: 11%;

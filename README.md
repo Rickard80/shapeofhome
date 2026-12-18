@@ -42,7 +42,9 @@ A change of shape pauses your crossing for a demonstration and a short playable 
 
 The grey pictures at the top left of the title screen hint at possible endings. Each picture fades into colour the first time you reach that ending. Its number shows how often you’ve reached it. Select a numbered picture to replay the ending without changing your totals or saved journey. Finish the panels or press Esc to return to the title. On localhost you can also select grey pictures to preview every ending.
 
-Progress is saved in this browser. Continue resumes the current stage with your form and the warrior’s fate intact. The circular arrow on the title starts a new journey after confirmation and preserves finish totals and sound settings.
+Finish as a **circle** to unlock the clapperboard below Fullscreen. Tap it to skip all cutscenes and stage exit animations. A red X appears over the clapperboard while skipping is on. Tap again to turn it off. You still play the power lessons and can replay endings from the title.
+
+Progress is saved in this browser. Continue resumes the current stage with your form and the warrior’s fate intact. The circular arrow on the title starts a new journey after confirmation and preserves finish totals, sound settings and the clapperboard setting.
 
 ## Design and verification
 
