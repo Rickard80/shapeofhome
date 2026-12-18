@@ -66,6 +66,69 @@ test('a grabbed crate moves one tile at a time and can be dropped during cooldow
   assert.equal(w.carried, null)
 })
 
+test('the square faces its crate through pushes, pulls and sidesteps until release', () => {
+  for (const [i, facing] of DIRECTIONS.entries()) {
+    const w = yard()
+    const crate = w.objects[0]
+    w.facing = facing
+    crate.x = w.x + facing[0]
+    crate.y = w.y + facing[1]
+    ability(w)
+    const sideways = DIRECTIONS[(i + 1) % 4]
+    const backward = DIRECTIONS[(i + 2) % 4]
+    for (const dir of [facing, backward, sideways]) {
+      for (let tick = 0; tick < CLICK; tick++) {
+        step(w, dir)
+        assert.equal(w.carried, crate)
+        assert.deepEqual(w.facing, facing)
+      }
+      assert.deepEqual([crate.x - w.x, crate.y - w.y], facing)
+    }
+    ability(w)
+    assert.deepEqual(w.facing, sideways)
+    stride(w, backward)
+    assert.deepEqual(w.facing, backward)
+  }
+})
+
+test('dropping during a pull or sidestep immediately faces the direction of travel', () => {
+  for (const dir of [left, up, down]) {
+    for (const elapsed of [1, CLICK - 1]) {
+      const w = yard()
+      ability(w)
+      for (let tick = 0; tick < elapsed; tick++) step(w, dir)
+      assert.deepEqual(w.facing, right)
+      ability(w)
+      assert.equal(w.carried, null)
+      assert.deepEqual(w.facing, dir)
+      for (let tick = elapsed; tick < CLICK; tick++) step(w)
+      assert.deepEqual(w.facing, dir)
+    }
+  }
+})
+
+test('a hit just after mid-step release preserves the new facing', () => {
+  const w = yard()
+  ability(w)
+  step(w, up)
+  ability(w)
+  w.shots = [{ kind: 'shot', x: 2.7, y: 3, vx: 0.02, vy: 0, age: 0 }]
+  step(w)
+  assert.equal(w.damage, 3)
+  assert.deepEqual(w.facing, up)
+  assert.deepEqual(position(w.objects[0]), [4, 3])
+})
+
+test('a blocked step while carrying does not replace the last travel direction', () => {
+  const w = yard({ kind: 'wall', x: 2, y: 2 })
+  ability(w)
+  stride(w, up)
+  stride(w, left)
+  assert.deepEqual(w.facing, right)
+  ability(w)
+  assert.deepEqual(w.facing, up)
+})
+
 test('a blocked crate stays on its last tile and the hero cannot walk through it', () => {
   for (const kind of ['wall', 'crate', 'fragile', 'tree', 'spinner', 'patrol', 'portal']) {
     const w = yard({ kind, x: 6, y: 3, id: 1, homeX: 6, homeY: 3, a: 6, b: 3 })
@@ -82,6 +145,7 @@ test('a sideways collision releases the crate without stopping the hero', () => 
   const w = yard({ kind: 'wall', x: 4, y: 4 })
   ability(w)
   stride(w, down)
+  assert.deepEqual(w.facing, down)
   stride(w, down)
   assert.equal(w.carried, null)
   assert.deepEqual(position(w), [3, 5])

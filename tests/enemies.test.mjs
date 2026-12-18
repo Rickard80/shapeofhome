@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld, stageIds } from '../js/levels.js'
-import { ability, CLICK, inspectEnemy, step, stepInspection, TICKS_PER_SECOND, WAKE_RADIUS } from '../js/simulation.js'
+import { ability, CLICK, inspectEnemy, sees, step, stepInspection, TICKS_PER_SECOND, WAKE_RADIUS } from '../js/simulation.js'
 
 function arena(...objects) {
   const w = createWorld(20, 2)
@@ -47,6 +47,61 @@ test('the Tower opens with two aimed shots and four splitting shots, then stagge
   for (let i = 0; i < CLICK; i++) step(w, [0, -1])
   assert.deepEqual(first.last, start)
   assert.deepEqual(snipers.find(o => o !== first).last, { x: start.x, y: start.y - 1 })
+})
+
+test('a crate touching the Tower battlement stops the diagonal sniper shot', () => {
+  const w = createWorld(stageIds.indexOf('tower') + 1, 2)
+  const sniper = w.objects.find(o => o.kind === 'sniper' && o.x === 2)
+  Object.assign(w, { x: 1, y: 10 })
+  w.objects.push({ kind: 'crate', x: 1, y: 9 })
+  const demo = inspectEnemy(w, sniper.id)
+  stepInspection(demo)
+  assert.equal(demo.world.shots.length, 1)
+  for (let i = 1; i < CLICK; i++) stepInspection(demo)
+  assert.equal(demo.world.shots.length, 0)
+  advance(w, CLICK)
+  assert.equal(w.damage, 2)
+})
+
+test('touching corners block shots, pursuit and sight in all four directions', () => {
+  for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const sleeper = { kind: 'sleeper', x: 4, y: 4 }
+    const block = { kind: 'crate', x: 4 + dx, y: 4 }
+    const wall = { kind: 'wall', x: 4, y: 4 + dy }
+    const w = arena(sleeper, block, wall)
+    Object.assign(w, { x: 4 + dx, y: 4 + dy })
+    const shot = { kind: 'shot', x: 4, y: 4, vx: dx * 0.03, vy: dy * 0.03, age: 0 }
+    w.shots = [{ ...shot }]
+    assert.equal(sees(w, sleeper), false)
+    advance(w, 2 * CLICK)
+    assert.equal(w.shots.length, 0)
+    assert.deepEqual([Math.round(sleeper.x), Math.round(sleeper.y)], [4, 4])
+    assert.equal(w.damage, 2)
+
+    // Moving either block away opens the corner again.
+    block.x = 7
+    w.shots = [{ ...shot }]
+    assert.equal(sees(w, sleeper), true)
+    advance(w, Math.ceil(0.5 / Math.abs(shot.vx)))
+    assert.equal(w.shots.length, 1)
+    assert.equal(Math.round(sleeper.x), w.x)
+    assert.equal(Math.round(sleeper.y), w.y)
+  }
+})
+
+test('a deflected shot can cross a wall and gate corner only while the gate is open', () => {
+  const gate = { kind: 'gate', x: 5, y: 4 }
+  const w = arena(gate, { kind: 'wall', x: 4, y: 5 })
+  const shot = { kind: 'shot', friendly: true, x: 4.49, y: 4.49, vx: 0.03, vy: 0.03, age: 0 }
+  w.shots = [{ ...shot }]
+  step(w)
+  assert.ok(gate.active)
+  assert.equal(w.shots.length, 0)
+  advance(w, 4 * CLICK)
+  w.shots = [{ ...shot }]
+  step(w)
+  assert.ok(!gate.active)
+  assert.equal(w.shots.length, 1)
 })
 
 test('every stage uses 2.5 tiles per second except for the 6.9-speed sniper', () => {

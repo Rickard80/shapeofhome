@@ -918,10 +918,23 @@ story-panel.withdraw {
 .span .practice .crate, .span .cast .performer:has(.hero) { animation: towards-pit 3.6s infinite; }
 @keyframes towards-pit { 0%,28% { translate: 0; } 60%,94% { translate: calc(15 * var(--unit)); } }
 .smash .practice .wall { left: 12%; }
-.smash .practice .wall i { animation: none; }
-.smash .practice .wall::after { display: none; }
-.smash .performer .hero .face { animation: aim 3s steps(1) infinite; }
-@keyframes aim { 0% { translate: -13%; } 24% { translate: 14%; } }
+.smash .practice :is(.fragile, .strike) { font-size: 15em; left: calc(35% + 2em); }
+.smash .practice .line { left: 35%; --angle: 0deg; --reach: 2em; }
+@media (prefers-reduced-motion: no-preference) {
+  .smash .performer .hero .face { animation: aim var(--cycle) steps(1) infinite; }
+  .smash .practice .strike { animation: mark-tile var(--cycle) step-end infinite; }
+  .smash .cast .performer:has(.hero) { transform-origin: bottom; animation: practice-lunge var(--cycle) linear infinite; }
+}
+@keyframes aim { 0% { translate: -13%; } 20% { translate: 14%; } }
+@keyframes practice-lunge {
+  0%, 17%, 92%, 100% { translate: 0; transform: none; }
+  33.333% { translate: 0; transform: skewX(10deg) scale(1.18, .82); }
+  36% { translate: .55em; transform: skewX(-16deg) scale(1.12, .88); }
+  43% { translate: 2em; transform: skewX(-16deg) scale(1.12, .88); }
+  48%, 88% { translate: 2em; transform: none; }
+  0%, 78%, 100% { opacity: 1; }
+  86%, 92% { opacity: 0; }
+}
 @media (orientation: portrait) {
   .prop.room { font-size: 10vw; }
   .morning .cast, .tie .cast { padding-bottom: 25%; }

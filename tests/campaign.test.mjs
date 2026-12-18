@@ -80,7 +80,7 @@ test('a follower caught mid-stride stops the hero too', () => {
 
 test('the four narrow rooms require their matching power', () => {
   for (const [stage, damage, route] of [
-    [9, 0, paths[8]], ['F1', 2, 'R!U!DRRRRR'], ['F2', 2, 'R!RRRRR'], ['S1', 5, 'R!..RRRRR'],
+    [9, 0, paths[8]], ['F1', 2, 'R!U!DRRRRR'], ['F2', 2, 'R!RRRRR'], ['S1', 5, 'R!...RRR'],
   ]) {
     const walking = createWorld(stage, damage)
     ticks(walking, CLICK * 16, right)
@@ -89,6 +89,17 @@ test('the four narrow rooms require their matching power', () => {
     trace(w, route)
     assert.ok(w.done, stage)
   }
+})
+
+test('Shatter opens the Quarry before the charger strikes, leaving time to dodge', () => {
+  const w = createWorld(stageIds.indexOf('quarry') + 1, 5, 'triangle')
+  trace(w, '!...')
+  assert.deepEqual([w.x, w.y], [3, 3])
+  assert.ok(!w.objects.some(obj => obj.kind === 'fragile'))
+  assert.ok(w.objects.some(obj => obj.kind === 'charger'))
+  trace(w, 'RU..DLLLL')
+  assert.ok(w.done)
+  assert.equal(w.damage, 5)
 })
 
 test('a shot hitting either party member spends one protection, even on a double hit', () => {

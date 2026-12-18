@@ -87,17 +87,17 @@ A hit briefly stops the action, scatters fragments, drops a held crate, cancels 
 **Square · Force.** Face the problem before acting. One press opens a one-click parry in front of the square and can also grab a crate or shove a nearby moving enemy one tile. The cooldown is four clicks.
 
 - Shots up to 1.5 tiles ahead in a narrow strip turn red, grow a broad tail and fly in the facing direction at their original speed. Side and rear shots remain dangerous. A redirected shot can take out a guard or its own emitter. Split descendants inherit the redirection.
-- Grab an adjacent crate and walk to push, pull or sidestep. The grip stays on the same side even if the traveller turns. Press again to drop it, including during cooldown. A blocked crate releases on its last clear tile. A sideways step may still succeed, but the traveller cannot walk through the crate.
+- Grab an adjacent crate and walk to push, pull or sidestep. The square faces the crate while holding it. Press again to drop it, including during cooldown. On release the square turns in the direction of its current or last step. A blocked crate releases on its last clear tile. A sideways step may still succeed, but the traveller cannot walk through the crate.
 - A crate fills a pit to make a bridge. A shoved enemy falls in and leaves the pit open. Crates can provide cover and activate plates, but cannot occupy the exit, a route marker or a companion’s tile.
 
-**Triangle · Shatter.** Start charging two clicks before the desired strike. Keep moving and choose the direction by facing it at release. The burst clears shots, moving enemies, emitters, crates and fragile walls in a narrow area roughly two tiles ahead. Permanent walls and gates remain. A hit before release interrupts the charge. Recovery lasts three clicks after release.
+**Triangle · Shatter.** Charge for two clicks. A dashed bar shows the path as the triangle moves and turns. On release, rush up to two tiles along the ground in one click. Break the first fragile wall, crate, enemy or emitter on contact and continue if the second tile is clear. A second target, permanent obstacle, closed gate, pit, shallows or opposing current stops the rush. Floor switches and portals work along the way. Shots remain dangerous. A hit before release interrupts the charge. Recovery lasts three clicks after release.
 
 ### Teaching a transformation
 
 Freeze the campaign board at the change. Animate the transformation and a short isolated example. Immediately open the corresponding [required power stage](#required-power-stages). The warrior may already be gone. A new crack, a colour shift or the warrior’s own transformation never triggers a hero lesson.
 
 - **Circle to square.** The circle squashes and springs back with one corner sticking out. The eyes follow it. A faster and faster tremble pops out the other three. Land heavily. Show a square grabbing a crate, backing up, sliding it sideways and letting go. In a separate beat it faces a shot and sends it back. Use a single ability icon for both actions.
-- **Square to triangle.** The upper corners pull together. The square strains to hold them apart, then snaps into a triangle. Let the scarf settle in silence. In the example, the triangle charges facing a solid wall, turns towards a cracked one and breaks it on release. The solid wall remains.
+- **Square to triangle.** The upper corners pull together. The square strains to hold them apart, then snaps into a triangle. Let the scarf settle in silence. In the example, the triangle looks at a solid wall, turns towards a cracked one and charges into it. The cracked wall breaks on contact. The solid wall remains.
 - **Back in the puzzle.** Once the player completes the lesson, restart the stage with the new silhouette and power icon. Let the first hero input resume play. A reduced-motion version uses held silhouettes, a clear impact and the same result.
 
 ## Obstacle decisions
@@ -155,7 +155,7 @@ These are walkable strips with impassable borders. Only F1 has two rows. Enlarge
 | **9 · Warrior’s Garden** | The green warrior looks across a two-tile river. A leap silhouette reaches the far bank. The hero is still a circle because permanent damage starts later. | Step right to the brink. Dash right three tiles. Gather the warrior, walk to the next brink and Dash again. The raised drawbridge shortens the second leap to two tiles. Landing on the bell lowers the bridge. A normal step stops at either gap. |
 | **F1 · Storehouse** | A crate blocks a narrow passage. A two-tile recess directly above the hero’s approach and the crate leaves room for both to move sideways. | Face the crate, use Force to grab it, move up together, release it in the recess and walk back down. A straight shove leaves the box in the way. Let the player pull it back or restart this room. |
 | **F2 · Missing Span** | The same crate sits one floor tile before a pit. The opposite bank is empty. The demonstration ends before the box falls. | Grab the crate and push twice. It drops, the grip releases and the top settles flush with the path. Walk over the new bridge. There is no space to take the crate around the pit. |
-| **S1 · The Breach** | A cracked slab seals the corridor. Its split matches the one on the hero’s transformation panel. No charger or other moving object is present. | Approach within two tiles, face the slab and activate Shatter. Hold the facing through the charge. The crack widens and the slab breaks on release. Walk through. A miss leaves the slab intact for another try. |
+| **S1 · The Breach** | A cracked slab seals the corridor. Its split matches the one on the hero’s transformation panel. No charger or other moving object is present. | Approach within two tiles, face the slab and activate Shatter. Aim the dashed bar at the slab. The triangle rushes into it, breaking it on contact. Walk to the exit. A miss leaves the slab intact for another try. |
 
 If the power changes on the last move of a stage, restart that stage after the lesson. Record the pending lesson and completed lessons with the saved form. Resume an interrupted lesson at its entrance. Always return afterwards to the saved campaign entrance. Never spend the campaign’s cooldown, immunity or companion protection inside a lesson.
 
@@ -391,7 +391,7 @@ The [power replays](tests/campaign.test.mjs) start facing right. Times exclude r
 | Garden | Right, Dash, right, wait two clicks, Dash, right twice | Crossed in 1.6 s. Walking stops at the near bank. |
 | Storehouse | Right, Force, up, Force, down, right five | Crossed in 1.6 s. The box remains in the recess. The recess ends above the starting crate tile so it cannot bypass the box. |
 | Missing Span | Right, Force, right five | Crossed in 1.2 s. The pit became a bridge. |
-| Breach | Right, Shatter, wait two clicks, right five | Crossed in 1.6 s. The slab disappeared. |
+| Breach | Right, Shatter, wait three clicks, right three | Crossed in 1.4 s. The triangle stopped on the broken slab’s tile. |
 
 Holding right without using a power failed in each room. The lesson restart button restores that room’s entrance and preserves the campaign checkpoint.
 
@@ -451,7 +451,7 @@ All projectile sources fire together on the first live tick of each stage or ret
 
 | Feature | Rule |
 | --- | --- |
-| Walls, trees, crates and fragile walls | Block walking, Dash and hunter sight. A closed gate also blocks them. Crates can move. Fragile walls can break. |
+| Walls, trees, crates and fragile walls | Block walking, Dash and hunter sight. A closed gate also blocks them. When two solid tiles touch diagonally, enemies, shots and hunter sight cannot pass through their shared corner. Crates can move. Fragile walls can break. |
 | Water, pits and bridges | Early rivers block walking harmlessly. Dark pits in dangerous stages deal a normal hit and return the hero to safety. Dash across or fill a pit with a crate. |
 | Current and sticky ground | Arrows carry the traveller forward and block reverse entry. Currents also bend shots. Walking off sticky ground takes two clicks. |
 | Timed gate | A nine-click cycle includes two warning clicks before four closed clicks. A crate holds it open. If it closes on the hero or any follower, walking and Dash stop until the gate opens. |

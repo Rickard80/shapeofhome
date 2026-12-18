@@ -159,7 +159,7 @@ stage-view[data-retry='open'] {
     transparent 2.45em 5em
   );
 }
-.land {
+:where(.scenery) .land {
   width: 9em;
   height: 12em;
   background: linear-gradient(110deg, #5c9470, #42775a 55%, #366443 56%);
@@ -168,8 +168,8 @@ stage-view[data-retry='open'] {
     inset 1em 1em #cfe17160,
     inset -1em -2em #06494652;
 }
-.land::before,
-.land::after {
+:where(.scenery) .land::before,
+:where(.scenery) .land::after {
   content: '';
   position: absolute;
 }
@@ -411,6 +411,82 @@ stage-view[data-retry='open'] {
 .player .scarf i {
   width: 64%;
 }
+.player .body {
+  rotate: calc(5deg * var(--look));
+}
+.player .face {
+  translate: calc(0.18em * var(--look)) 0;
+}
+.player:is([data-facing="left"], [data-facing="right"]) .triangle .face {
+  translate: calc(0.095em * var(--look)) 0;
+  scale: 0.86 1;
+}
+.player[data-facing="right"] .scarf {
+  scale: -1 1;
+  rotate: 5deg;
+}
+.player[data-facing="down"] .face {
+  translate: 0 0.065em;
+}
+.player[data-facing="down"] .scarf i {
+  width: 39%;
+  rotate: -42deg;
+}
+/* From behind, the knot sits in the middle and both ends trail down. */
+.player[data-facing="up"] .face {
+  display: none;
+}
+.player[data-facing="up"] .scarf {
+  top: 72%;
+  left: 9%;
+  width: 82%;
+  height: 17%;
+  rotate: 0deg;
+  border-radius: 22% 22% 55% 55%;
+}
+.player[data-facing="up"] .square .scarf {
+  left: -1%;
+  width: 102%;
+}
+.player[data-facing="up"] .triangle .scarf {
+  top: 80%;
+  left: 7%;
+  width: 86%;
+}
+.player[data-facing="up"] .scarf::after {
+  right: 36%;
+  width: 28%;
+  top: -25%;
+  border: 0.022em solid #863328;
+  border-radius: 40% 55%;
+  background: linear-gradient(140deg, #ff8654, #ee3823 52%);
+}
+.player[data-facing="up"] .scarf i {
+  left: 50%;
+  top: -40%;
+  width: 0.43em;
+  height: 0.23em;
+  rotate: 68deg;
+  animation-duration: 0.5s;
+}
+.player[data-facing="up"] .scarf i::after {
+  rotate: 49deg;
+  scale: 0.86;
+}
+.player[data-facing="up"] .shoe {
+  rotate: 0deg;
+  border-radius: 30% 30% 46% 46%;
+}
+@media (max-width: 480px), (max-height: 480px) {
+  .player .triangle .eyes {
+    height: 32%;
+  }
+  .player .triangle .eyes::before,
+  .player .triangle .eyes::after {
+    width: 15%;
+    translate: -10% 0;
+  }
+}
 .player.walking .body {
   animation: walk 0.2s infinite;
 }
@@ -465,8 +541,23 @@ stage-view[data-retry='open'] {
   }
 }
 .player.charging .actor {
-  filter: drop-shadow(0 0 calc(0.4em * var(--charge)) white);
-  scale: calc(1 + 0.21 * var(--charge));
+  filter: drop-shadow(0 0 calc(0.24em * var(--charge)) #fff7c0);
+  scale: calc(1 + 0.19 * var(--charge)) calc(1 - 0.18 * var(--charge));
+  rotate: calc(-10deg * var(--look) * var(--charge));
+}
+.player.lunging .actor {
+  filter: drop-shadow(calc(-0.2em * cos(var(--angle))) calc(-0.2em * sin(var(--angle))) #ffed99a6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player.lunging .body {
+    transform: skewX(calc(-16deg * var(--look))) scale(1.12, 0.88);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player.charging .actor {
+    rotate: none;
+    scale: none;
+  }
 }
 .charging .cracks {
   background: white;
@@ -1256,20 +1347,9 @@ button.home i {
   rotate: var(--angle);
   background: repeating-linear-gradient(90deg, #fff1ce 0 0.2em, #eb644d 0.21em 0.4em);
 }
-.piece.player .face {
-  translate: calc(0.05em * var(--look)) 0;
-}
-.piece.player.charging::before {
-  content: '';
-  position: absolute;
-  top: 36%;
-  left: 50%;
-  height: 28%;
-  width: 2.4em;
-  background: linear-gradient(90deg, #fff1, #ffdb82a8);
-  transform-origin: left;
-  rotate: var(--angle);
-  clip-path: polygon(0 30%, 86% 30%, 86% 0, 100% 50%, 86% 100%, 86% 70%, 0 70%);
+.piece.strike {
+  z-index: 9;
+  filter: drop-shadow(0 0 0.025em #773420);
 }
 .piece.bullet.split i {
   border-radius: 45%;

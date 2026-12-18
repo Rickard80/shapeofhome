@@ -524,7 +524,8 @@ class HomeJourney extends HTMLElement {
   activate() {
     if (!this.acceptHeroInput()) return
     const w = this.world
-    if (this.buffer) w.facing = this.buffer
+    if (w.move?.shatter) return
+    if (this.buffer && !w.carried) w.facing = this.buffer
     const before = w.charge
     ability(w)
     if (w.charge && !before) this.music.cue('charge')

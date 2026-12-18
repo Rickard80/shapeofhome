@@ -11,7 +11,7 @@ export const abilityReady = (world) =>
   !(heroShape(world.damage) === 'circle' && partyTrapped(world)) &&
   (!world.cooldown || !!world.carried) &&
   !world.charge &&
-  !world.move?.dash &&
+  !world.move?.dash && !world.move?.shatter &&
   !world.done &&
   !needsRetry(world)
 export const DIRECTIONS = [
@@ -46,6 +46,13 @@ const obstacle = (w, p) => w.objects.find((obj) => solid(obj) && at(obj, p))
 const on = (w, p, kindStr) => w.objects.find((obj) => obj.kind === kindStr && at(obj, p))
 const hazardAt = (w, p) => w.objects.find(obj => at(obj, p) && (obj.kind === 'hole' || sources.has(obj.kind)))
 const walkable = (w, p) => inside(w, p) && !obstacle(w, p) && !on(w, p, 'shallows') && !hazardAt(w, p)
+
+// A diagonal step can skip both solid tiles at their shared corner.
+function closedCorner(w, from, to) {
+  if (from.x === to.x || from.y === to.y) return false
+  return !!obstacle(w, { x: from.x, y: to.y }) && !!obstacle(w, { x: to.x, y: from.y })
+}
+
 function partyTrapped(w) {
   const trapped = member => {
     const p = tile(member)
@@ -60,6 +67,12 @@ function effect(w, p, kindStr) {
   w.effects.push({ x: p.x, y: p.y, kind: kindStr, life: CLICK, id: w.serial++ })
 }
 function hurt(w, victim, kind, hazard) {
+  // A guard can move into the charge just before the tile boundary.
+  if (victim === w && w.move?.shatter && !w.move.shatter.hit &&
+      (kind === 'enemy' || kind === 'emitter') && at(tile(hazard), w.move.to)) {
+    smash(w, hazard)
+    return
+  }
   if (!victim || !w.dangerous || w.immune || w.move?.dash) return
   w.immune = CLICK * 9
   if (w.followers[0]?.role === 'mentor') {
@@ -79,12 +92,12 @@ function hurt(w, victim, kind, hazard) {
   // A push already past the tile boundary stays committed. Before it, cancel
   // a stride into the dropped box so the hero cannot occupy it on release.
   if (w.move?.cargo) {
-    if (at(w.move.to, w.carried)) {
+    if (at(w.move.to, w.move.cargo.crate)) {
       Object.assign(w, w.move.from)
       w.move = null
     } else w.move.cargo = null
   }
-  w.carried = null
+  releaseCrate(w)
   w.charge = w.cooldown = 0
   w.parry = null
   const shape = heroShape(w.damage)
@@ -126,11 +139,18 @@ function canPlace(w, obj, dest) {
   )
 }
 
+function releaseCrate(w) {
+  if (w.carryDirection) w.facing = w.carryDirection
+  w.carryDirection = null
+  w.carried = null
+}
+
 function force(w, origin) {
   const target = ahead(origin, w.facing)
   const crate = on(w, target, 'crate')
   if (crate) {
     w.carried = crate
+    w.carryDirection = w.move?.direction
     if (w.move && !at(origin, w.move.to)) attachCrate(w, origin)
   } else {
     const enemy = w.objects.find((item) => enemies.has(item.kind) && distance(item, target) < 0.7)
@@ -149,7 +169,7 @@ export function ability(w) {
   if (!abilityReady(w)) return
   if (w.carried) {
     effect(w, w.carried, 'force')
-    w.carried = null
+    releaseCrate(w)
     return
   }
   if (w.damage >= TRIANGLE_DAMAGE) {
@@ -173,23 +193,43 @@ export function ability(w) {
   w.cooldown = CLICK * 4
 }
 
-function release(w) {
-  const [dx, dy] = w.facing
-  function inRange(target) {
-    const x = target.x - w.x
-    const y = target.y - w.y
-    const front = x * dx + y * dy
-    return front >= -0.25 && front <= 2.4 && Math.abs(y * dx - x * dy) < 0.85
-  }
-  w.shots = w.shots.filter((shot) => !inRange(shot))
-  for (const obj of w.objects) {
-    if (destructible.has(obj.kind) && inRange(obj)) {
-      obj.kind = 'gone'
-      effect(w, obj, 'burst')
+function shatterTarget(w, p) {
+  return obstacle(w, p) ?? w.objects.find(obj => destructible.has(obj.kind) && at(tile(obj), p))
+}
+
+// The aiming bar and the charge follow the same ground route.
+export function shatterPath(w) {
+  const path = []
+  if (partyTrapped(w)) return path
+  const origin = tile(w)
+  let target
+  for (let i = 1; i <= 2; i++) {
+    const p = ahead(origin, w.facing, i)
+    if (!inside(w, p) || on(w, p, 'hole') || on(w, p, 'shallows') || againstWind(w, origin, p)) break
+    const obj = shatterTarget(w, p)
+    if (obj) {
+      if (target || !destructible.has(obj.kind)) break
+      target = obj
     }
+    path.push(p)
+    if (on(w, p, 'portal')) break
   }
-  for (const step of [1, 2]) effect(w, ahead(w, w.facing, step), 'burst')
+  return path
+}
+
+function release(w) {
+  const path = shatterPath(w)
+  if (path.length) {
+    startMove(w, path[0], CLICK / path.length)
+    w.move.shatter = { next: path[1], hit: false }
+  }
   w.cooldown = CLICK * 3
+}
+
+function smash(w, obj) {
+  w.move.shatter.hit = true
+  obj.kind = 'gone'
+  effect(w, obj, 'burst')
 }
 
 function startMove(w, to, duration, isDash = false) {
@@ -202,26 +242,34 @@ function attachCrate(w, origin) {
   const crate = w.carried
   const to = ahead(crate, [w.move.to.x - origin.x, w.move.to.y - origin.y])
   if (!canPlace(w, crate, to) || (w.followers.length && at(to, origin))) {
-    w.carried = null
+    releaseCrate(w)
     return
   }
   w.move.cargo = { crate, to }
 }
 
-function canWalk(w, origin, dest) {
+function againstWind(w, origin, dest) {
   const arrow = on(w, dest, 'wind')
-  if (arrow && (dest.x - origin.x) * arrow.a + (dest.y - origin.y) * arrow.b < 0) return false
+  return arrow && (dest.x - origin.x) * arrow.a + (dest.y - origin.y) * arrow.b < 0
+}
+
+function canWalk(w, origin, dest) {
+  if (againstWind(w, origin, dest)) return false
   const enteringCrate = w.carried && at(w.carried, dest)
   if (!inside(w, dest) || on(w, dest, 'shallows') || (!enteringCrate && obstacle(w, dest))) return false
   if ((!w.dangerous || w.immune) && hazardAt(w, dest)) return false
   return true
 }
 
-function walk(w, origin, dest, duration) {
-  if (!canWalk(w, origin, dest)) return false
+function walk(w, direction, dest, duration) {
+  if (!canWalk(w, w, dest)) return false
   const enteringCrate = w.carried && at(w.carried, dest)
   startMove(w, dest, duration)
-  if (w.carried) attachCrate(w, origin)
+  w.move.direction = direction
+  if (w.carried) {
+    w.carryDirection = direction
+    attachCrate(w, w)
+  }
   if (enteringCrate && !w.carried) {
     w.move = null
     return false
@@ -240,7 +288,7 @@ function moveCrate(w, m) {
   // Recheck at the tile boundary. A gate can close or an enemy can move
   // into the destination during the first half of the stride.
   if (!canPlace(w, crate, to)) {
-    w.carried = null
+    releaseCrate(w)
     m.cargo = null
     if (at(crate, m.to)) cancelStride(w, m)
     return
@@ -249,7 +297,7 @@ function moveCrate(w, m) {
   if (hole) {
     hole.kind = 'bridge'
     crate.kind = 'gone'
-    w.carried = null
+    releaseCrate(w)
     m.cargo = null
   } else Object.assign(crate, to)
 }
@@ -257,9 +305,14 @@ function moveCrate(w, m) {
 function moveGroup(w) {
   const m = w.move
   if (!m) return
-  const portion = ++m.elapsed / m.duration
+  m.elapsed++
   // Resolve contact before a carried crate can commit to the next tile.
   if (!m.dash && m.elapsed === Math.ceil(m.duration / 2)) {
+    if (m.shatter) {
+      const obj = shatterTarget(w, m.to)
+      if (obj && (m.shatter.hit || !destructible.has(obj.kind))) return cancelStride(w, m)
+      if (obj) smash(w, obj)
+    }
     const hazard = hazardAt(w, m.to)
     if (hazard) {
       cancelStride(w, m)
@@ -268,6 +321,7 @@ function moveGroup(w) {
     }
   }
   function interpolate(entity, from, to) {
+    const portion = m.elapsed / m.duration
     entity.x = from.x + (to.x - from.x) * portion
     entity.y = from.y + (to.y - from.y) * portion
   }
@@ -305,7 +359,7 @@ function moveGroup(w) {
 
 function warpParty(w, destination) {
   w.move = null
-  w.carried = null
+  releaseCrate(w)
   for (const entity of [w, ...w.followers]) {
     entity.x = destination.x
     entity.y = destination.y
@@ -342,14 +396,16 @@ function updateFloor(w, obj) {
 
 export function sees(w, enemy) {
   const samples = Math.ceil(distance(w, enemy) * 5)
+  let previous = tile(enemy)
   for (let i = 1; i < samples; i++) {
     const p = tile({
       x: enemy.x + ((w.x - enemy.x) * i) / samples,
       y: enemy.y + ((w.y - enemy.y) * i) / samples,
     })
-    if (obstacle(w, p)) return false
+    if (obstacle(w, p) || closedCorner(w, previous, p)) return false
+    previous = p
   }
-  return true
+  return !closedCorner(w, previous, tile(w))
 }
 
 function approach(w, enemy, target, speed) {
@@ -362,7 +418,7 @@ function approach(w, enemy, target, speed) {
     block.kind = 'gone'
     effect(w, block, 'burst')
   }
-  if (!inside(w, p) || (block && solid(block))) {
+  if (!inside(w, p) || (block && solid(block)) || closedCorner(w, tile(enemy), p)) {
     if (enemy.kind === 'charger') enemy.timer = 0
     return
   }
@@ -503,7 +559,8 @@ function fly(w, shot, isDemo) {
     for (const spread of [-0.47, 0, 0.47]) fire(w, shot, angle + spread)
     return false
   }
-  const wind = on(w, tile(shot), 'wind')
+  const from = tile(shot)
+  const wind = on(w, from, 'wind')
   // Each arrow adds velocity once on entry, regardless of time spent on it.
   if (wind && wind !== shot.wind) {
     shot.vx += wind.a * 0.023
@@ -513,7 +570,7 @@ function fly(w, shot, isDemo) {
   shot.x += shot.vx
   shot.y += shot.vy
   const p = tile(shot)
-  if (!inside(w, p) || obstacle(w, p)) return false
+  if (!inside(w, p) || obstacle(w, p) || closedCorner(w, from, p)) return false
   const portal = on(w, p, 'portal')
   if (portal && !shot.warped) {
     // A portal captures shots at the tile edge, outside the normal hit radius.
@@ -537,7 +594,7 @@ function fly(w, shot, isDemo) {
   if (shot.friendly) {
     const victim = w.objects.find((obj) => destructible.has(obj.kind) && distance(shot, obj) < 0.55)
     if (victim) {
-      if (victim === w.carried) w.carried = null
+      if (victim === w.carried) releaseCrate(w)
       if (victim === w.move?.cargo?.crate) w.move.cargo = null
       victim.kind = 'gone'
       effect(w, victim, 'burst')
@@ -697,20 +754,22 @@ function arrive(w) {
 function walkWithWind(w, dir) {
   const wind = on(w, w, 'wind')
   if (!dir && !wind) return
-  w.facing = dir ?? [wind.a, wind.b]
-  if (!wind) return walk(w, w, ahead(w, dir), on(w, w, 'sticky') ? CLICK * 2 : CLICK)
+  // While carrying, travel changes independently of the direction of the grip.
+  const direction = dir ?? [wind.a, wind.b]
+  if (!w.carried) w.facing = direction
+  if (!wind) return walk(w, dir, ahead(w, dir), on(w, w, 'sticky') ? CLICK * 2 : CLICK)
 
   const drift = ahead(w, [wind.a, wind.b])
-  if (!dir) return walk(w, w, drift, CLICK)
+  if (!dir) return walk(w, direction, drift, CLICK)
   const alignment = dir[0] * wind.a + dir[1] * wind.b
   if (alignment < 0) return
-  if (alignment > 0) return walk(w, w, drift, CLICK / 2)
+  if (alignment > 0) return walk(w, dir, drift, CLICK / 2)
 
   // Combine perpendicular steps without cutting through corners. Slide along walls.
   const forward = ahead(w, dir)
   if (canWalk(w, w, forward) && canWalk(w, w, drift) &&
-      walk(w, w, ahead(drift, dir), CLICK)) return
-  if (!walk(w, w, forward, CLICK)) walk(w, w, drift, CLICK)
+      walk(w, dir, ahead(drift, dir), CLICK)) return
+  if (!walk(w, dir, forward, CLICK)) walk(w, [wind.a, wind.b], drift, CLICK)
 }
 
 export function step(w, dir) {
@@ -724,14 +783,25 @@ export function step(w, dir) {
   if (!w.move && !trapped) {
     walkWithWind(w, dir)
   }
-  const flying = w.move?.dash
+  const stride = w.move
   if (!trapped) moveGroup(w)
   if (w.charge && !--w.charge) release(w)
   hazards(w)
   if (w.parry && !--w.parry.ticks) w.parry = null
   if (!w.event && !needsRetry(w)) {
-    if (!w.move) arrive(w)
+    if (!w.move) {
+      arrive(w)
+      // Finish floor contacts, objectives and follower steps before continuing.
+      const strike = stride?.shatter
+      if (strike?.next && !w.done && !w.drilling && at(w, stride.to) && !partyTrapped(w)) {
+        const obj = shatterTarget(w, strike.next)
+        if (!obj || (!strike.hit && destructible.has(obj.kind))) {
+          startMove(w, strike.next, stride.duration)
+          w.move.shatter = { hit: strike.hit }
+        }
+      }
+    }
     if (w.drilling && !w.shots.length) w.done = true
   }
-  if (flying && !w.move) effect(w, w, 'land')
+  if (stride?.dash && !w.move) effect(w, w, 'land')
 }

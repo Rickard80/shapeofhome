@@ -36,7 +36,7 @@ Ground arrows carry you forward and block the way back. Early rivers are safe ba
 
 - **Dash** becomes available in the Warrior’s Garden. Face a gap and leap up to three tiles. Your companion lands with you.
 - **Force** lets a square grab an adjacent crate. Push, pull or sidestep with it, then use Force again to let go. Facing a shot and using Force sends it back.
-- **Shatter** lets a triangle break fragile walls, crates and threats. Keep moving during the charge and face the target at release.
+- **Shatter** shows a dashed bar as the triangle charges. Move and turn to aim, then rush up to two squares along the ground. Break the first fragile wall, crate, enemy or emitter in your path. Gaps stop you and shots can still hit you.
 
 A change of shape pauses your crossing for a demonstration and a short playable lesson. There are two rooms for Force and one for Shatter. The circular arrow in a lesson restarts that room. After the lessons, you restart the stage paused at its entrance with your new shape. If the old warrior transforms, you restart alone after his cutscene.
 

@@ -1,6 +1,6 @@
 import { TRIANGLE_DAMAGE, heroShape } from './forms.js'
 import { abilityName, actor, controlLabel, cottage, repeat, drift, drill, flowers, mirrorGlass, riverFlow, seedFor } from './art.js'
-import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, TICKS_PER_SECOND, CLICK, WAKE_RADIUS } from './simulation.js'
+import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, shatterPath, TICKS_PER_SECOND, CLICK, WAKE_RADIUS } from './simulation.js'
 
 export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
 const townsfolk = ['baker', 'elder', 'gardener', 'neighbour']
@@ -116,7 +116,8 @@ function stateOf(obj, w) {
   const state = [obj.kind]
   if (obj.kind === 'hero') {
     if (w.immune) state.push('immune')
-    if (w.move) state.push(w.move.dash ? 'jumping' : 'walking')
+    if (w.move?.shatter) state.push('lunging')
+    else if (w.move) state.push(w.move.dash ? 'jumping' : 'walking')
     if (w.charge) state.push('charging')
     if (w.immune > CLICK * 8 && w.lastWound) state.push(w.damage > TRIANGLE_DAMAGE ? 'shattering' : 'changing')
   }
@@ -131,6 +132,7 @@ function stateOf(obj, w) {
   if (obj.alert) state.push('alert')
   if (obj.search) state.push('searching')
   if (obj.pushed) state.push('pushed')
+  if (obj.strike) state.push('strike')
   if (obj === w.carried) state.push('carried')
   if (obj.kind === 'wall' && obj.a === 'battlement') state.push('battlement')
   return state.join(' ')
@@ -309,6 +311,7 @@ export class StageView extends HTMLElement {
     if (obj.kind === 'hero') {
       if (node.facing !== w.facing) {
         const [dx, dy] = w.facing
+        node.dataset.facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right'
         node.style.setProperty('--angle', Math.atan2(dy, dx) + 'rad')
         node.style.setProperty('--look', dx)
         node.facing = w.facing
@@ -326,6 +329,16 @@ export class StageView extends HTMLElement {
         node.querySelectorAll('.bolt').forEach((el, i) => el.classList.toggle('free', i < completed))
       }
     }
+  }
+
+  drawSight(w, origin, target, id, strike = false) {
+    const x = target.x - origin.x
+    const y = target.y - origin.y
+    if (!strike) this.draw({ ...target, kind: 'target', id }, w, 'aim')
+    this.draw({
+      x: origin.x, y: origin.y, kind: 'line', id, strike,
+      length: Math.hypot(x, y), angle: Math.atan2(y, x),
+    }, w, 'sight')
   }
 
   drawGoal(point, index, w) {
@@ -375,24 +388,14 @@ export class StageView extends HTMLElement {
         this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')
       }
       if (obj.warn && obj.last && (!inspection || obj.id === this.selectedId)) {
-        this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')
         if (obj.kind === 'charger' || obj.kind === 'sniper') {
-          const x = obj.last.x - obj.x
-          const y = obj.last.y - obj.y
-          this.draw(
-            {
-              x: obj.x,
-              y: obj.y,
-              kind: 'line',
-              id: obj.id,
-              length: Math.hypot(x, y),
-              angle: Math.atan2(y, x),
-            },
-            w,
-            'sight',
-          )
-        }
+          this.drawSight(w, obj, obj.last, obj.id)
+        } else this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')
       }
+    }
+    if (w.charge && !inspection) {
+      const end = shatterPath(w).at(-1)
+      if (end) this.drawSight(w, w, end, 'hero', true)
     }
     for (const shot of w.shots) this.draw(shot, w, 'bullet')
     for (const fx of w.effects) this.draw(fx, w, 'fx')

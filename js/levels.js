@@ -39,12 +39,12 @@ const lostChild = [
     id: 'way-back', name: 'The Way Back', theme: 'orchard',
     size: [11, 7], start: [10, 3], exit: [0, 1], escort: 'child',
     tree: [
-      ...column(6, 7, 3), ...column(4, 7, 3),
+      ...column(6, 7, 2 ), ...column(4, 7, 3),
       [8, 0], [9, 0], [10, 0], [8, 1], [10, 1], [8, 2], [10, 2],
-      [8, 5], [2, 3], [1, 3], [2, 5],
+      [8, 5], [2, 3], [1, 3], [2, 5], [5, 5], [5, 6],
     ],
     // The fourth coordinate is the last row of the moving entrance's sweep.
-    portal: [[5, 0, 1, 6], [9, 1, 1]],
+    portal: [[5, 0, 1, 4], [9, 1, 1]],
     wind: [[9, 2, 0, 1], [3, 3, 0, 1]],
   },
   {
@@ -161,6 +161,7 @@ const shapeOfHome = [
     sniper: [[2, 9], [12, 6]], split: [[6, 4]],
     wall: [[2, 10, 'battlement'], [12, 7, 'battlement'],
       [3, 7], [4, 7], [8, 7], [9, 7], [4, 2], [4, 3], [8, 2], [8, 3]],
+    crate: [[4, 9], [9, 9]],
     route: [[1, 4], [10, 1]],
   },
   {

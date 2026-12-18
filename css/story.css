@@ -965,7 +965,7 @@ kbd {
   rotate: 0deg;
 }
 .hero .gift {
-  left: 53%;
+  left: 55%;
   bottom: 94%;
   font-size: .24em;
   rotate: 14deg;
@@ -1172,10 +1172,6 @@ story-panel.training {
   0%, 48%, 96%, 100% { translate: 0; opacity: 1; }
   63%, 72% { translate: 70% -30%; opacity: 0; }
 }
-.smash .fragile {
-  left: 73%;
-}
-.smash .hero,
 .reflect .hero {
   animation: charge-up var(--cycle) infinite;
 }
@@ -1183,14 +1179,14 @@ story-panel.training {
   0%, 14%, 35%, 100% { transform: none; filter: none; }
   24% { transform: scale(1.12); filter: drop-shadow(0 0 0.12em white); }
 }
-.smash .piece i {
+.smash .fragile i {
   animation: break-block var(--cycle) infinite;
 }
 @keyframes break-block {
-  0%, 27%, 96%, 100% { scale: 1; opacity: 1; }
-  40%, 80% { scale: 0; opacity: 0; }
+  0%, 40%, 96%, 100% { scale: 1; opacity: 1; }
+  48%, 80% { scale: 0; opacity: 0; }
 }
-.smash .piece::after {
+.smash .fragile::after {
   content: '';
   position: absolute;
   inset: -8%;
@@ -1200,14 +1196,14 @@ story-panel.training {
   animation: practice-burst var(--cycle) ease-out infinite;
 }
 @keyframes practice-burst {
-  0%, 26%, 51%, 100% { scale: 0; opacity: 0; }
-  33% { scale: 1; opacity: 1; }
+  0%, 40%, 54%, 100% { scale: 0; opacity: 0; }
+  44% { scale: 1; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .haul .crate i {
     outline: 0.045em solid var(--cream);
   }
-  .smash .piece::after {
+  .smash .fragile::after {
     animation: none;
     opacity: 0.8;
   }

@@ -39,7 +39,7 @@ const instructions = {
   haul: 'Use Force to grip a crate, move with it, then use Force to release it.',
   reflect: 'Face a shot and use Force to send it back.',
   span: 'Push the crate towards the pit with Force.',
-  smash: 'Charge Shatter, then face the cracked slab at release.',
+  smash: 'Face the cracked slab as Shatter charges. Rush forward up to two tiles and smash the first breakable object in your path.',
 }
 const piece = (kind, contents = '<i></i>') => `<i class="piece ${kind}">${contents}</i>`
 const emitter = (kind) => piece(`source ${kind}`, '<i class="core"></i>')
@@ -70,7 +70,10 @@ function danger({ kind, source = 'sentinel', viaPortal }) {
 
 function practice(scene, damage) {
   const action = `<kbd>${controlLabel('Shift', abilityName(damage))}</kbd>`
-  const targets = { haul: crate, reflect: bullet, smash: rock + slab, span: piece('hole') + crate }
+  const targets = {
+    haul: crate, reflect: bullet, span: piece('hole') + crate,
+    smash: rock + slab + piece('line strike'),
+  }
   return `<i class="prompt" aria-hidden="true">
       ${action}${scene === 'haul' ? `<kbd>← ↑</kbd>${action}` : ''}
     </i>${targets[scene]}`
