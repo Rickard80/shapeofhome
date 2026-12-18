@@ -2,6 +2,7 @@ import { heroShape, TRIANGLE_DAMAGE } from './forms.js'
 
 export const TICKS_PER_SECOND = 60
 export const CLICK = 12
+export const WAKE_RADIUS = 3
 const volleyInterval = 1.8 * TICKS_PER_SECOND
 const warningStart = volleyInterval - 2 * CLICK
 export const needsRetry = (world) => world.triangleHits >= 4
@@ -417,8 +418,8 @@ function moveEnemy(w, enemy) {
       enemy.timer = Math.max(0, enemy.timer - 1)
       break
     case 'sleeper':
-      if (d < 3) enemy.alert = true
-      if (enemy.alert) approach(w, enemy, w, 0.36)
+      if (d < WAKE_RADIUS) enemy.alert = true
+      if (enemy.alert) approach(w, enemy, w, 0.54)
       break
     case 'guardian':
       enemy.alert = distance(w, home) < 3.5
@@ -558,10 +559,13 @@ function advanceShots(w, isDemo = false) {
 }
 
 function hazards(w) {
+  const movers = []
   for (const obj of w.objects) {
     if (enemies.has(obj.kind)) {
+      const { x, y } = obj
       moveEnemy(w, obj)
       if (obj.kind === 'gone') continue
+      if (obj.x !== x || obj.y !== y) movers.push(obj)
       hurt(w, contact(w, obj, 0.61), 'enemy', obj)
     } else if (sources.has(obj.kind)) {
       emit(w, obj)
@@ -571,6 +575,14 @@ function hazards(w) {
         hurt(w, victim, 'beam', obj)
       }
     } else updateFloor(w, obj)
+  }
+  // Resolve footsteps together so enemy order can't change who wakes this tick.
+  if (movers.length) {
+    for (const obj of w.objects) {
+      if (obj.kind === 'sleeper' && !obj.alert && movers.some(m => distance(m, obj) < WAKE_RADIUS)) {
+        obj.alert = true
+      }
+    }
   }
   advanceShots(w)
 }

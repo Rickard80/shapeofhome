@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld, stageIds } from '../js/levels.js'
-import { ability, CLICK, step, TICKS_PER_SECOND } from '../js/simulation.js'
+import { ability, CLICK, inspectEnemy, step, stepInspection, TICKS_PER_SECOND, WAKE_RADIUS } from '../js/simulation.js'
 
 function arena(...objects) {
   const w = createWorld(19, 2)
@@ -93,6 +93,54 @@ test('a hunter falls into a pit while pursuing the hero and leaves the pit open'
   advance(w, CLICK * 2)
   assert.deepEqual(w.objects, [pit])
   assert.equal(pit.kind, 'hole')
+})
+
+test('a sleeper wakes inside three tiles and keeps chasing faster than the hunter', () => {
+  const sleeper = { kind: 'sleeper', x: 4, y: 7 }
+  const w = arena(sleeper)
+  assert.equal(sleeper.x - w.x, WAKE_RADIUS)
+  advance(w, CLICK)
+  assert.ok(!sleeper.alert)
+  assert.equal(sleeper.x, 4)
+  step(w, [1, 0])
+  assert.equal(sleeper.alert, true)
+  advance(w, CLICK - 1)
+  const hunter = { kind: 'hunter', x: 4, y: 7, homeX: 4, homeY: 7 }
+  advance(arena(hunter), CLICK)
+  assert.ok(4 - sleeper.x > 4 - hunter.x)
+  assert.ok(Math.abs((4 - sleeper.x) * TICKS_PER_SECOND / CLICK - 2.7) < 1e-9)
+  w.x = 0
+  const before = sleeper.x
+  step(w)
+  assert.ok(sleeper.x < before)
+})
+
+test('a passing hunter wakes the forest sleeper in either object order, a stationary guard does not', () => {
+  for (const reverse of [false, true]) {
+    const w = createWorld(stageIds.indexOf('forest') + 1)
+    const sleeper = w.objects.find(o => o.kind === 'sleeper')
+    const hunter = w.objects.find(o => o.kind === 'hunter')
+    // The hero stays just outside the circle while the hunter crosses its upper edge.
+    Object.assign(w, { x: 0, y: 1 })
+    Object.assign(hunter, { x: 6, y: 1 })
+    w.objects.push({ kind: 'guardian', x: 4, y: 2, homeX: 4, homeY: 2 })
+    if (reverse) w.objects.reverse()
+    advance(w, 4)
+    assert.ok(!sleeper.alert)
+    step(w)
+    assert.equal(sleeper.alert, true)
+    step(w)
+    assert.ok(sleeper.x < 3)
+  }
+})
+
+test('inspecting the forest sleeper demonstrates waking without disturbing the live sleeper', () => {
+  const w = createWorld(stageIds.indexOf('forest') + 1)
+  const sleeper = w.objects.find(o => o.kind === 'sleeper')
+  const demo = inspectEnemy(w, sleeper.id)
+  for (let i = 0; i < 10 * CLICK; i++) stepInspection(demo)
+  assert.equal(demo.enemy.alert, true)
+  assert.ok(!sleeper.alert)
 })
 
 for (const kind of ['sleeper', 'spinner']) {

@@ -22,7 +22,7 @@ function trace(w, path) {
 
 const paths = [
   'RRRRRR', 'UUURRURRRRR', 'DRRRDRUURRRR', 'RRRR', 'UUURRRRURDDDRRDR',
-  'LLLLLLLUULLL', 'LLLLLDLLDDD', 'R!.R..!.RR', 'RRRRRRR',
+  'LLLLLLL.LLLUUU', 'LLLLLDLLDDD', 'R!.R..!.RR', 'RRRRRRR',
   'DDRDRDRRUUUUURUURURRDDDDRR', 'UUUUUURRRRRLDDLLLDDDUURRRRRRRR',
   'RRRRRUURRRRUUUUR', 'RRR...RRUUUUUURRRRRRRDDD', 'RRRRRR', 'RR.RRRDRURRRR',
   'RRRLLLDDDDRRRRRRRRRRUUUU', 'RRRUUUURUDDDDRRRRRRDRRRRLURUUUUU',
@@ -201,13 +201,15 @@ test('The Way Back has one moving portal, with a safe crossing for both travelle
   const landing = portals.find(o => !o.sweep)
   assert.equal(portal.a, landing.a)
   assert.deepEqual([landing.x, landing.y], [9, 1])
-  assert.equal(w.objects.filter(o => o.kind === 'wind').length, 1)
+  assert.equal(w.objects.filter(o => o.kind === 'wind').length, 2)
   trace(w, 'LLLLLLL')
   assert.deepEqual([w.x, w.y, w.followers[0].x], [3, 3, 4])
   assert.ok(portal.y > portal.homeY)
-  trace(w, 'R')
-  assert.equal(w.x, 4)
-  trace(w, 'LUULLL')
+  trace(w, 'U')
+  assert.deepEqual([w.x, w.y], [3, 4])
+  trace(w, 'U')
+  assert.deepEqual([w.x, w.y], [3, 4])
+  trace(w, 'LLLUUU')
   assert.ok(w.done)
 })
 
@@ -232,7 +234,7 @@ test('catching the hero or the trailing child only costs time on The Way Back', 
     assert.deepEqual([w.x, w.y], [9, 2])
     trace(w, 'UU')
     assert.deepEqual([w.x, w.y], [9, 3])
-    trace(w, 'LLLLLLUULLL')
+    trace(w, 'LLLLLL.LLLUUU')
     assert.ok(w.done)
   }
 })
@@ -418,8 +420,8 @@ test('the child follows through the orchard and village, then the warrior takes 
   trace(stream, 'D')
   assert.deepEqual(stream.followers[0], { x: 5, y: 1, role: 'child' })
   const w = createWorld(6)
-  trace(w, 'LLLLLLLUU')
-  assert.deepEqual(w.followers[0], { x: 3, y: 2, role: 'child' })
+  trace(w, 'LLLLLLL.L')
+  assert.deepEqual(w.followers[0], { x: 3, y: 4, role: 'child' })
   assert.equal(createWorld(7).followers[0].role, 'child')
   assert.equal(createWorld(8).followers[0].role, 'mentor')
   assert.equal(createWorld(13, 1, 'triangle').followers.length, 0)

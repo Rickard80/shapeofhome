@@ -27,7 +27,7 @@ const routes = [
   ['stones', 'RRR', 'hole', 'hole'],
   ['shrine', 'RRRRRRRR', 'hole', 'hole'],
   ['forest', 'RRRRRUUUU', 'enemy', 'hunter'],
-  ['forest', 'UUUUUUU', 'enemy', 'sleeper', 'struck'],
+  ['forest', 'UUUUUURRUU', 'enemy', 'sleeper', 'struck'],
   ['mill', 'RRURRRRRDDL', 'shot', 'spinner'],
   ['mill', 'RRURRRRD', 'emitter', 'spinner'],
   ['aqueduct', 'UUR........', 'shot', 'sentinel'],

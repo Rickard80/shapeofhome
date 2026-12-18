@@ -45,7 +45,7 @@ const lostChild = [
     ],
     // The fourth coordinate is the last row of the moving entrance's sweep.
     portal: [[5, 0, 1, 6], [9, 1, 1]],
-    wind: [[9, 2, 0, 1]],
+    wind: [[9, 2, 0, 1], [3, 3, 0, 1]],
   },
   {
     ...village, id: 'again', name: 'Home Again',
@@ -81,7 +81,7 @@ const oldWarrior = [
     size: [13, 9], start: [1, 7], exit: [11, 1],
     tree: [[2, 2], [2, 3], [2, 4], [4, 6], [5, 6], [5, 2], [6, 2], [7, 2],
       [7, 4], [8, 4], [9, 4], [10, 6], [10, 7]],
-    hunter: [[9, 2]], sleeper: [[2, 1]], route: [[6, 7]],
+    hunter: [[9, 2]], sleeper: [[5, 3]], route: [[6, 7]],
   },
   {
     id: 'mill', name: 'Watermill', theme: 'mill',
@@ -153,10 +153,10 @@ const shapeOfHome = [
   {
     id: 'tower', name: 'Cartographer’s Tower', theme: 'tower', destination: 'lift',
     size: [13, 11], start: [6, 10], exit: [6, 0],
-    sniper: [[2, 9], [10, 9]], split: [[6, 5]],
-    wall: [[2, 10, 'battlement'], [10, 10, 'battlement'],
+    sniper: [[2, 9], [12, 6]], split: [[6, 4]],
+    wall: [[2, 10, 'battlement'], [12, 7, 'battlement'],
       [3, 7], [4, 7], [8, 7], [9, 7], [4, 2], [4, 3], [8, 2], [8, 3]],
-    route: [[1, 4], [11, 4]],
+    route: [[1, 4], [10, 1]],
   },
   {
     id: 'settlement', name: 'Lost Settlement', theme: 'ruins',

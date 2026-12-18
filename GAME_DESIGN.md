@@ -426,7 +426,7 @@ Moving enemies act continuously. Contact with a moving enemy or an emitter is da
 | Enemy | Pattern and counterplay |
 | --- | --- |
 | Hunter | Pursues at 2.4 tiles per second only while it can see the traveller. Behind cover it follows the last sighting for up to 1.6 seconds, searches briefly on arrival and retraces its path. New sight restores pursuit. |
-| Sleeper | Wakes within three tiles and keeps following at 1.8 tiles per second. Take a wider route to leave it asleep. |
+| Sleeper | Wakes when the traveller or a moving enemy comes within three tiles. Once awake it keeps chasing the traveller at 2.7 tiles per second. Give it room and lead the hunter away from it. |
 | Guardian | Defends a radius of 3.5 tiles around its post. Leaves pursuit to return when the traveller exits that area. |
 | Charger | Marks a position for 0.6 seconds, rushes towards it for up to 1.2 seconds, then recovers for 0.2 seconds. Step aside after the lock. A charge can break fragile walls. |
 | Mimic | Moves towards the oldest of the last six recorded destinations once the history fills. Consider where a loop will bring it. |

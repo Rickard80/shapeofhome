@@ -1,6 +1,6 @@
 import { TRIANGLE_DAMAGE, heroShape } from './forms.js'
 import { abilityName, actor, controlLabel, cottage, repeat, drift, drill, flowers, mirrorGlass, riverFlow, seedFor } from './art.js'
-import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, TICKS_PER_SECOND, CLICK } from './simulation.js'
+import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, TICKS_PER_SECOND, CLICK, WAKE_RADIUS } from './simulation.js'
 
 export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
 const townsfolk = ['baker', 'elder', 'gardener', 'neighbour']
@@ -163,6 +163,7 @@ export class StageView extends HTMLElement {
     this.className = palette(world)
     this.style.setProperty('--cols', world.width)
     this.style.setProperty('--rows', world.height)
+    this.style.setProperty('--wake-radius', WAKE_RADIUS)
     this.innerHTML = `${landmarks(world)}
       ${world.id === 'rabbit' ? `<i class="brook board-river" aria-hidden="true">${riverFlow()}</i>` : ''}
       <div class="field">${ground(world)}</div>
@@ -364,6 +365,9 @@ export class StageView extends HTMLElement {
       } else this.draw(obj, w)
       if (pauseReason && obj.kind === 'guardian') {
         this.draw({ x: obj.homeX, y: obj.homeY, id: obj.id, kind: 'territory', active: obj.alert }, w, 'zone')
+      }
+      if (pauseReason && obj.kind === 'sleeper' && !obj.alert) {
+        this.draw({ x: obj.x, y: obj.y, id: obj.id, kind: 'wake-zone' }, w, 'zone')
       }
       if (obj.kind === 'hunter' && obj.timer && !obj.alert && obj.last && (!inspection || obj.id === this.selectedId)) {
         this.draw({ ...obj.last, id: obj.id, kind: 'target' }, w, 'aim')

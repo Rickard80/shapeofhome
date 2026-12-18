@@ -823,6 +823,54 @@ button.piece * {
 .piece.guardian .actor {
   --color: #42c7e4;
 }
+.piece.wake-zone {
+  z-index: 1;
+}
+.piece.wake-zone > i {
+  inset: calc(50% - var(--wake-radius) * 1em);
+  border-radius: 50%;
+  border: 0.06em dashed #e2faff;
+  background: #347cd52b;
+  box-shadow: inset 0 0 0 0.09em #23589370, 0 0 0 0.025em #23589399;
+}
+.field .sleeper:not(.alert) .actor {
+  scale: 1.08 0.8;
+  animation: doze 2.6s ease-in-out infinite;
+}
+@keyframes doze {
+  45% { transform: scale(0.96, 1.1); }
+}
+.field .sleeper:not(.alert) .eyes {
+  border: none;
+  animation: none;
+}
+.field .sleeper:not(.alert) .eyes::before,
+.field .sleeper:not(.alert) .eyes::after {
+  background: none;
+  width: 23%;
+  height: 75%;
+  translate: -24% 0;
+  border-bottom: 0.06em solid;
+}
+.field .sleeper:not(.alert) .mouth {
+  left: 43%;
+  top: 72%;
+  width: 14%;
+  height: 21%;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+:where(.field) .sleeper:not(.alert)::after {
+  content: 'zZ';
+  position: absolute;
+  bottom: 69%;
+  left: 55%;
+  rotate: -18deg;
+  font: 900 0.34em/1 system-ui;
+  color: #fff9cc;
+  text-shadow: 0 0.06em 0.08em #142449, 0 0 0.14em #142449;
+}
 .piece .bug {
   inset: 22% 13%;
   background:
