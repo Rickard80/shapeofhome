@@ -431,17 +431,17 @@ function moveEnemy(w, enemy) {
   if (on(w, tile(enemy), 'hole')) enemy.kind = 'gone'
 }
 
-function fire(w, source, angle, kindStr = 'shot') {
+function fire(w, origin, angle, kindStr = 'shot') {
   const speed = (kindStr === 'fast' ? 6.9 : 2.5) / TICKS_PER_SECOND
   w.shots.push({
-    x: source.x,
-    y: source.y,
+    x: origin.x,
+    y: origin.y,
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
     kind: kindStr,
-    source: source.source ?? source.kind,
-    friendly: source.friendly,
-    pushed: source.pushed,
+    source: origin.source ?? origin.kind,
+    friendly: origin.friendly,
+    pushed: origin.pushed,
     age: 0,
     id: w.serial++,
   })
