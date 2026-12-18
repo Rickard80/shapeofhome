@@ -59,4 +59,4 @@ The game uses HTML, CSS and plain JavaScript with native Web Components. CSS dra
 - **Movement and puzzles** — [simulation.js](js/simulation.js) advances the world 60 times a second. Enemy inspection runs on a separate copy of the frozen field.
 - **Rendering and input** — [app.js](js/app.js) handles the game loop, keyboard and touch input. [stage.js](js/stage.js) updates the playing field and controls.
 - **Sound** — [platform.js](js/platform.js) uses the Web Audio API to synthesise the music, effects and ambient sounds.
-- **Progress** — [save.js](js/save.js) uses Web Crypto, IndexedDB and local storage to save checkpoints and settings in the current browser. If encrypted storage is unavailable, progress lasts for the tab.
+- **Progress** — [save.js](js/save.js) uses Web Crypto, IndexedDB and local storage to save checkpoints and settings in the current browser. The game replaces unreadable or incompatible saves with a fresh profile, resetting the journey, ending totals and settings. The browser console logs the reason. If storage is unavailable, progress lasts only until you reload or close the tab.

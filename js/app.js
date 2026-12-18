@@ -183,7 +183,8 @@ class HomeJourney extends HTMLElement {
         this.wins = data.wins
         if (changed) this.renderEndings()
       }
-    } catch {
+    } catch (error) {
+      console.error('Could not save progress.', error)
       this.notice('Storage unavailable. Progress lasts for this tab.')
     }
   }
@@ -606,5 +607,8 @@ class HomeJourney extends HTMLElement {
     else this.animateWorld(time)
   }
 }
-const profile = await openProfile().catch(() => null)
+const profile = await openProfile().catch((error) => {
+  console.error('Could not open saved progress.', error)
+  return null
+})
 customElements.define('home-journey', HomeJourney)

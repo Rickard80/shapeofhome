@@ -93,11 +93,23 @@ export async function openProfile() {
   function update(change) {
     return navigator.locks.request(saveName, async () => {
       const current = await snapshot(db)
-      if (!current && localStorage.getItem(saveName) !== null) throw Error('Save key unavailable')
-      const key =
-        current?.key ??
-        (await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']))
-      const data = current ? await unseal(key, current.sealed) : { record: null, muted: false, musicMuted: false, wins: restoreWins() }
+      const mirror = localStorage.getItem(saveName)
+      let { key, sealed } = current ?? {}
+      let data
+      // Only replace unreadable data. Storage access and write errors propagate.
+      if (current !== undefined || mirror !== null) {
+        try {
+          if (!key) throw Error('Save key unavailable')
+          data = await unseal(key, sealed)
+        } catch (error) {
+          console.warn('Resetting unreadable save.', error)
+        }
+      }
+      if (!data) {
+        key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+        data = { record: null, muted: false, musicMuted: false, wins: restoreWins() }
+        sealed = null
+      }
       if (change?.finish) {
         if (data.record?.stage === finalStage && endingFor(data.record) === change.finish) {
           data.wins[change.finish]++
@@ -106,12 +118,11 @@ export async function openProfile() {
       } else if (change) {
         Object.assign(data, change)
       }
-      let sealed = current?.sealed
-      if (!current || change) {
+      if (!sealed || change) {
         sealed = await seal(key, data)
         await snapshot(db, { key, sealed })
       }
-      if (localStorage.getItem(saveName) !== sealed) localStorage.setItem(saveName, sealed)
+      if (mirror !== sealed) localStorage.setItem(saveName, sealed)
       return data
     })
   }

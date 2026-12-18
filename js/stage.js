@@ -438,7 +438,7 @@ class StageControls extends HTMLElement {
     const bedroom = w.id === 'quarters'
     this.innerHTML = `<button class="home" aria-label="Return to title"><i></i></button>
       ${w.lesson ? '<button class="restart" aria-label="Restart lesson">↻</button>' : ''}
-      ${bedroom ? '<button class="start-prompt" aria-label="Resume with Space"><i></i>SPACE</button>' : ''}
+      ${bedroom ? '<button class="start-prompt" aria-label="Resume" aria-keyshortcuts="Space"><i></i><span class="key-label">SPACE</span></button>' : ''}
       <nav aria-label="Game controls">
         <button class="keys" data-dir="2" aria-label="Move left">←</button>
         ${bedroom ? '' : `
