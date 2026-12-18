@@ -4,7 +4,7 @@
 
 A child goes missing. A little yellow circle ties on a red scarf and sets out from the village. The trail leads through orchards and over waterfalls, all the way to a city of machines.
 
-*The Shape of Home* is a wordless puzzle adventure told across three acts. Each journey visits 26 of the 27 main stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
+*The Shape of Home* is a wordless puzzle adventure told across three acts. Each journey visits 27 of the 28 main stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
 
 ## Play locally
 

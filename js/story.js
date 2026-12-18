@@ -11,7 +11,7 @@ function skyline() {
 
 const props = {
   morning: 'room', tie: 'room', welcome: 'home brook', worry: 'home distress',
-  missing: 'dream', roll: 'brook banks', vanish: 'brook banks',
+  missing: 'dream', stroll: 'dream', roll: 'brook banks', vanish: 'brook banks',
   trinket: 'brook gem', rescue: 'brook gem', crossing: 'stones', orchardpath: 'portalpath',
   reunion: 'home brook', offeringkey: 'brook', recognition: 'thought', drill: 'blueprint',
   drain: 'brook', match: 'blueprint', upstream: 'brook', together: 'stones windtrail',
@@ -87,7 +87,7 @@ function prop(kind, w, scene) {
       <i class="steel-frame">${repeat(3, () => '<i></i>')}</i>
       <i class="mast"></i><i class="stays"></i><i class="jib"></i><i class="cab"></i>
       <i class="hoist"><i class="cable"></i><i class="sling"><i class="girder"></i></i></i>`,
-    dream: () => actor('child'),
+    dream: () => actor('child', {}, scene === 'stroll' ? 'wave' : ''),
     train: () => repeat(5, () => '<i></i>'),
     chart: () => '<i></i><i></i><i></i>',
     windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,

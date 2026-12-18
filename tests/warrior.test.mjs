@@ -29,7 +29,7 @@ const routes = [
   ['forest', 'RRRRRUUUU', 'enemy', 'hunter'],
   ['forest', 'UUUUUURRUU', 'enemy', 'sleeper', 'struck'],
   ['mill', 'RRURRRRRDDL', 'shot', 'spinner'],
-  ['mill', 'RRURRRRD', 'emitter', 'spinner'],
+  ['mill', '...RRURRRRD', 'emitter', 'spinner'],
   ['aqueduct', 'UUR........', 'shot', 'sentinel'],
   ['aqueduct', 'RU.', 'shot', 'sentinel', 'intercept', true],
   ['aqueduct', 'RUR', 'shot', 'sentinel', 'struck', true],

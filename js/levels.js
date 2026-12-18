@@ -55,6 +55,11 @@ const lostChild = [
 
 const oldWarrior = [
   {
+    ...village, id: 'quest', name: 'A New Quest',
+    start: home, exit: orchard,
+    villager: [...village.villager, [2, 3, 'child'], [2, 4, 'parent']],
+  },
+  {
     id: 'garden', name: 'Warrior’s Garden', theme: 'garden',
     size: [11, 1], start: [1, 0], exit: [10, 0],
     shallows: [[3, 0], [4, 0], [7, 0]], route: [[8, 0, 'bell']], drawbridge: [[9, 0]],
@@ -239,8 +244,8 @@ export function createWorld(stage, damage = 0, warrior = null) {
   const role = act === 2 && !warrior ? 'mentor' : escort
   return {
     stage, id, name, theme, act, lesson, width, height, damage, warrior, destination,
-    powers: lesson || (act !== 1 && id !== 'home'),
-    dangerous: !lesson && act !== 1 && !['garden', 'home'].includes(id),
+    powers: lesson || (act !== 1 && theme !== 'village'),
+    dangerous: !lesson && act !== 1 && theme !== 'village' && id !== 'garden',
     triangleHits: 0, objects, x, y,
     exit: { x: exit[0], y: exit[1] },
     route: route.map(([x, y, role]) => ({ x, y, role })),

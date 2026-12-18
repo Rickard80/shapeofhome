@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { CLICK, DIRECTIONS, step } from '../js/simulation.js'
 import { finalStage } from '../js/levels.js'
 import { checkpoint, restoreWins } from '../js/save.js'
 
@@ -37,6 +38,32 @@ async function clear(game) {
   await game.resolveStage()
 }
 
+test('Upstream leads into a playable village departure before the Garden', async () => {
+  const { game } = journey()
+  game.start(checkpoint(7, 0, 7))
+  const home = game.world.exit
+  await clear(game)
+  for (let panel = 0; panel < 7; panel++) game.advance()
+
+  const w = game.world
+  assert.equal(w.id, 'quest')
+  assert.deepEqual({ x: w.x, y: w.y }, home)
+  assert.ok(game.paused && !game.story && !w.powers)
+  assert.deepEqual(w.followers.map(f => f.role), ['mentor'])
+  const villagers = w.objects.filter(o => o.kind === 'villager')
+  assert.equal(villagers.length, 6)
+  assert.ok(villagers.some(o => o.a === 'parent'))
+  for (const move of 'UUURRURRRRR') {
+    for (let tick = 0; tick < CLICK; tick++) step(w, DIRECTIONS['RDLU'.indexOf(move)])
+  }
+  assert.ok(w.done)
+  assert.ok(villagers.find(o => o.a === 'child').greeted)
+  await game.resolveStage()
+  assert.equal(game.world.id, 'garden')
+  assert.ok(game.world.powers)
+  assert.equal(game.world.followers[0].role, 'mentor')
+})
+
 test('only a circle finish unlocks skipping, and cutscenes stay on until selected', async () => {
   const { game, button, toggle } = journey(0)
   for (const damage of [2, 1]) {
@@ -65,10 +92,10 @@ test('only a circle finish unlocks skipping, and cutscenes stay on until selecte
 test('skipping saves the next stage and counts the ending once, with replays still available', async () => {
   const { game, toggle } = journey()
   toggle()
-  game.start(checkpoint(18))
+  game.start(checkpoint(19))
   await clear(game)
   assert.equal(game.story, null)
-  assert.deepEqual(game.record, checkpoint(19, 0, 19, { warrior: 'square' }))
+  assert.deepEqual(game.record, checkpoint(20, 0, 20, { warrior: 'square' }))
   game.start(checkpoint(finalStage, 2, 0, { warrior: 'square' }))
   await clear(game)
   assert.equal(game.record, null)
@@ -84,7 +111,7 @@ test('skipping saves the next stage and counts the ending once, with replays sti
 test('skipping warrior and transformation panels keeps the solo restart and playable lessons', async () => {
   const { game, toggle } = journey()
   toggle()
-  game.start(checkpoint(9))
+  game.start(checkpoint(10))
   Object.assign(game.world, { event: 'intercept', warrior: 'triangle' })
   await game.resolveStage()
   assert.equal(game.story, null)
@@ -99,7 +126,7 @@ test('skipping warrior and transformation panels keeps the solo restart and play
       assert.equal(game.record.lessonSeen, room)
       await clear(game)
     }
-    assert.equal(game.world.stage, 9)
+    assert.equal(game.world.stage, 10)
     assert.equal(game.world.damage, damage)
     assert.equal(game.record.pending, null)
     assert.ok(game.paused)

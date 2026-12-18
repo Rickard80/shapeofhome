@@ -175,6 +175,51 @@ story-panel nav .current {
   left: 33%;
   bottom: 18%;
 }
+.stroll .performer:only-child {
+  margin-right: calc(10 * var(--unit));
+  font-size: 19em;
+  animation: none;
+}
+.stroll .hero {
+  animation: none;
+}
+.stroll .hero .face {
+  translate: 10% -7%;
+  rotate: -8deg;
+}
+.stroll .hero .scarf {
+  scale: -1 1;
+}
+.stroll .dream {
+  top: auto;
+  bottom: calc(var(--cast-bottom) + 25em);
+  left: calc(50% + 11em);
+  translate: -50% 0;
+}
+.stroll .dream::before {
+  left: 14%;
+  box-shadow: -2em 3em 0 -0.6em var(--cream);
+}
+.stroll .dream .child {
+  scale: -1 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stroll .cast, .stroll .dream {
+    animation: orchard-stroll 2.4s linear both;
+  }
+  .stroll .hero .body {
+    animation: skip-step .3s ease-in-out 8;
+  }
+  .stroll .hero .shoe {
+    animation: portal-stride .6s linear 4;
+  }
+  .stroll .hero .other {
+    animation-delay: .3s;
+  }
+}
+@keyframes orchard-stroll {
+  from { transform: translateX(-11em); }
+}
 .prop.footprints {
   top: 78%;
   left: 37%;

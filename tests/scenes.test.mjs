@@ -9,20 +9,20 @@ import { endingCards, endingTiles } from '../js/art.js'
 const panels = (w, after) => scenes(w, after).map(line => line.split(' ')[0])
 
 test('the second departure follows a complete playable reunion', () => {
-  assert.deepEqual(panels(createWorld(3)), ['missing'])
+  assert.deepEqual(scenes(createWorld(3)), ['missing hero.sad parent.sad', 'stroll hero'])
   assert.deepEqual(scenes(createWorld(4)), ['roll', 'vanish hero.surprise'])
   assert.deepEqual(panels(createWorld(7), true), ['reunion', 'offeringkey', 'recognition', 'drill', 'drain', 'match', 'upstream'])
-  assert.deepEqual(panels(createWorld(8)), ['together'])
+  assert.deepEqual(panels(createWorld(9)), ['together'])
 })
 
 test('the Outpost introduces the same young warrior seen at the memorial', () => {
-  assert.deepEqual(scenes(createWorld(9)), ['lane young.wave', 'wound young.fear', 'corners young.surprise'])
-  assert.ok(scenes(createWorld(15)).includes('warhit young.fear'))
+  assert.deepEqual(scenes(createWorld(10)), ['lane young.wave', 'wound young.fear', 'corners young.surprise'])
+  assert.ok(scenes(createWorld(16)).includes('warhit young.fear'))
 })
 
 test('the warrior’s form chooses one crossing between Aqueduct and Hilltop', () => {
-  for (const [fate, crossing] of [[null, 15], ['triangle', 13]]) {
-    const route = [12, 14, crossing, 16]
+  for (const [fate, crossing] of [[null, 16], ['triangle', 14]]) {
+    const route = [13, 15, crossing, 17]
     for (const [i, stage] of route.entries()) {
       const w = createWorld(stage, 0, fate)
       if (i > 0) assert.equal(stageOnRoute(w, -1), route[i - 1])
@@ -36,37 +36,37 @@ test('the warrior’s form chooses one crossing between Aqueduct and Hilltop', (
       assert.ok(intro.includes('morning young.sleep'))
       assert.equal(intro.at(-1), 'memorial hero mentor.sad')
     }
-    assert.deepEqual(panels(createWorld(18, 0, fate), true), fate ? [] : ['farewell', 'leave'])
-    assert.equal(createWorld(19, 0, fate).followers.length, 0)
+    assert.deepEqual(panels(createWorld(19, 0, fate), true), fate ? [] : ['farewell', 'leave'])
+    assert.equal(createWorld(20, 0, fate).followers.length, 0)
   }
 })
 
 test('older checkpoints off the current route open the correct introduction', () => {
-  assert.deepEqual(restoreCheckpoint(checkpoint(13, 0, 13)), checkpoint(14))
+  assert.deepEqual(restoreCheckpoint(checkpoint(14, 0, 14)), checkpoint(15))
   const solo = { warrior: 'triangle', learned: ['F1', 'F2'] }
-  assert.deepEqual(restoreCheckpoint(checkpoint(15, 2, 15, solo)), checkpoint(13, 2, 0, solo))
+  assert.deepEqual(restoreCheckpoint(checkpoint(16, 2, 16, solo)), checkpoint(14, 2, 0, solo))
 })
 
 test('Cartographer’s Tower teaches sniper targeting before play and reveals the map afterwards', () => {
-  const tower = createWorld(23)
+  const tower = createWorld(24)
   assert.deepEqual(panels(tower), ['crosshairs'])
   assert.deepEqual(panels(tower, true), ['map', 'route', 'socket'])
 })
 
 test('the drill destroys the city before the river returns, then the warrior’s fate shapes the welcome', () => {
-  assert.deepEqual(panels(createWorld(25), true), ['driven', 'collapse', 'blackout', 'refill', 'darkcity'])
+  assert.deepEqual(panels(createWorld(26), true), ['driven', 'collapse', 'blackout', 'refill', 'darkcity'])
   for (const fate of ['square', 'triangle']) {
     for (const damage of [0, 1]) {
-      const circle = scenes(createWorld(27, damage, fate), true)
+      const circle = scenes(createWorld(28, damage, fate), true)
       assert.deepEqual(circle, [
         'reunion hero.wave child.wave parent', 'offering child.wave hero',
         'celebration elder.giggling baker.wave parent.giggling child.giggling hero.wave mentor.giggling gardener.giggling neighbour.wave',
       ])
     }
   }
-  assert.deepEqual(panels(createWorld(27, 4, 'square'), true), ['greeting', 'scars', 'tea', 'sunset'])
-  assert.equal(panels(createWorld(27, 5, 'square'), true).at(-1), 'alone')
-  assert.deepEqual(scenes(createWorld(27, 5, 'triangle'), true).slice(-3), [
+  assert.deepEqual(panels(createWorld(28, 4, 'square'), true), ['greeting', 'scars', 'tea', 'sunset'])
+  assert.equal(panels(createWorld(28, 5, 'square'), true).at(-1), 'alone')
+  assert.deepEqual(scenes(createWorld(28, 5, 'triangle'), true).slice(-3), [
     'company hero.sad mentor.wave', 'outward hero mentor', 'haven hero mentor',
   ])
 })
@@ -77,21 +77,21 @@ test('the square traveller stays in the village while the triangular warrior cli
     'ascent hero.wave mentor.sad', 'overlook mentor.sad',
   ]
   for (const damage of [2, 3, 4]) {
-    const world = createWorld(27, damage, 'triangle')
+    const world = createWorld(28, damage, 'triangle')
     assert.equal(endingFor(world), 'squareTriangle')
     assert.deepEqual(scenes(world, true), farewell)
   }
   const { damage, warrior } = endingCards.squareTriangle
-  assert.deepEqual(scenes(createWorld(27, damage, warrior), true), farewell)
+  assert.deepEqual(scenes(createWorld(28, damage, warrior), true), farewell)
 })
 
 test('the five title tiles count the two warrior forms separately after the traveller changes', () => {
   const wins = restoreWins()
   for (const warrior of ['square', 'triangle']) {
     for (const damage of [1, 2, 5]) {
-      const world = createWorld(27, damage, warrior)
+      const world = createWorld(28, damage, warrior)
       const key = endingFor(world)
-      assert.equal(endingFor(checkpoint(27, damage, 27, world)), key)
+      assert.equal(endingFor(checkpoint(28, damage, 28, world)), key)
       wins[key]++
     }
   }
@@ -143,7 +143,7 @@ test('ending totals must be nonnegative integers', () => {
 })
 
 test('stable identifiers survive reordering, and a pending lesson keeps the warrior outcome', () => {
-  const record = checkpoint(22, 5, 22, { warrior: 'triangle', learned: ['F1', 'F2'], pending: 'S1' })
+  const record = checkpoint(23, 5, 23, { warrior: 'triangle', learned: ['F1', 'F2'], pending: 'S1' })
   assert.deepEqual(restoreCheckpoint({ ...record, stage: 9, seen: 9 }), record)
   assert.throws(() => restoreCheckpoint({ ...record, id: 'unknown' }))
   assert.throws(() => restoreCheckpoint({ ...record, pending: 'F2' }))

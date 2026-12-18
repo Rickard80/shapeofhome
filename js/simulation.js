@@ -208,12 +208,18 @@ function attachCrate(w, origin) {
   w.move.cargo = { crate, to }
 }
 
-function walk(w, origin, dest, duration) {
+function canWalk(w, origin, dest) {
   const arrow = on(w, dest, 'wind')
   if (arrow && (dest.x - origin.x) * arrow.a + (dest.y - origin.y) * arrow.b < 0) return false
   const enteringCrate = w.carried && at(w.carried, dest)
   if (!inside(w, dest) || on(w, dest, 'shallows') || (!enteringCrate && obstacle(w, dest))) return false
   if ((!w.dangerous || w.immune) && hazardAt(w, dest)) return false
+  return true
+}
+
+function walk(w, origin, dest, duration) {
+  if (!canWalk(w, origin, dest)) return false
+  const enteringCrate = w.carried && at(w.carried, dest)
   startMove(w, dest, duration)
   if (w.carried) attachCrate(w, origin)
   if (enteringCrate && !w.carried) {
@@ -466,7 +472,7 @@ function emit(w, obj) {
   switch (obj.kind) {
     case 'spinner':
       fire(w, obj, obj.count * 0.46)
-      if (w.id !== 'mill') fire(w, obj, obj.count * 0.46 + Math.PI)
+      fire(w, obj, obj.count * 0.46 + Math.PI)
       break
     case 'sentinel':
       fire(w, obj, Math.atan2(obj.b, obj.a))
@@ -498,8 +504,14 @@ function fly(w, shot, isDemo) {
     return false
   }
   const wind = on(w, tile(shot), 'wind')
-  shot.x += shot.vx + (wind?.a ?? 0) * 0.023
-  shot.y += shot.vy + (wind?.b ?? 0) * 0.023
+  // Each arrow adds velocity once on entry, regardless of time spent on it.
+  if (wind && wind !== shot.wind) {
+    shot.vx += wind.a * 0.023
+    shot.vy += wind.b * 0.023
+  }
+  shot.wind = wind
+  shot.x += shot.vx
+  shot.y += shot.vy
   const p = tile(shot)
   if (!inside(w, p) || obstacle(w, p)) return false
   const portal = on(w, p, 'portal')
@@ -682,6 +694,25 @@ function arrive(w) {
   w.done = !w.drilling || !w.shots.length
 }
 
+function walkWithWind(w, dir) {
+  const wind = on(w, w, 'wind')
+  if (!dir && !wind) return
+  w.facing = dir ?? [wind.a, wind.b]
+  if (!wind) return walk(w, w, ahead(w, dir), on(w, w, 'sticky') ? CLICK * 2 : CLICK)
+
+  const drift = ahead(w, [wind.a, wind.b])
+  if (!dir) return walk(w, w, drift, CLICK)
+  const alignment = dir[0] * wind.a + dir[1] * wind.b
+  if (alignment < 0) return
+  if (alignment > 0) return walk(w, w, drift, CLICK / 2)
+
+  // Combine perpendicular steps without cutting through corners. Slide along walls.
+  const forward = ahead(w, dir)
+  if (canWalk(w, w, forward) && canWalk(w, w, drift) &&
+      walk(w, w, ahead(drift, dir), CLICK)) return
+  if (!walk(w, w, forward, CLICK)) walk(w, w, drift, CLICK)
+}
+
 export function step(w, dir) {
   if (w.done || w.event || needsRetry(w)) return
   w.tick++
@@ -691,13 +722,7 @@ export function step(w, dir) {
   if (!at(w, w.exit)) w.atLock = false
   const trapped = !w.move?.dash && partyTrapped(w)
   if (!w.move && !trapped) {
-    const wind = on(w, w, 'wind')
-    const vector = wind ? [wind.a, wind.b] : dir
-    if (vector) {
-      w.facing = vector
-      const dest = ahead(w, vector)
-      walk(w, w, dest, on(w, w, 'sticky') ? CLICK * 2 : CLICK)
-    }
+    walkWithWind(w, dir)
   }
   const flying = w.move?.dash
   if (!trapped) moveGroup(w)

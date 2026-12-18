@@ -96,7 +96,7 @@ function icon(obj, w, reaction) {
     return '<i></i>' + repeat(count, (n) => `<b class="bolt" style="--n:${n}"></b>`)
   }
   if (kind === 'villager') {
-    const role = townsfolk[(obj.id - 4) % 4]
+    const role = obj.a ?? townsfolk[(obj.id - 4) % 4]
     return actor(role, {}, reaction ?? (role === 'elder' ? 'sleep' : 'wave')) +
       (role === 'baker' ? '<b class="hamper"></b>' : '')
   }

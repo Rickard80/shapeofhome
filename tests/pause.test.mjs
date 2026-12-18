@@ -39,14 +39,14 @@ test('a short direction tap starts the crossing and moves one tile', () => {
 })
 
 test('Shift starts the crossing and dashes on the same press', () => {
-  const game = openStage(8)
+  const game = openStage(9)
   tap(game, 'ShiftRight')
   assert.equal(game.paused, false)
   assert.equal(game.world.move.dash, true)
 })
 
 test('manual pause survives loss of focus and discards hero inputs until Space', () => {
-  const game = openStage(8)
+  const game = openStage(9)
   tap(game, 'Space')
   tap(game, 'Space')
   game.freeze()

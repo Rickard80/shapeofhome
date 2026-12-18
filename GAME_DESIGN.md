@@ -8,7 +8,7 @@ A little yellow circle ties on a red scarf to find a boy who disappeared through
 
 A wordless, single-player bullet hell puzzle adventure for the browser. Each handcrafted stage fits on one screen. Aim for a **20–30 minute journey**, with free pauses and no global countdown. Reassess the duration after testing the new opening and escort.
 
-**Playable scope.** The browser build contains [27 main stages](#the-journey), three conditional [power lessons](#required-power-stages) and five endings. The [route tests](tests/campaign.test.mjs) exercise every board. The duration target, difficulty curve and wordless comprehension still need newcomer playtests.
+**Playable scope.** The browser build contains [28 main stages](#the-journey), three conditional [power lessons](#required-power-stages) and five endings. The [route tests](tests/campaign.test.mjs) exercise every board. The duration target, difficulty curve and wordless comprehension still need newcomer playtests.
 
 [Ratings](#obstacle-decisions) · [Controls](#movement-and-pause) · [Goals](#reading-a-stage) · [Damage](#what-a-hit-changes) · [Stages](#the-journey) · [Teaching puzzles](#teaching-the-hard-parts) · [Endings](#homecoming) · [Playtests](#review-and-playtests) · [Simulation](#simulation-checks) · [Obstacle reference](#reading-the-field)
 
@@ -136,7 +136,7 @@ Teach obstacles that players will use again. When two obstacles call for the sam
 
 ## Required power stages
 
-Every player must use Dash. The first time the hero gains Force, play F1 and F2 in order. The first time the hero gains Shatter, play S1. These are short, playable stages with their own frozen opening, the same resume controls and a safe restart. A perfect circle run plays 26 stages, a square finish plays 28 and a triangle finish plays 29. No one needs to take damage to progress.
+Every player must use Dash. The first time the hero gains Force, play F1 and F2 in order. The first time the hero gains Shatter, play S1. These are short, playable stages with their own frozen opening, the same resume controls and a safe restart. A perfect circle run plays 27 stages, a square finish plays 29 and a triangle finish plays 30. No one needs to take damage to progress.
 
 Play the lesson in a separate space with only the new power available. Give each obstacle the full width of the crossing. No enemy, second route, timed bypass or other power can solve it. A demonstration never completes the task. The player has to reach the far side. In ordinary levels, retain alternate routes for a mid-crossing change of form.
 
@@ -152,7 +152,7 @@ These are walkable strips with impassable borders. Only F1 has two rows. Enlarge
 
 | Stage | What the player sees | Required action and feedback |
 | --- | --- | --- |
-| **8 · Warrior’s Garden** | The green warrior looks across a two-tile river. A leap silhouette reaches the far bank. The hero is still a circle because permanent damage starts later. | Step right to the brink. Dash right three tiles. Gather the warrior, walk to the next brink and Dash again. The raised drawbridge shortens the second leap to two tiles. Landing on the bell lowers the bridge. A normal step stops at either gap. |
+| **9 · Warrior’s Garden** | The green warrior looks across a two-tile river. A leap silhouette reaches the far bank. The hero is still a circle because permanent damage starts later. | Step right to the brink. Dash right three tiles. Gather the warrior, walk to the next brink and Dash again. The raised drawbridge shortens the second leap to two tiles. Landing on the bell lowers the bridge. A normal step stops at either gap. |
 | **F1 · Storehouse** | A crate blocks a narrow passage. A two-tile recess directly above the hero’s approach and the crate leaves room for both to move sideways. | Face the crate, use Force to grab it, move up together, release it in the recess and walk back down. A straight shove leaves the box in the way. Let the player pull it back or restart this room. |
 | **F2 · Missing Span** | The same crate sits one floor tile before a pit. The opposite bank is empty. The demonstration ends before the box falls. | Grab the crate and push twice. It drops, the grip releases and the top settles flush with the path. Walk over the new bridge. There is no space to take the crate around the pit. |
 | **S1 · The Breach** | A cracked slab seals the corridor. Its split matches the one on the hero’s transformation panel. No charger or other moving object is present. | Approach within two tiles, face the slab and activate Shatter. Hold the facing through the charge. The crack widens and the slab breaks on release. Walk through. A miss leaves the slab intact for another try. |
@@ -161,7 +161,7 @@ If the power changes on the last move of a stage, restart that stage after the l
 
 ## The journey
 
-Each journey crosses seven, ten and nine main stages in the three acts. The two alternatives in Act II keep their original stage numbers. The power lessons interrupt a crossing without changing its number. The same village layout appears in stages 2, 7 and 27.
+Each journey crosses seven, eleven and nine main stages in the three acts. The two alternatives in Act II have separate stage numbers. The power lessons interrupt a crossing without changing its number. The same village layout appears in stages 2, 7, 8 and 28.
 
 ### Act I · The lost child
 
@@ -187,17 +187,18 @@ From Whispering Forest, go straight to Aqueduct. When Aqueduct clears, take the 
 
 | # | Stage | What the player sees and does |
 | --- | --- | --- |
-| 8 | Warrior’s Garden | Complete the [required Dash crossing](#required-power-stages). The warrior gathers on landing. A raised drawbridge beyond a second narrow gap shows how solid obstacles shorten a jump. |
-| 9 | Outpost | The young green warrior waves. A sentinel’s first shot leaves one crack. It stays visible until the second shot turns him into a square. Back in the present, watch the same lane from cover before crossing it with the scarred warrior. |
-| 10 | Stepping Stones | Cross two gaps around a sentinel lane. A shot passes through the middle while the party waits safely. Jump together if the warrior is still present. After a transformation use a bridge or the long way around. |
-| 11 | Shrine | Two bells release a stone bridge in sequence. The nearer bell is silent until the far one rings. Read the changing marker and return through the open passage. |
-| 12 | Whispering Forest | Pass a sleeping creature on a wide path. Beyond the trees a hunter follows by sight. Move away from the last place it saw you. Reach the clearing. |
-| 13 | Watermill | Admire the great wheel diverting the river. Ride a current into a sheltered bay. Watch the spinner turn between volleys and see the flow bend a shot before steering across to the millrace. |
-| 14 | Aqueduct | A sentinel fires into one of the familiar holes. Read where the shot reappears before crossing the far channel. The portal remains usable by the party. |
-| 15 | Battlefield | A monument triggers the green warrior’s history. Cross a timed gate and a patch of sticky ground between ruined posts. Learn where to wait before committing. |
-| 16 | Hilltop | Draw a guardian away from its post to reach a switch. Retreat beyond its boundary. Take the ridge to the summit and reveal the city, towers and railway together. |
-| 17 | Mountain Railway | Watch an expanding ring from a sheltered platform. Move through the opening, then find it again after it rotates. Leave room for the warrior if present. |
-| 18 | City Gates | Skirt the familiar guardian boundary. Beyond it, pass a sweeping beam from one shelter to the next. If the warrior is still here, he recognises the skyline, touches the hero’s shoulder and steps through the last portal home. Enter alone. |
+| 8 | A New Quest | Walk from home to the orchard path with the old warrior. The hero carries the diamond. The boy and his parent wave from home as the pair pass the familiar villagers. The river along the bottom of the village is now a dry bed of sand and stones. |
+| 9 | Warrior’s Garden | Complete the [required Dash crossing](#required-power-stages). The warrior gathers on landing. A raised drawbridge beyond a second narrow gap shows how solid obstacles shorten a jump. |
+| 10 | Outpost | The young green warrior waves. A sentinel’s first shot leaves one crack. It stays visible until the second shot turns him into a square. Back in the present, watch the same lane from cover before crossing it with the scarred warrior. |
+| 11 | Stepping Stones | Cross two gaps around a sentinel lane. A shot passes through the middle while the party waits safely. Jump together if the warrior is still present. After a transformation use a bridge or the long way around. |
+| 12 | Shrine | Two bells release a stone bridge in sequence. The nearer bell is silent until the far one rings. Read the changing marker and return through the open passage. |
+| 13 | Whispering Forest | Pass a sleeping creature on a wide path. Beyond the trees a hunter follows by sight. Move away from the last place it saw you. Reach the clearing. |
+| 14 | Watermill | Admire the great wheel diverting the river. Ride a current into a sheltered bay. Watch the spinner turn between volleys and see the flow bend a shot before steering across to the millrace. |
+| 15 | Aqueduct | A sentinel fires into one of the familiar holes. Read where the shot reappears before crossing the far channel. The portal remains usable by the party. |
+| 16 | Battlefield | A monument triggers the green warrior’s history. Cross a timed gate and a patch of sticky ground between ruined posts. Learn where to wait before committing. |
+| 17 | Hilltop | Draw a guardian away from its post to reach a switch. Retreat beyond its boundary. Take the ridge to the summit and reveal the city, towers and railway together. |
+| 18 | Mountain Railway | Watch an expanding ring from a sheltered platform. Move through the opening, then find it again after it rotates. Leave room for the warrior if present. |
+| 19 | City Gates | Skirt the familiar guardian boundary. Beyond it, pass a sweeping beam from one shelter to the next. If the warrior is still here, he recognises the skyline, touches the hero’s shoulder and steps through the last portal home. Enter alone. |
 
 **The green circle.** Echo the sleeping quarters, wave and giggling village with a young green circle. Show it leaving for war, the same impact seen at the Outpost, then a green square standing in the smoke. Match the pose to a portrait on the monument. Keep the portrait completely still in both panels. Let the warrior beside the traveller turn away.
 
@@ -207,15 +208,15 @@ Enter alone. Survey Station is intended as the first sustained difficulty spike.
 
 | # | Stage | What the player sees and does |
 | --- | --- | --- |
-| 19 | Survey Station | An eye sounds the alarm. Read a ring while crossing between two pieces of hunter cover. Reach the lift. The gap solves the crossing and the walls solve pursuit. |
-| 20 | Terraced Fields | See flourishing crops fed by the missing water. Watch alternating fans sweep an empty terrace from the shelter of the lift. The first stretch combines a gate and sticky ground. Cross the fans on the next terrace, out of reach of the gate. |
-| 21 | Quarry | A charger marks a position and breaks a cracked wall on its way there. Lure it through a second obstruction to reach the quarry track. |
-| 22 | Construction Yard | Use cover to study a splitting shot. Pass two floor pedals on the way to the freight lift. A crate can bridge a pit for a shortcut. Keep a longer walking path open to everyone. |
-| 23 | Cartographer’s Tower | Dodge two snipers in towers flanking the entrance. Reach the west switch, cross above the central split emitter to the east switch, then take the north lift. Trace the river on the map to the central building and recognise the warrior’s socket. |
-| 24 | Lost Settlement | A central ring fires through gaps in the ruins. Two mimics start in opposite corners. Time the crossing to the southern switch, then turn north along the eastern edge to reach the exit. |
-| 25 | Heart of the City | Lure the hunter into the pit along the bottom edge or slip past it. Fit the diamond into the socket near the southwest entrance. Reach the northwest control, the southeast control and finally the launch switch above the spinner. |
-| 26 | Last Passage | Escape past cycling gates, sentinel lanes and a last sweeping beam. Follow the restored river towards daylight. End with a wide view of the valley. |
-| 27 | Home | Walk the original village in safety. Let the reactions play out as the player approaches. Finish at the place where the journey began. |
+| 20 | Survey Station | An eye sounds the alarm. Read a ring while crossing between two pieces of hunter cover. Reach the lift. The gap solves the crossing and the walls solve pursuit. |
+| 21 | Terraced Fields | See flourishing crops fed by the missing water. Watch alternating fans sweep an empty terrace from the shelter of the lift. The first stretch combines a gate and sticky ground. Cross the fans on the next terrace, out of reach of the gate. |
+| 22 | Quarry | A charger marks a position and breaks a cracked wall on its way there. Lure it through a second obstruction to reach the quarry track. |
+| 23 | Construction Yard | Use cover to study a splitting shot. Pass two floor pedals on the way to the freight lift. A crate can bridge a pit for a shortcut. Keep a longer walking path open to everyone. |
+| 24 | Cartographer’s Tower | Dodge two snipers in towers flanking the entrance. Reach the west switch, cross above the central split emitter to the east switch, then take the north lift. Trace the river on the map to the central building and recognise the warrior’s socket. |
+| 25 | Lost Settlement | A central ring fires through gaps in the ruins. Two mimics start in opposite corners. Time the crossing to the southern switch, then turn north along the eastern edge to reach the exit. |
+| 26 | Heart of the City | Lure the hunter into the pit along the bottom edge or slip past it. Fit the diamond into the socket near the southwest entrance. Reach the northwest control, the southeast control and finally the launch switch above the spinner. |
+| 27 | Last Passage | Escape past cycling gates, sentinel lanes and a last sweeping beam. Follow the restored river towards daylight. End with a wide view of the valley. |
+| 28 | Home | Walk the original village in safety. Let the reactions play out as the player approaches. Finish at the place where the journey began. |
 
 **The climax.** Keep the diamond visibly seated. The first control spins up the drive and stops the waves. The second feeds the drill left and extinguishes the beam. The last switch clears the hunter and spinner and immediately starts the drill shaking. All controls remain mandatory even if a threat has already been cleared. As the last shots clear, the drill draws back slightly to the right, then shoots off the left edge. In the next panel it enters from the right and bores into the powerhouse at the centre of the screen. Show the powerhouse breaking apart, whole districts losing power, then water rushing back into the dry riverbed. Hold on the dark city before the escape.
 
@@ -396,7 +397,7 @@ Holding right without using a power failed in each room. The lesson restart butt
 
 ## One crossing, three solutions
 
-In **Stepping Stones** (stage 10), the warrior accompanies an unhurt traveller. Two long gaps open at opposite ends of the field. A sentinel fires up the middle column towards the switch. The circle can gather the warrior by jumping. A solo square can build a path. A triangle without a jump has a way through.
+In **Stepping Stones** (stage 11), the warrior accompanies an unhurt traveller. Two long gaps open at opposite ends of the field. A sentinel fires up the middle column towards the switch. The circle can gather the warrior by jumping. A solo square can build a path. A triangle without a jump has a way through.
 
 Coordinates count from zero at the upper left. Times assume consecutive inputs except the stated wait and measure simulation time.
 
@@ -438,7 +439,7 @@ All projectile sources fire together on the first live tick of each stage or ret
 | Source | What to watch |
 | --- | --- |
 | Sentinel | One shot down a fixed lane. |
-| Spinner | Each volley turns 0.46 radians. Watermill uses a single shot. The Heart adds a second shot in the opposite direction. |
+| Spinner | Fires two shots in opposite directions and rotates 0.46 radians between volleys. |
 | Sniper | Aims the opening shot at the traveller’s starting tile. Later shots lock onto the traveller’s tile when the warning appears. Sniper shots travel at 6.9 tiles per second. |
 | Radial | Ten evenly spaced spokes. The next burst rotates. |
 | Waves | Five-shot fans alternate between vertical and horizontal axes. |

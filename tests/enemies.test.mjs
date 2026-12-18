@@ -4,7 +4,7 @@ import { createWorld, stageIds } from '../js/levels.js'
 import { ability, CLICK, inspectEnemy, step, stepInspection, TICKS_PER_SECOND, WAKE_RADIUS } from '../js/simulation.js'
 
 function arena(...objects) {
-  const w = createWorld(19, 2)
+  const w = createWorld(20, 2)
   w.y = 7
   w.objects = objects
   return w
@@ -53,7 +53,12 @@ test('every stage uses 2.5 tiles per second except for the 6.9-speed sniper', ()
   for (const [i, id] of stageIds.entries()) {
     const w = createWorld(i + 1)
     step(w)
-    if (id === 'mill') assert.equal(w.shots.length, 1)
+    if (id === 'mill' || id === 'heart') {
+      const shots = w.shots.filter(shot => shot.source === 'spinner')
+      assert.equal(shots.length, 2, id)
+      assert.ok(Math.abs(shots[0].vx + shots[1].vx) < 1e-9, id)
+      assert.ok(Math.abs(shots[0].vy + shots[1].vy) < 1e-9, id)
+    }
     for (const shot of w.shots) {
       const speed = Math.hypot(shot.vx, shot.vy) * TICKS_PER_SECOND
       assert.ok(Math.abs(speed - (shot.kind === 'fast' ? 6.9 : 2.5)) < 1e-9, id)

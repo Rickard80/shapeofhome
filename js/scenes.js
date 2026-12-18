@@ -4,7 +4,7 @@ import { endingFor } from './forms.js'
 const introductions = {
   quarters: ['morning hero.sleep', 'tie hero.wave'],
   village: ['welcome gardener.wave hero.wave elder', 'worry hero.surprise parent.sad'],
-  orchard: ['missing hero.sad parent.sad'],
+  orchard: ['missing hero.sad parent.sad', 'stroll hero'],
   rabbit: ['roll', 'vanish hero.surprise'],
   stream: ['trinket child.surprise'],
   'way-back': ['orchardpath hero child.wave'],

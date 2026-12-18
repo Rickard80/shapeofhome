@@ -137,6 +137,13 @@ stage-controls .restart {
   background: repeating-linear-gradient(-15deg,#5fc1ce 0 .28em,#acf5df .29em .33em,#409eb6 .35em .6em);
   box-shadow: inset 0 .11em #367c88, 0 .06em #fff8cb;
 }
+.chapter-quest .ground::after {
+  background:
+    radial-gradient(ellipse .12em .07em at 22% 62%, #e6d5aa 45%, #957453 55% 95%, transparent 100%) 0 0 / 2.3em 100%,
+    radial-gradient(ellipse .08em .05em at 70% 41%, #ba9b79 50%, #785538 60% 95%, transparent 100%) 0 0 / 1.7em 100%,
+    linear-gradient(#92613c, #d19b60 48%, #edc785);
+  box-shadow: inset 0 .09em #805337, 0 .06em #fff0bb;
+}
 [frightened] .land.house .window { background: #4a3e47; }
 [frightened] .land.house .door { filter: brightness(.4); }
 .piece.monument > .portrait { inset: -28% 2% 2%; background: #817d7b; border: .08em solid #695662; }
@@ -973,7 +980,7 @@ story-panel.withdraw {
     left: 50%; top: 50%; translate: -50% -50%;
   }
 }
-/* Each villager keeps a distinctive silhouette on all three visits. */
+/* Keep each villager's silhouette consistent across visits. */
 .actor.baker { --color: #ed8271; }
 .actor.baker .skin::before {
   content: ''; position: absolute; inset: 0 0 74%; background: #ffe2aa;
