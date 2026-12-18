@@ -472,7 +472,8 @@ stage-view[inert] .borer { z-index: 11; }
 }
 .upstream .performer:first-child { z-index: 1; }
 .upstream .performer > .jewel { left: auto; right: -2em; }
-:is(.offeringkey, .upstream) .actor::after {
+:is(.offeringkey, .upstream) .actor::after,
+.together .hero::after {
   content: '';
   position: absolute;
   right: -5%;
@@ -483,6 +484,7 @@ stage-view[inert] .borer { z-index: 11; }
   border: .024em solid var(--line);
   background: var(--color);
 }
+.together .hero::after { bottom: 13%; }
 @media (prefers-reduced-motion: no-preference) {
   .offeringkey .jewel { animation: offer-key .95s .4s ease-in-out both; }
   .upstream .jewel { animation: pass-key .95s .4s ease-in-out both; }

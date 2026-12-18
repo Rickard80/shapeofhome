@@ -146,7 +146,7 @@ stage-view[data-retry='open'] {
     clip-path: circle(0 at var(--focus-x) var(--focus-y));
   }
 }
-.village .scenery {
+.wild .scenery {
   isolation: isolate;
 }
 .scenery {

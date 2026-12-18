@@ -29,7 +29,7 @@ export function landmarks(w) {
     mill: 'mill',
     orchard: 'apple',
     garden: 'shrine',
-    falls: 'falls',
+    falls: w.id === 'stones' ? null : 'falls',
     shrine: 'shrine',
     forest: 'pine',
     summit: 'spire',
@@ -138,16 +138,18 @@ function stateOf(obj, w) {
 
 export class StageView extends HTMLElement {
   connectedCallback() {
-    if (!this.classList.contains('village')) return
-    const scenery = this.querySelector('.scenery')
+    const scenery = this.querySelector(':scope.wild > .scenery')
+    if (!scenery) return
     const landmarks = [...scenery.querySelectorAll('.land')]
     this.depthObserver = new ResizeObserver(() => {
-      // Paint from back to front by ground contact, including the exposed trunk.
-      const depths = landmarks.map(node => {
-        const trunk = node.matches('.oak, .apple') ? 0.14 : 0
-        return Math.round(node.offsetTop + node.offsetHeight * (1 + trunk))
+      // Use the visible building base and include the exposed length of tree trunks.
+      const layers = landmarks.map(node => {
+        const { bottom, height } = (node.querySelector('.cottage') ?? node).getBoundingClientRect()
+        const trunk = node.matches('.oak, .apple') ? height * 0.14 : 0
+        return { node, depth: bottom + trunk }
       })
-      landmarks.forEach((node, i) => { node.style.zIndex = depths[i] })
+      layers.sort((a, b) => a.depth - b.depth)
+      layers.forEach(({ node }, i) => { node.style.zIndex = i + 1 })
     })
     this.depthObserver.observe(scenery)
   }

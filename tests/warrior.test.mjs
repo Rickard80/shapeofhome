@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { actor } from '../js/art.js'
 import { createWorld, stageIds } from '../js/levels.js'
 import { CLICK, DIRECTIONS, step } from '../js/simulation.js'
 
@@ -16,6 +17,14 @@ globalThis.HTMLElement = class {
 }
 await import('../js/story.js')
 const StoryPanel = elements.get('story-panel')
+
+test('the hero carries the diamond through the shared Garden jump', () => {
+  const panel = new StoryPanel()
+  panel.configure(createWorld(stageIds.indexOf('garden') + 1), false, 0)
+  assert.equal(panel.scene, 'together')
+  assert.equal(panel.innerHTML.match(/class="jewel"/g)?.length, 1)
+  assert.ok(panel.innerHTML.includes(actor('hero', { carriesKey: true })))
+})
 
 // One character per stride, with a dot for a wait. Watermill normally runs
 // solo, but its spinner can also be exercised with a companion in the layout.

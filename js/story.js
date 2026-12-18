@@ -144,7 +144,9 @@ function prop(kind, w, scene) {
 function performer(role, w, scene) {
   const [name, mood = ''] = role.split('.')
   let state = {}
-  if (name === 'hero') state = { ...w, wearsFlower: scene === 'offering' || scene === 'celebration' }
+  if (name === 'hero') {
+    state = { ...w, carriesKey: scene === 'together', wearsFlower: scene === 'offering' || scene === 'celebration' }
+  }
   if (name === 'mentor' && !['intercept', 'struck'].includes(scene)) state.form = w.warrior ?? 'square'
   if (name === 'veteran') state.form = 'square'
   if (name === 'young' && ['wound', 'corners', 'warhit'].includes(scene)) state.damage = 1
