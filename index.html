@@ -3,10 +3,49 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Shape of Home – A Wordless Puzzle Adventure</title>
+    <link rel="canonical" href="https://rickard80.github.io/shapeofhome/" />
     <meta
       name="description"
-      content="Home, sweet home. A game for anyone who’s ever came back wondering if they still belong."
+      content="Play The Shape of Home, a free, wordless puzzle adventure in your browser. Dodge projectiles, protect your companions and discover five endings."
     />
+    <meta property="og:title" content="The Shape of Home" />
+    <meta
+      property="og:description"
+      content="Home is waiting. For anyone who’s ever come back a little different and wondered if they still belong."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rickard80.github.io/shapeofhome/" />
+    <meta property="og:image" content="https://rickard80.github.io/shapeofhome/preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The yellow traveller in a red scarf stands on a flower-covered hill above the village." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://rickard80.github.io/shapeofhome/preview.png" />
+    <meta name="robots" content="max-image-preview:large" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "url": "https://rickard80.github.io/shapeofhome/",
+        "name": "The Shape of Home",
+        "primaryImageOfPage": "https://rickard80.github.io/shapeofhome/preview-google.png",
+        "mainEntity": {
+          "@type": "VideoGame",
+          "name": "The Shape of Home",
+          "url": "https://rickard80.github.io/shapeofhome/",
+          "description": "A wordless puzzle adventure where each injury brings you closer to changing shape. Protect your companions and find your way home.",
+          "image": "https://rickard80.github.io/shapeofhome/preview-google.png",
+          "author": { "@type": "Person", "name": "Rickard" },
+          "datePublished": "2026-12-14",
+          "genre": ["Puzzle", "Adventure"],
+          "gamePlatform": "Web browser",
+          "playMode": "https://schema.org/SinglePlayer",
+          "isAccessibleForFree": true
+        }
+      }
+    </script>
     <style>
       #local-server {
         position: fixed;
@@ -21,7 +60,6 @@
       }
     </style>
     <link rel="icon" type="image/svg+xml" sizes="any" href="icons/traveller.svg" />
-    <title>The Shape of Home</title>
     <link rel="stylesheet" href="css/world.css" />
     <link rel="preload" href="css/cast.css" as="style" />
     <link rel="preload" href="css/stage.css" as="style" />
@@ -45,11 +83,29 @@
       <i class="foreground"></i>
     </div>
     <div id="local-server" hidden>Open the playing field on the local server</div>
+    <dialog id="about-game" aria-labelledby="about-title">
+      <form method="dialog">
+        <img src="icons/traveller.svg" width="48" height="48" alt="" />
+        <h2 id="about-title" class="heading">The Shape of Home</h2>
+        <button aria-label="Close" autofocus>×</button>
+      </form>
+      <p>Joseph Campbell’s <em>The Hero with a Thousand Faces</em> translated into game mechanics.</p>
+      <p>
+        Dodge projectiles and protect your companions in this free, wordless puzzle adventure
+        for your browser.
+      </p>
+      <p>
+        Take enough hits and you change shape. Dash as a circle, move crates as a square or
+        shatter walls as a triangle. Who you become determines which of five endings you see.
+      </p>
+      <footer>Created by Rickard</footer>
+    </dialog>
     <noscript>
       <style>
-        #intro { display: none }
-        #local-server[hidden] { display: block !important }
+        #intro, #about-game button { display: none }
+        #about-game { display: block; position: static; max-width: 32rem; margin: auto; border: 0 }
       </style>
+      <p>Enable JavaScript to play The Shape of Home.</p>
     </noscript>
     <script type="module">
       const intro = document.querySelector('#intro')

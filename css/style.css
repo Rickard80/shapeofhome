@@ -468,6 +468,12 @@ h1 .sprig {
   rotate: 20deg;
   font-size: 0.73em;
 }
+title-screen .about {
+  position: absolute;
+  left: calc(2 * var(--gap));
+  bottom: calc(2 * var(--gap));
+  font: italic bold calc(var(--control) * .68) / 1 Georgia, serif;
+}
 title-screen nav {
   position: absolute;
   top: 55%;
@@ -517,6 +523,40 @@ dialog {
 }
 dialog::backdrop {
   background: #132d3b88;
+}
+#about-game {
+  width: min(32rem, 92vw);
+  max-height: 90dvh;
+  padding: 0 clamp(1.25rem, 4vw, 2rem) 1.25rem;
+  line-height: 1.5;
+  user-select: text;
+  box-shadow: 0 1rem 3rem #132d3b44;
+}
+#about-game form {
+  position: sticky;
+  top: 0;
+  background: var(--cream);
+  padding: 1.25rem 0 .75rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+#about-game form + p {
+  margin-top: 0;
+}
+#about-game h2 {
+  margin: 0;
+  font: bold clamp(1.4rem, 5vw, 1.875rem) / 1.05 Georgia, serif;
+  letter-spacing: -.04em;
+}
+#about-game button {
+  flex: none;
+  margin-left: auto;
+  background: var(--honey);
+}
+#about-game footer {
+  font-size: .875rem;
+  font-weight: 600;
 }
 dialog nav {
   display: flex;

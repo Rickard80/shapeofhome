@@ -27,7 +27,8 @@ class TitleScreen extends HTMLElement {
         <button class="play" aria-label="Play"><i></i></button>
         <button class="new" aria-label="New journey" hidden>↻</button>
       </nav>
-      <button class="traveller" aria-label="Make the circle giggle">${actor()}</button>`
+      <button class="traveller" aria-label="Make the circle giggle">${actor()}</button>
+      <button class="about" aria-label="About the game" title="About the game" aria-haspopup="dialog" aria-controls="about-game">i</button>`
   }
 
   giggle() {
@@ -98,6 +99,7 @@ class HomeJourney extends HTMLElement {
         <output role="status"></output>`
       this.main = this.querySelector('main')
       this.confirm = this.querySelector('dialog')
+      this.about = document.getElementById('about-game')
       this.record = profile?.data.record ?? null
       this.wins = profile?.data.wins ?? restoreWins()
       this.skipCutscenes = profile?.data.skipCutscenes ?? false
@@ -442,8 +444,9 @@ class HomeJourney extends HTMLElement {
   }
 
   clickControl(e) {
-    this.music.enable()
     const button = e.target.closest('button')
+    if (button?.classList.contains('about')) return this.about.showModal()
+    this.music.enable()
     if (!button) {
       if (e.target.closest('story-panel')) this.advance()
       else if (this.inspection && e.target.closest('stage-view')) this.stopInspection()
@@ -496,7 +499,7 @@ class HomeJourney extends HTMLElement {
   }
 
   keyDown(e) {
-    if (this.confirm.open || this.picker || e.ctrlKey || e.metaKey || e.altKey) return
+    if (this.confirm.open || this.about?.open || this.picker || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.target instanceof HTMLButtonElement && ['Enter', 'Space'].includes(e.code)) return
     const code = e.code
     if (!keys.has(code) && !['Escape', 'Enter', 'Space', 'ShiftLeft', 'ShiftRight'].includes(code)) return

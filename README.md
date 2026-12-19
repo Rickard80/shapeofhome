@@ -2,6 +2,8 @@
 
 > Home is waiting. For anyone who’s ever come back a little different and wondered if they still belong.
 
+[Play The Shape of Home in your browser](https://rickard80.github.io/shapeofhome/)
+
 A child goes missing. A little yellow circle ties on a red scarf and sets out from the village. The trail leads through orchards and over waterfalls, all the way to a city of machines.
 
 *The Shape of Home* is a wordless puzzle adventure told across three acts. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. Take enough hits and the circle grows corners. Each new shape changes how you cross the next room. The shapes the two friends bring home determine which of five endings you see.
@@ -23,6 +25,7 @@ Open [The Shape of Home](http://127.0.0.1:8419/) to start or continue. The [play
 | Action | Keyboard | Touch or pointer |
 | --- | --- | --- |
 | Start or continue | Enter or Space | Play button on the title screen |
+| About the game | Tab to the information button and press Enter. Esc closes the panel. | Tap the **i** on the title screen |
 | Pause or resume | Space or Esc | Play or pause button |
 | Move | Arrow keys or WASD | Directional pad |
 | Use your shape’s power | Shift | 💨 Dash, ✋ Force or 💥 Shatter |
