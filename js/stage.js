@@ -133,7 +133,7 @@ function stateOf(obj, w) {
 
 export class StageView extends HTMLElement {
   connectedCallback() {
-    const scenery = this.querySelector(':scope.wild > .scenery')
+    const scenery = this.querySelector(':scope:is(.wild, .survey) > .scenery')
     if (!scenery) return
     const landmarks = [...scenery.querySelectorAll('.land')]
     this.depthObserver = new ResizeObserver(() => {

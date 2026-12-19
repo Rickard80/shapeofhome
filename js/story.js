@@ -23,7 +23,7 @@ const props = {
   panorama: 'towers train', convoy: 'train', openingring: 'orbit', sweep: 'bar',
   headwaters: 'basin', reseal: 'basin',
   memory: 'blueprint', fitkey: 'blueprint', unveiled: 'rig',
-  eye: 'lens', alarm: 'siren', ram: 'partition',
+  eye: 'siren', alarm: 'siren', ram: 'partition',
   factory: 'towers crane', divide: 'branch', crosshairs: 'lock-on',
   opening: 'peak fissure rig', socket: 'blueprint', driven: 'citadel',
   collapse: 'citadel debris', blackout: 'ruinbase', darkcity: 'ruinbase', refill: 'brook',
@@ -41,6 +41,8 @@ const descriptions = {
   leave: 'The old warrior steps through a portal to go home.',
   headwaters: 'The left wheel spins above a closed gate and a dry riverbed. The right wheel is still and water flows through the open gate.',
   reseal: 'The traveller watches sadly as the right wheel starts spinning, the gate closes and the last river runs dry.',
+  eye: 'A hovering drone watches the traveller with two glowing red eyes.',
+  alarm: 'The drone flashes red as two guards arrive.',
   memory: 'Remembering the warrior’s picture of the drill.',
   fitkey: 'The traveller imagines fitting the diamond into the drill.',
   unveiled: 'Beyond the yard stands the enormous drill with an empty socket.',
@@ -170,6 +172,9 @@ const propRenderers = {
   partition: () => rock + slab + piece('target') + actor('guard'),
   orbit: () => repeat(15, (n) => `<i class="spoke" style="rotate:${(n + 3) * 20}deg">${bullet}</i>`),
   bar: () => piece('source beam', laser),
+  siren: () => `
+    <i class="propeller"></i><i class="propeller"></i>
+    <i class="hull"><i class="visor"><i></i><i></i></i></i>`,
   branch: () => source + bullet.repeat(3),
   'lock-on': () => piece('wall battlement') + emitter('sniper') +
     piece('line') + piece('target') + actor('soldier', { form: 'square' }) + piece('bullet fast'),

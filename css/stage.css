@@ -141,7 +141,7 @@ stage-view[data-retry='open'] {
     clip-path: circle(0 at var(--focus-x) var(--focus-y));
   }
 }
-.wild .scenery {
+:is(.wild, .survey) .scenery {
   isolation: isolate;
 }
 .scenery {
@@ -234,7 +234,7 @@ stage-view[data-retry='open'] {
 .land .cottage {
   font-size: 2em;
 }
-.land:is(.spire, .arch, .pipe, .ruin, .train, .shrine, .crane, .drill, .dish) {
+.land:is(.spire, .arch, .pipe, .ruin, .train, .shrine, .drill, .dish) {
   border-radius: 5%;
   background: repeating-linear-gradient(0deg, #284058 0 1.5em, #648694 1.54em 2em, #f3d9a1 2.1em 2.4em);
   box-shadow:
@@ -282,16 +282,77 @@ stage-view[data-retry='open'] {
   height: 6em;
   animation: breeze 4s infinite alternate;
 }
-.land.crane {
-  clip-path: polygon(0 0, 100% 0, 100% 18%, 60% 18%, 60% 100%, 40% 100%, 40% 18%, 0 18%);
+.crane {
+  color: #ffba37;
+  filter: drop-shadow(0 .3em #28394c) drop-shadow(.2em 0 #28394c);
 }
+.crane .mast, .crane .jib,
+.land.crane::before, .land.crane::after {
+  border: .65em solid;
+  background:
+    linear-gradient(45deg, transparent 43%, currentColor 44% 56%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, #d57b2c 44% 56%, transparent 57%);
+  background-size: 3em 3em;
+  box-shadow: inset 0 .25em #fff099;
+}
+.land.crane {
+  background: none;
+  box-shadow: none;
+}
+.land.crane::before, .land.crane::after {
+  font-size: .45em;
+}
+.land.crane::before { inset: 14% 40% 0; }
+.land.crane::after { inset: 0 0 84%; }
 .land.dish::after {
-  background: #a9d8d9;
-  width: 100%;
-  height: 55%;
-  border-radius: 0 0 100% 100%;
-  rotate: 30deg;
-  top: -41%;
+  left: -3%;
+  top: -5.3em;
+  width: 106%;
+  height: 5.2em;
+  rotate: 24deg;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse closest-side, #23435d 16%, #dcffff 18% 25%, transparent 27% 68%, #406b8877 70% 73%, transparent 75%),
+    linear-gradient(140deg, #588aa6, #a9d8d9 35%, #ecffff 56%, #83b9cc 82%);
+  box-shadow: inset 0 0 0 .28em #dcffff, 0 .42em #6090a6, 0 .7em #203d59;
+}
+.land.dish.east::after {
+  rotate: -24deg;
+}
+/* Allow 14em on each side for the tower, tilted rim and board trim. */
+.land.feature.dish {
+  --side-space: calc((100vw - var(--cols) * var(--cell)) / 2);
+  font-size: min(1.55em, var(--side-space) / 14);
+  min-height: min(20vw, 29vh);
+}
+.land.dish.west {
+  left: 1em;
+  top: max(15%, 2 * var(--gap) + var(--control) + 6.5em);
+}
+.land.dish.east {
+  right: .65em;
+  top: 68%;
+}
+@media (orientation: landscape) {
+  .land.dish.west {
+    /* The touch pad shifts the field to the left. */
+    font-size: min(1.55em, (var(--side-space) + (var(--action, 0px) - var(--pad, 0px)) / 2) / 14);
+  }
+  .land.dish.east {
+    top: min(68%, 100% - var(--pad, 0px) - 4em);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .land.feature.dish {
+    /* Use the space above and below the board on tall screens. */
+    --board-centre: calc((100dvh + var(--above, -3.2vh) - var(--below, 0px)) / 2);
+    --half-field: calc((var(--rows) / 2 + .26) * var(--cell));
+    font-size: clamp(var(--side-space) / 14,
+      (var(--board-centre) - var(--half-field) - 2 * var(--gap) - var(--control)) / 10, 1.55em);
+  }
+  .land.dish.east {
+    top: max(66%, var(--board-centre) + var(--half-field) + 7em);
+  }
 }
 .land.drill {
   clip-path: polygon(50% 0, 99% 100%, 0 100%);
