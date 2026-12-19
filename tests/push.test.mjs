@@ -1,20 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createWorld, stageIds } from '../js/levels.js'
+import { createWorld } from '../js/levels.js'
 import { ability, CLICK, DIRECTIONS, step, TICKS_PER_SECOND } from '../js/simulation.js'
+import { squareArena as arena, ticks } from './helpers/simulation.mjs'
 
 const [right, down, left, up] = DIRECTIONS
 const position = ({ x, y }) => [x, y]
 
 function stride(w, dir) {
-  for (let i = 0; i < CLICK; i++) step(w, dir)
-}
-
-function arena() {
-  const w = createWorld(stageIds.indexOf('survey') + 1, 2)
-  w.y = 7
-  w.objects = []
-  return w
+  ticks(w, CLICK, dir)
 }
 
 function yard(...objects) {
@@ -188,18 +182,61 @@ test('sidestepping onto a later checkpoint keeps the grip and leaves the route u
   assert.equal(w.next, 0)
 })
 
-test('the exit blocks a crate whether locked or open', () => {
-  for (const next of [0, 1]) {
-    const w = yard()
-    w.exit = { x: 5, y: 3 }
-    w.route = [w.exit]
-    w.next = next
-    ability(w)
-    stride(w, right)
-    assert.deepEqual(position(w.objects[0]), [4, 3])
-    assert.deepEqual(position(w), [3, 3])
-    assert.equal(w.carried, null)
-  }
+test('a locked exit blocks a crate and releases the grip', () => {
+  const w = yard()
+  w.exit = { x: 5, y: 3 }
+  w.route = [{ x: 1, y: 1 }]
+  ability(w)
+  stride(w, right)
+  assert.deepEqual(position(w.objects[0]), [4, 3])
+  assert.deepEqual(position(w), [3, 3])
+  assert.equal(w.carried, null)
+  assert.equal(w.done, false)
+})
+
+test('a carried crate crosses an unlocked exit without finishing the stage', () => {
+  const w = yard()
+  w.exit = { x: 4, y: 5 }
+  w.route = [{ x: 3, y: 4 }]
+  ability(w)
+  stride(w, down)
+  assert.equal(w.next, 1)
+  stride(w, down)
+  assert.equal(w.carried, w.objects[0])
+  assert.deepEqual(position(w.carried), position(w.exit))
+  assert.equal(w.done, false)
+  stride(w, down)
+  assert.deepEqual(position(w.carried), [4, 6])
+  assert.equal(w.done, false)
+  stride(w, right)
+  assert.equal(w.done, false)
+  stride(w, up)
+  assert.equal(w.done, true)
+})
+
+test('the square can pull the crate back from the Storehouse exit and clear the room', () => {
+  const w = createWorld('F1', 2)
+  stride(w, right)
+  ability(w)
+  ticks(w, 4 * CLICK, right)
+  assert.equal(w.carried, w.objects.find(obj => obj.kind === 'crate'))
+  assert.deepEqual(position(w.carried), position(w.exit))
+  assert.equal(w.done, false)
+  ticks(w, 4 * CLICK, left)
+  stride(w, up)
+  assert.deepEqual(position(w.carried), [3, 0])
+  ability(w)
+  stride(w, down)
+  ticks(w, 5 * CLICK, right)
+  assert.equal(w.done, true)
+})
+
+test('Force still cannot shove an enemy onto an open exit', () => {
+  const w = arena({ kind: 'mimic', x: 2, y: 7 })
+  w.route = []
+  w.exit = { x: 3, y: 7 }
+  ability(w)
+  assert.deepEqual(position(w.objects[0]), [2, 7])
 })
 
 test('a crate still fills a hole and becomes a bridge', () => {

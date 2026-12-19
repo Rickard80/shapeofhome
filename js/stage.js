@@ -1,8 +1,10 @@
 import { TRIANGLE_DAMAGE, heroShape } from './forms.js'
-import { abilityName, actor, controlLabel, cottage, repeat, drift, drill, flowers, mirrorGlass, riverFlow, seedFor } from './art.js'
+import {
+  abilityName, actor, bedroomFurniture, controlLabel, cottage, drift, drill, emitterCore, flowers,
+  heroColor, isWild, laser, mirrorGlass, palette, repeat, riverFlow, seedFor,
+} from './art.js'
 import { enemies, sources, ready, abilityReady, nextCheckpoint, gridDistance, shatterPath, TICKS_PER_SECOND, CLICK, WAKE_RADIUS } from './simulation.js'
 
-export const colors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
 const townsfolk = ['baker', 'elder', 'gardener', 'neighbour']
 const staticKinds = new Set([
   'wall',
@@ -14,15 +16,10 @@ const staticKinds = new Set([
   'sticky',
   'wind',
 ])
-const villages = ['bedroom', 'village', 'orchard', 'stream', 'garden', 'falls', 'shrine', 'forest', 'mill', 'summit']
-
-export function palette(w) {
-  return `${w.theme} ${villages.includes(w.theme) ? 'wild' : 'city'} chapter-${w.id}`
-}
 
 export function landmarks(w) {
-  if (w.theme === 'bedroom') return '<i class="room"><i class="windowpane"></i><i class="bed"></i></i>'
-  const wild = villages.includes(w.theme)
+  if (w.theme === 'bedroom') return `<i class="room">${bedroomFurniture}</i>`
+  const wild = isWild(w.theme)
   const random = seedFor(w.theme === 'village' ? 1 : w.stage)
   const feature = {
     village: 'house',
@@ -101,8 +98,8 @@ function icon(obj, w, reaction) {
     const carriesKey = w.act >= 2 && !['passage', 'home'].includes(w.id) && !(w.id === 'heart' && w.next)
     return actor('hero', w, w.id === 'home' ? 'wave' : '') + (carriesKey ? '<b class="jewel"></b>' : '')
   }
-  if (kind === 'beam') return '<i class="laser"></i><i class="core"></i>'
-  if (sources.has(kind)) return '<i class="core"></i>'
+  if (kind === 'beam') return laser
+  if (sources.has(kind)) return emitterCore
   if (kind === 'shatter' || kind === 'burst' || kind === 'hit' || kind === 'star') {
     return repeat(9, (index) => `<i style="rotate:${index * 40}deg"></i>`)
   }
@@ -128,7 +125,6 @@ function stateOf(obj, w) {
   if (obj.warn) state.push('warning')
   if (obj.alert) state.push('alert')
   if (obj.search) state.push('searching')
-  if (obj.pushed) state.push('pushed')
   if (obj.strike) state.push('strike')
   if (obj === w.carried) state.push('carried')
   if (obj.kind === 'wall' && obj.a === 'battlement') state.push('battlement')
@@ -159,6 +155,7 @@ export class StageView extends HTMLElement {
 
   configure(world) {
     this.nodes = new Map()
+    this.paintNumber = 0
     this.setAttribute('role', 'region')
     this.setAttribute('aria-label', world.name)
     this.className = palette(world)
@@ -234,28 +231,54 @@ export class StageView extends HTMLElement {
     this.inert = false
   }
 
+  createPiece(keyStr, isButton = false) {
+    const node = document.createElement(isButton ? 'button' : 'i')
+    this.field.append(node)
+    this.nodes.set(keyStr, node)
+    return node
+  }
+
+  drawShot(shotObj) {
+    const key = 'bullet' + shotObj.id
+    let node = this.nodes.get(key)
+    if (!node) {
+      node = this.createPiece(key)
+      node.append(document.createElement('i'))
+    }
+    node.lastPaint = this.paintNumber
+    // Most shots only move. A deflection changes the artwork, and wind can turn it.
+    if (node.version !== shotObj.kind || node.pushed !== shotObj.pushed) {
+      node.version = shotObj.kind
+      node.pushed = shotObj.pushed
+      node.className = `piece bullet ${shotObj.kind}${shotObj.pushed ? ' pushed' : ''}`
+    }
+    if (shotObj.pushed && (node.vx !== shotObj.vx || node.vy !== shotObj.vy)) {
+      node.vx = shotObj.vx
+      node.vy = shotObj.vy
+      node.style.setProperty('--heading', Math.atan2(node.vy, node.vx) + 'rad')
+    }
+    position(node, shotObj)
+  }
+
   draw(obj, w, layerStr = 'tile') {
     const key = layerStr + obj.id
-    // A splitting shot shares its kind with the emitter.
     const source = layerStr === 'tile' && sources.has(obj.kind)
     const category = source ? 'source' : enemies.has(obj.kind) ? 'enemy' : layerStr
     const inspectable = layerStr === 'tile' && (category === 'enemy' || category === 'source')
     let node = this.nodes.get(key)
     if (!node) {
-      node = document.createElement(inspectable ? 'button' : 'i')
+      node = this.createPiece(key, inspectable)
       if (inspectable) {
         node.dataset.enemy = obj.id
         node.setAttribute('aria-label', `Inspect ${obj.kind}`)
       }
-      this.field.append(node)
-      this.nodes.set(key, node)
     }
-    if (inspectable) {
+    if (inspectable && (this.inspectionChanged || !node.version)) {
       node.toggleAttribute('disabled', !this.hasAttribute('paused'))
       setPressed(node, obj.id === this.selectedId)
       node.toggleAttribute('data-dimmed', !!this.selectedKind && this.selectedKind !== obj.kind)
     }
-    node.live = true
+    node.lastPaint = this.paintNumber
     let version = obj.kind
     let reaction
     if (obj.kind === 'hero') version = `hero-${w.damage}-${w.triangleHits}-${w.id === 'heart' && w.next > 0}`
@@ -278,13 +301,18 @@ export class StageView extends HTMLElement {
       if (node.dataset.mood !== (reaction ?? '')) node.dataset.mood = reaction ?? ''
       if (obj.greeted || reaction) {
         const direction = obj.away ?? (obj.x < w.x ? -1 : 1)
-        node.style.setProperty('--away', direction)
+        if (node.away !== direction) {
+          node.away = direction
+          node.style.setProperty('--away', direction)
+        }
       }
     }
     if (node.version !== version) {
-      node.innerHTML = layerStr === 'bullet' ? '<i></i>' : icon(obj, w, reaction)
+      node.innerHTML = icon(obj, w, reaction)
       node.version = version
-      if (obj.kind === 'hero') node.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
+      if (obj.kind === 'wind' || obj.kind === 'sentinel')
+        node.style.setProperty('--angle', Math.atan2(obj.b, obj.a) + 'rad')
+      if (obj.kind === 'hero') node.style.setProperty('--hue', heroColor(w.damage))
     }
     const cargo = w.move?.cargo
     if (obj === cargo?.crate) {
@@ -297,7 +325,6 @@ export class StageView extends HTMLElement {
       const aim = obj.last ?? w
       node.style.setProperty('--angle', Math.atan2(aim.y - obj.y, aim.x - obj.x) + 'rad')
     }
-    if (obj.pushed) node.style.setProperty('--heading', Math.atan2(obj.vy, obj.vx) + 'rad')
     if (obj.kind === 'ring' && obj.warn) {
       node.style.setProperty('--gap-angle', ((obj.count ?? 0) + 1 + Math.PI / 9) + 'rad')
     }
@@ -316,8 +343,6 @@ export class StageView extends HTMLElement {
       if (w.charge) node.style.setProperty('--charge', 1 - w.charge / (CLICK * 2))
       if (w.move?.dash) node.style.setProperty('--lift', Math.sin((Math.PI * w.move.elapsed) / CLICK))
     }
-    if (obj.kind === 'wind' || obj.kind === 'sentinel')
-      node.style.setProperty('--angle', Math.atan2(obj.b, obj.a) + 'rad')
     if (layerStr === 'fx') node.style.setProperty('--progress', 1 - obj.life / CLICK)
     if (obj.kind === 'exit') {
       if (node.completed !== w.next) {
@@ -356,6 +381,8 @@ export class StageView extends HTMLElement {
 
   paint(world, pauseReason, { inspection } = {}) {
     const w = inspection?.world ?? world
+    this.paintNumber++
+    this.inspectionChanged = this.hasAttribute('paused') !== !!pauseReason || this.selectedId !== inspection?.enemy.id
     this.selectedId = inspection?.enemy.id
     this.selectedKind = inspection?.origin.kind
     this.toggleAttribute('inspecting', !!inspection)
@@ -365,14 +392,18 @@ export class StageView extends HTMLElement {
     if (w.id === 'heart' && this.dataset.drive !== String(w.next)) this.dataset.drive = w.next
     this.toggleAttribute('impact', w.immune > CLICK * 9 - 6)
     this.toggleAttribute('closing', w.id === 'passage' && w.tick >= CLICK * 12)
-    for (const node of this.nodes.values()) node.live = false
     for (const obj of w.objects) {
+      if (staticKinds.has(obj.kind)) {
+        const node = this.nodes.get('tile' + obj.id)
+        if (node?.version === obj.kind) {
+          node.lastPaint = this.paintNumber
+          continue
+        }
+      }
       if (obj === inspection?.enemy && enemies.has(obj.kind)) {
         // Keep the real button in place even while its demonstration crosses another enemy.
         this.draw(inspection.origin, w)
         this.draw(obj, w, 'preview')
-      } else if (staticKinds.has(obj.kind) && this.nodes.get('tile' + obj.id)?.version === obj.kind) {
-        this.nodes.get('tile' + obj.id).live = true
       } else this.draw(obj, w)
       if (pauseReason && obj.kind === 'guardian') {
         this.draw({ x: obj.homeX, y: obj.homeY, id: obj.id, kind: 'territory', active: obj.alert }, w, 'zone')
@@ -393,7 +424,7 @@ export class StageView extends HTMLElement {
       const end = shatterPath(w).at(-1)
       if (end) this.drawSight(w, w, end, 'hero', true)
     }
-    for (const shot of w.shots) this.draw(shot, w, 'bullet')
+    for (const shot of w.shots) this.drawShot(shot)
     for (const fx of w.effects) this.draw(fx, w, 'fx')
     this.draw({ ...w.exit, id: 'exit', kind: 'exit', active: ready(w) }, w)
     const goal = nextCheckpoint(w) ?? w.exit
@@ -419,12 +450,13 @@ export class StageView extends HTMLElement {
     }
     this.draw({ x: w.x, y: w.y, kind: 'hero', id: 'hero' }, w, 'player')
     for (const [key, node] of this.nodes) {
-      if (!node.live) {
+      if (node.lastPaint !== this.paintNumber) {
         node.remove()
         this.nodes.delete(key)
       }
     }
-    this.controls.update(world, pauseReason)
+    // The live world and its controls stay frozen during an inspection.
+    if (!inspection || this.inspectionChanged) this.controls.update(world, pauseReason)
   }
 }
 customElements.define('stage-view', StageView)
@@ -445,12 +477,16 @@ class StageControls extends HTMLElement {
         <button class="pause" aria-label="Resume"><i></i><span class="key-label">Space</span></button>
       </nav>`
     this.pause = this.querySelector('.pause')
+    this.isPaused = undefined
     this.ability = this.querySelector('.ability')
   }
   update(w, pauseReason) {
-    this.pause.classList.toggle('resume', !!pauseReason)
-    const label = pauseReason ? 'Resume' : 'Pause'
-    if (this.pause.getAttribute('aria-label') !== label) this.pause.setAttribute('aria-label', label)
+    const isPaused = !!pauseReason
+    if (this.isPaused !== isPaused) {
+      this.isPaused = isPaused
+      this.pause.classList.toggle('resume', isPaused)
+      this.pause.setAttribute('aria-label', isPaused ? 'Resume' : 'Pause')
+    }
     if (!this.ability) return
     this.ability.toggleAttribute('disabled', pauseReason === 'manual' || !abilityReady(w))
     const state = w.carried ? 'carrying' : w.cooldown ? 'cooling' : w.charge ? 'loading' : ''

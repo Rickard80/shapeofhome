@@ -1,7 +1,8 @@
-import { TRIANGLE_DAMAGE } from './forms.js'
-import { abilityName, actor, controlLabel, cottage, drift, drill, flowers, mirrorGlass, repeat, riverFlow, sky } from './art.js'
+import {
+  abilityName, actor, bedroomFurniture, controlLabel, cottage, drift, drill, emitterCore, flowers,
+  heroColor, laser, mirrorGlass, palette, repeat, riverFlow, sails, sky,
+} from './art.js'
 import { scenes } from './scenes.js'
-import { palette, colors } from './stage.js'
 
 export { scenes }
 
@@ -80,7 +81,7 @@ const instructions = {
   smash: 'Face the cracked slab as Shatter charges. Rush forward up to two tiles and smash the first breakable object in your path.',
 }
 const piece = (kind, contents = '<i></i>') => `<i class="piece ${kind}">${contents}</i>`
-const emitter = (kind) => piece(`source ${kind}`, '<i class="core"></i>')
+const emitter = (kind) => piece(`source ${kind}`, emitterCore)
 const source = emitter('sentinel')
 const bullet = piece('bullet')
 const rim = piece('portal')
@@ -95,7 +96,7 @@ function danger({ kind, source = 'sentinel', viaPortal }) {
     return boundary + piece(`enemy ${source}`, actor('guard'))
   }
   if (kind === 'emitter') return emitter(source)
-  if (kind === 'beam') return piece('source beam active', '<i class="laser"></i><i class="core"></i>')
+  if (kind === 'beam') return piece('source beam active', laser)
   if (viaPortal) return emitter(source) + rim + rim + bullet
   if (source === 'ring') {
     // Aim one spoke at the warrior while keeping the ring's three-shot gap.
@@ -116,66 +117,69 @@ function practice(scene, damage) {
     </i>${targets[scene]}`
 }
 
-function prop(kind, w, scene) {
-  const parts = {
-    practice: () => practice(scene, w.damage),
-    danger: () => danger(w.warriorHit),
-    room: () => '<i class="windowpane"></i><i class="bed"></i>',
-    home: () => cottage() + cottage(true) + cottage(),
-    towers: skyline,
-    crane: () => `
-      <i class="steel-frame">${repeat(3, () => '<i></i>')}</i>
-      <i class="mast"></i><i class="stays"></i><i class="jib"></i><i class="cab"></i>
-      <i class="hoist"><i class="cable"></i><i class="sling"><i class="girder"></i></i></i>`,
-    dream: () => actor('child', {}, scene === 'stroll' ? 'wave' : ''),
-    train: () => repeat(5, () => '<i></i>'),
-    basin,
-    rig: () => machine(false),
-    windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,
-    cups: () => '<i></i><i></i>',
-    trail: () => '',
-    ledge: () => '',
-    campfire: () => '<i></i><i></i><i></i>',
-    brook: () => `
-      ${riverFlow()}
-      <i class="pebbles far"></i><i class="pebbles bend"></i><i class="pebbles near"></i>`,
-    waterwheel: () => '<i class="sails"><i></i><i></i></i>',
-    basket: () => repeat(5, (index) => `<i style="--n:${index}"></i>`),
-    distress: () => '?',
-    gem: () => '',
-    chimes: () => piece('bell') + piece('bell warning'),
-    banks: () => {
-      const artifact = '<i class="artifact"></i>'
-      const child = actor('child')
-      return rim + rim + child + (scene === 'roll' ? artifact : '') +
-        `<i class="far-bank">${scene === 'vanish' ? child : ''}${artifact}</i>`
-    },
-    channels: () => source + rim + rim + bullet,
-    well: () => rim,
-    thought: () => skyline() + '<i class="smokestack"></i>',
-    blueprint: () => {
-      if (scene === 'drill' || scene === 'memory') return `<i class="machine">${machine(false)}</i>`
-      return machine(true)
-    },
-    portrait: mirrorGlass,
-    volley: () => source + bullet,
-    impact: () => '',
-    portalpath: () => piece('portal square-rim moving') +
-      `<i class="portal-grove">
-        ${repeat(3, () => piece('tree'))}
-        ${piece('tree')}${piece('portal square-rim')}${piece('tree')}
-        ${piece('tree')}${piece('wind')}${piece('tree')}</i>`,
-    pursuit: () => piece('tree') + piece('target') + actor('guard') + actor('soldier', { form: 'square' }),
-    chase: () => piece('territory') + actor('guard') + actor('soldier', { form: 'square', damage: 3 }),
-    partition: () => rock + slab + piece('target') + actor('guard'),
-    orbit: () => repeat(15, (n) => `<i class="spoke" style="rotate:${(n + 3) * 20}deg">${bullet}</i>`),
-    bar: () => piece('source beam', '<i class="laser"></i><i class="core"></i>'),
-    branch: () => source + bullet.repeat(3),
-    'lock-on': () => piece('wall battlement') + piece('source sniper', '<i class="core"></i>') +
-      piece('line') + piece('target') + actor('soldier', { form: 'square' }) + piece('bullet fast'),
-    citadel: () => powerhouse() + drill + '<i class="sparks"></i>',
-  }
-  return `<i class="prop ${kind}">${parts[kind]?.() ?? repeat(7, (idx) => `<i style="--n:${idx}"></i>`)}</i>`
+const propRenderers = {
+  practice: (sceneStr, worldObj) => practice(sceneStr, worldObj.damage),
+  danger: (sceneStr, worldObj) => danger(worldObj.warriorHit),
+  room: () => bedroomFurniture,
+  home: () => cottage() + cottage(true) + cottage(),
+  towers: skyline,
+  crane: () => `
+    <i class="steel-frame">${repeat(3, () => '<i></i>')}</i>
+    <i class="mast"></i><i class="stays"></i><i class="jib"></i><i class="cab"></i>
+    <i class="hoist"><i class="cable"></i><i class="sling"><i class="girder"></i></i></i>`,
+  dream: sceneStr => actor('child', {}, sceneStr === 'stroll' ? 'wave' : ''),
+  train: () => repeat(5, () => '<i></i>'),
+  basin,
+  rig: () => machine(false),
+  windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,
+  cups: () => '<i></i><i></i>',
+  trail: () => '',
+  ledge: () => '',
+  campfire: () => '<i></i><i></i><i></i>',
+  brook: () => `
+    ${riverFlow()}
+    <i class="pebbles far"></i><i class="pebbles bend"></i><i class="pebbles near"></i>`,
+  waterwheel: () => sails,
+  basket: () => repeat(5, (index) => `<i style="--n:${index}"></i>`),
+  distress: () => '?',
+  gem: () => '',
+  chimes: () => piece('bell') + piece('bell warning'),
+  banks: sceneStr => {
+    const artifact = '<i class="artifact"></i>'
+    const child = actor('child')
+    return rim + rim + child + (sceneStr === 'roll' ? artifact : '') +
+      `<i class="far-bank">${sceneStr === 'vanish' ? child : ''}${artifact}</i>`
+  },
+  channels: () => source + rim + rim + bullet,
+  well: () => rim,
+  thought: () => skyline() + '<i class="smokestack"></i>',
+  blueprint: sceneStr => {
+    if (sceneStr === 'drill' || sceneStr === 'memory') return `<i class="machine">${machine(false)}</i>`
+    return machine(true)
+  },
+  portrait: mirrorGlass,
+  volley: () => source + bullet,
+  impact: () => '',
+  portalpath: () => piece('portal square-rim moving') +
+    `<i class="portal-grove">
+      ${repeat(3, () => piece('tree'))}
+      ${piece('tree')}${piece('portal square-rim')}${piece('tree')}
+      ${piece('tree')}${piece('wind')}${piece('tree')}</i>`,
+  pursuit: () => piece('tree') + piece('target') + actor('guard') + actor('soldier', { form: 'square' }),
+  chase: () => piece('territory') + actor('guard') + actor('soldier', { form: 'square', damage: 3 }),
+  partition: () => rock + slab + piece('target') + actor('guard'),
+  orbit: () => repeat(15, (n) => `<i class="spoke" style="rotate:${(n + 3) * 20}deg">${bullet}</i>`),
+  bar: () => piece('source beam', laser),
+  branch: () => source + bullet.repeat(3),
+  'lock-on': () => piece('wall battlement') + emitter('sniper') +
+    piece('line') + piece('target') + actor('soldier', { form: 'square' }) + piece('bullet fast'),
+  citadel: () => powerhouse() + drill + '<i class="sparks"></i>',
+}
+
+function prop(kindStr, worldObj, sceneStr) {
+  const render = propRenderers[kindStr]
+  const contents = render ? render(sceneStr, worldObj) : repeat(7, index => `<i style="--n:${index}"></i>`)
+  return `<i class="prop ${kindStr}">${contents}</i>`
 }
 
 function performer(role, w, scene) {
@@ -212,7 +216,7 @@ class StoryPanel extends HTMLElement {
       this.classList.add(`hit-${kind}`)
       if (viaPortal) this.classList.add('via-portal')
     }
-    this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
+    this.style.setProperty('--hue', heroColor(w.damage))
     this.classList.toggle('vista', sceneProps.includes('basin'))
     this.classList.toggle('planning', ['memory', 'fitkey', 'socket'].includes(scene))
     this.classList.toggle('riverside', roles.length > 0 && sceneProps.includes('brook') && !sceneProps.includes('banks'))

@@ -77,6 +77,7 @@ class HomeJourney extends HTMLElement {
   elapsed = 0
   impactUntil = 0
   pauseReason = 'auto'
+  onFrame = time => this.loop(time)
 
   get paused() {
     return this.pauseReason !== null
@@ -154,7 +155,7 @@ class HomeJourney extends HTMLElement {
       options,
     )
     this.last = performance.now()
-    this.frame = requestAnimationFrame((time) => this.loop(time))
+    this.frame = requestAnimationFrame(this.onFrame)
     this.setAttribute('ready', '')
   }
 
@@ -366,7 +367,7 @@ class HomeJourney extends HTMLElement {
     else this.start(this.record)
   }
 
-  async resolveStage() {
+  resolveStage() {
     const w = this.world
     if (needsRetry(w)) {
       this.retryStage()
@@ -382,6 +383,10 @@ class HomeJourney extends HTMLElement {
     }
     if (w.damage !== this.record.damage) this.store({ ...this.record, damage: w.damage })
     if (!w.done) return
+    return this.finishStage(w)
+  }
+
+  async finishStage(w) {
     this.pauseReason = 'auto'
     this.music.cue('goal')
     if (w.lesson) {
@@ -613,7 +618,11 @@ class HomeJourney extends HTMLElement {
       this.elapsed -= frameTime
       let dir
       if (!w.move) {
-        dir = this.buffer ?? [...this.held.values()].at(-1)
+        dir = this.buffer
+        if (!dir) {
+          // Map iteration leaves the most recently pressed direction last.
+          for (const heldDirection of this.held.values()) dir = heldDirection
+        }
         this.buffer = null
       }
       const shots = w.shots.length
@@ -632,7 +641,7 @@ class HomeJourney extends HTMLElement {
   }
 
   loop(time) {
-    this.frame = requestAnimationFrame((next) => this.loop(next))
+    this.frame = requestAnimationFrame(this.onFrame)
     const delta = Math.min(100, time - this.last)
     this.last = time
     if (this.picker) return

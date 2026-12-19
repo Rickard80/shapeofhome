@@ -2,11 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld, stageChoices, stageIds } from '../js/levels.js'
 import { ability, CLICK, DIRECTIONS, inspectEnemy, needsRetry, step, stepInspection } from '../js/simulation.js'
+import { stageNumber, ticks } from './helpers/simulation.mjs'
 
 const [right, down, left, up] = DIRECTIONS
-function ticks(w, n, dir) {
-  for (let i = 0; i < n; i++) step(w, dir)
-}
 
 // One letter per stride (including mud), one dot per click, ! presses the power.
 function trace(w, path) {
@@ -22,6 +20,13 @@ function trace(w, path) {
 
 const yardCheckpoints = '..UUUUUURDDRRDDRDDDRRUURRRRR'
 const yardBreach = '....R..ULUUUUUUR'
+const battlefieldPortal = 'DDDRRDDRRRRD'
+const battlefieldWalk = 'DDRRRRUURRRRDRRRD'
+const firstFloodgate = 'DDDDDRR'
+const floodgateSwitch = 'RRRRRR'
+const secondFloodgate = 'UUUURRRRRDDDD'
+const upperApproach = 'UURRRRRR'
+const cityExit = 'RRRRRRRR...D'
 const paths = {
   quarters: 'RRRRRR',
   village: 'UUURRURRRRR',
@@ -38,17 +43,17 @@ const paths = {
   forest: 'RRRRRDRRRRRUUUUUUU',
   mill: '.RRR...RRUUUUUURRRRRRRDDD',
   aqueduct: 'RRRRRR',
-  battlefield: 'UURRRD....RRRRUU',
-  hilltop: 'RRRLLLDDDDRRRRRRRRRRUUUU',
+  battlefield: '..........' + battlefieldPortal,
+  hilltop: 'RRRLLLUUURRRRRRRRDDDRR',
   railway: 'RRRUUUURUDDDDRRRRRRDRRRRLURUUUUU',
-  floodgates: 'RR.....RRRRRRRDDDDLLDR.URRRRR',
-  gates: 'RURURRRRURRDDRRRRRR..D',
-  survey: 'UUUUUUUUDDDDDDDDRRRRRRRRRRRR.UUUUUUUU',
+  floodgates: firstFloodgate + '........' + floodgateSwitch + 'U' + secondFloodgate,
+  gates: upperApproach + 'D' + cityExit,
+  survey: 'UUUUUUUUDDRDDDDDDRRRRRRRRRRRUUUUUUUU',
   quarry: '...U...LDLLLLLLDDDDDRR....U...LDLLLLLL',
   yard: yardCheckpoints + yardBreach,
   tower: 'UULLLLLU...UUUUUURRRRRRRRRULLLL',
   heart: 'DR.....UUUUUUUUUUUURRRRRRRRRRRRRDDDDDDDDDDDLLUUUUUUULLLLL............',
-  passage: 'RRRRUURRRRDRR....R.....RRRRDRR',
+  passage: 'RRRRDDRRRRRUUUUDRRR.RRRRD',
   home: 'LLLLLDLLDDD',
 }
 
@@ -87,58 +92,70 @@ test('Act III has sticky ground on open tiles in every challenge and a clear wal
 })
 
 test('Floodgates has water above each gate and gaps the circle can Dash across below', () => {
-  const w = createWorld(stageIds.indexOf('floodgates') + 1)
-  for (const [x, gate] of [[3, 3], [11, 7]]) {
+  const w = createWorld(stageNumber('floodgates'))
+  for (const [x, gate] of [[3, 8], [11, 3]]) {
     const column = w.objects.filter(o => o.x === x).sort((a, b) => a.y - b.y)
     assert.deepEqual(column.map(o => [o.y, o.kind]), Array.from({ length: w.height }, (_, y) =>
       [y, y < gate ? 'shallows' : y === gate ? 'gate' : 'hole']))
   }
-  trace(w, 'DDDDDRR!.RRRR!.RU')
+  trace(w, 'DDDDDDRR!.')
+  assert.deepEqual([w.x, w.y], [5, 9])
+  trace(w, 'URRRRR!.')
+  assert.deepEqual([w.x, w.y, w.next], [13, 8, 1])
+  trace(w, 'RU')
   assert.ok(w.done && !w.damage)
 })
 
-test('Floodgates currents run from the middle towards the pits', () => {
-  const w = createWorld(stageIds.indexOf('floodgates') + 1)
+test('Floodgates currents point outwards into the shallows or pits', () => {
+  const w = createWorld(stageNumber('floodgates'))
   assert.ok(!w.objects.some(o => o.kind === 'wall' || o.kind === 'fragile'))
   const arrows = w.objects.filter(o => o.kind === 'wind')
-  assert.equal(arrows.length, 18)
+  assert.equal(arrows.length, 19)
   for (const { x, y, a, b } of arrows) {
-    assert.ok(x > 3 && x < 11)
+    assert.ok(x > 3 && x < 11 && x !== 7)
     assert.equal(b, 0)
     assert.equal(a, x < 7 ? -1 : 1)
     const next = w.objects.find(o => o.x === x + a && o.y === y)
-    assert.ok(next.kind === 'hole' || (next.kind === 'wind' && next.a === a))
+    if (next.x === 3 && y < 8) assert.equal(next.kind, 'shallows')
+    else if (next.x === 3 || next.x === 11) assert.equal(next.kind, 'hole')
+    else assert.deepEqual([next.kind, next.a], ['wind', a])
   }
 })
 
 test('the traveller can wait at the first floodgate and steer out of the current before the second', () => {
-  const w = createWorld(stageIds.indexOf('floodgates') + 1, 0, 'square')
-  trace(w, 'RR')
+  const w = createWorld(stageNumber('floodgates'), 0, 'square')
+  trace(w, firstFloodgate + '....')
   assert.ok(w.shots.some(s => s.source === 'waves'))
   assert.ok(!w.objects.some(o => o.kind === 'sniper'))
   assert.ok(w.objects.find(o => o.kind === 'gate' && o.x === 3).active)
   trace(w, 'R')
-  assert.equal(w.x, 2)
-  trace(w, '....RRRRRRRDDDDLLDR.')
-  assert.deepEqual([w.x, w.y, w.next], [9, 8, 1])
+  assert.deepEqual([w.x, w.y], [2, 8])
+  trace(w, '...' + floodgateSwitch)
+  assert.deepEqual([w.x, w.y, w.next], [8, 8, 1])
   trace(w, 'U')
-  assert.deepEqual([w.x, w.y], [10, 7])
-  trace(w, 'RRRRR')
+  assert.deepEqual([w.x, w.y], [9, 7])
+  trace(w, secondFloodgate)
   assert.ok(w.done && !w.damage)
 })
 
-test('the upper route at City Gates avoids the sleeper guarding the lower gap', () => {
-  const stage = stageIds.indexOf('gates') + 1
+test('the upper approach at City Gates delays waking the sleeper until the turn into the gap', () => {
+  const stage = stageNumber('gates')
   const w = createWorld(stage)
-  trace(w, paths.gates)
-  assert.ok(w.done && !w.objects.find(o => o.kind === 'sleeper').alert)
+  const sleeper = w.objects.find(o => o.kind === 'sleeper')
+  trace(w, upperApproach)
+  assert.deepEqual([w.x, w.y], [6, 2])
+  assert.ok(!sleeper.alert)
+  trace(w, 'D')
+  assert.ok(sleeper.alert)
+  trace(w, cityExit)
+  assert.ok(w.done && !w.damage)
   const lower = createWorld(stage)
-  trace(lower, 'DDDRRRR')
+  trace(lower, 'DDDRRRRR')
   assert.ok(lower.objects.find(o => o.kind === 'sleeper').alert)
 })
 
 test('Construction Yard requires the west checkpoint before the east one', () => {
-  const w = createWorld(stageIds.indexOf('yard') + 1)
+  const w = createWorld(stageNumber('yard'))
   assert.deepEqual(w.route.map(({ x, y }) => [x, y]), [[2, 3], [12, 8]])
   for (const [position, next] of [[w.route[1], 0], [w.route[0], 1], [w.exit, 1], [w.route[1], 2]]) {
     Object.assign(w, { x: position.x, y: position.y })
@@ -152,7 +169,7 @@ test('Construction Yard requires the west checkpoint before the east one', () =>
 })
 
 test('the Yard charger opens the slab above the second checkpoint', () => {
-  const w = createWorld(stageIds.indexOf('yard') + 1)
+  const w = createWorld(stageNumber('yard'))
   trace(w, yardCheckpoints)
   assert.equal(w.next, 2)
   assert.ok(w.objects.some(o => o.kind === 'fragile'))
@@ -160,19 +177,21 @@ test('the Yard charger opens the slab above the second checkpoint', () => {
   assert.ok(w.done && !w.damage && !w.objects.some(o => o.kind === 'fragile'))
 })
 
-test('Last Passage has a gate route and a Shatter route through both damaged walls', () => {
-  const stage = stageIds.indexOf('passage') + 1
-  for (const [damage, path, slabs] of [[0, paths.passage, 2], [5, 'RR!RR......R!RR.........DRRRRRU', 0]]) {
+test('Last Passage lets the triangle break the crate and cracked wall instead of using the gates', () => {
+  const stage = stageNumber('passage')
+  for (const [damage, path] of [[0, paths.passage], [5, 'RR!RR......R!RR.........DRRRRRU']]) {
     const w = createWorld(stage, damage, 'square')
+    const obstacles = () => w.objects.filter(o => o.kind === 'crate' || o.kind === 'fragile').map(o => o.kind).sort()
+    assert.deepEqual(obstacles(), ['crate', 'fragile'])
     trace(w, path)
     assert.ok(w.done && w.damage === damage)
-    assert.equal(w.objects.filter(o => o.kind === 'fragile').length, slabs)
+    assert.deepEqual(obstacles(), damage === 5 ? [] : ['crate', 'fragile'])
     assert.ok(w.objects.some(o => o.kind === 'sniper' && o.count > 1))
   }
 })
 
 test('Battlefield can be crossed with the warrior through the portal or on foot', () => {
-  const stage = stageIds.indexOf('battlefield') + 1
+  const stage = stageNumber('battlefield')
   const w = createWorld(stage)
   const count = kind => w.objects.filter(o => o.kind === kind).length
   assert.equal(count('wall'), 0)
@@ -186,32 +205,41 @@ test('Battlefield can be crossed with the warrior through the portal or on foot'
   assert.equal(w.shots.filter(shot => shot.source === 'spinner').length, 4)
   assert.equal(w.shots.filter(shot => shot.source === 'sentinel').length, 2)
 
-  for (const path of [paths.battlefield, 'RR.RRRRRRUR.....RRRDR']) {
+  for (const path of [paths.battlefield, battlefieldWalk]) {
     for (const wait of [0, CLICK / 2, CLICK]) {
       const escort = createWorld(stage)
       ticks(escort, wait)
       trace(escort, path)
-      assert.ok(escort.done && !escort.event && !escort.damage)
+      assert.ok(escort.done && !escort.event && !escort.damage, `${path}, waited ${wait} ticks`)
       assert.equal(escort.followers[0].role, 'mentor')
     }
   }
 })
 
 test('the Battlefield portal carries a sentinel shot and then both travellers', () => {
-  const w = createWorld(stageIds.indexOf('battlefield') + 1)
-  trace(w, 'UUR')
+  const w = createWorld(stageNumber('battlefield'))
+  ticks(w, 9 * CLICK)
+  assert.ok(!w.shots.some(s => s.source === 'sentinel' && s.viaPortal))
+  step(w)
   const shot = w.shots.find(s => s.source === 'sentinel' && s.viaPortal)
-  assert.deepEqual([shot.x, shot.y], [8, 5])
-  trace(w, 'RR')
-  assert.deepEqual([w.x, w.y, w.followers[0].x, w.followers[0].y], [8, 5, 8, 5])
+  assert.deepEqual([shot.x, shot.y], [8, 1])
+  ticks(w, CLICK - 1)
+  trace(w, 'DDDRR')
+  assert.deepEqual([w.x, w.y, w.followers[0].x, w.followers[0].y], [8, 1, 8, 1])
   assert.ok(shot.y > w.y)
 })
 
+function gateWithEscort() {
+  const w = createWorld(stageNumber('battlefield'))
+  // Isolate the gate cycle from other hazards on the escort's route.
+  w.objects = [{ kind: 'gate', x: 4, y: w.y }]
+  return w
+}
+
 test('a closing stone gate holds the whole party until it opens again', () => {
   for (const x of [4, 5, 6]) {
-    const w = createWorld(16)
-    // Isolate gate timing with a second follower and a slow step after release.
-    w.objects = [{ kind: 'gate', x: 4, y: w.y }, { kind: 'sticky', x: 6, y: w.y }]
+    const w = gateWithEscort()
+    w.objects.push({ kind: 'sticky', x: 6, y: w.y })
     w.x = x
     w.followers[0].x = x - 1
     w.followers.push({ x: x - 2, y: w.y, role: 'child' })
@@ -228,12 +256,13 @@ test('a closing stone gate holds the whole party until it opens again', () => {
 })
 
 test('a follower caught mid-stride stops the hero too', () => {
-  const w = createWorld(16)
+  const w = gateWithEscort()
   w.x = 5
   w.followers[0].x = 4
   ticks(w, CLICK - 3)
   ticks(w, 3, right)
   const positions = [w.x, w.followers[0].x]
+  assert.deepEqual(positions, [5.25, 4.25])
   ticks(w, CLICK, right)
   assert.deepEqual([w.x, w.followers[0].x], positions)
   ticks(w, 3 * CLICK + CLICK - 3)
@@ -254,10 +283,11 @@ test('the four narrow rooms require their matching power', () => {
 })
 
 test('Shatter opens the Quarry before the charger strikes, leaving time to dodge', () => {
-  const w = createWorld(stageIds.indexOf('quarry') + 1, 5, 'triangle')
+  const w = createWorld(stageNumber('quarry'), 5, 'triangle')
   trace(w, '!...')
   assert.deepEqual([w.x, w.y], [10, 3])
-  assert.deepEqual(w.objects.filter(o => o.kind === 'fragile').map(o => o.x), [4])
+  const slabs = w.objects.filter(o => o.kind === 'fragile').map(o => [o.x, o.y])
+  assert.deepEqual(new Set(slabs), new Set([[10, 2], [10, 4]]))
   assert.equal(w.objects.filter(o => o.kind === 'charger').length, 2)
   trace(w, 'RU...DLLLLLLDDDDDRR....U...LDLLLLLL')
   assert.ok(w.done)
@@ -478,7 +508,7 @@ test('the warrior protects the hero from a pit and early rivers are harmless bar
 
 test('the first Quarry lock keeps its early and late limits', () => {
   for (const wait of [0, 35, 36, 37, 58, 59]) {
-    const w = createWorld(stageIds.indexOf('quarry') + 1)
+    const w = createWorld(stageNumber('quarry'))
     ticks(w, wait)
     trace(w, 'U...LDLLLL')
     assert.equal(w.x === 7 && !w.damage, wait < 59)
@@ -499,7 +529,7 @@ test('a final wound or a transformation prevents a simultaneous stage clear', ()
 })
 
 test('the Heart hunter can be drawn into the pit below the socket', () => {
-  const w = createWorld(stageIds.indexOf('heart') + 1)
+  const w = createWorld(stageNumber('heart'))
   const hunter = w.objects.find(o => o.kind === 'hunter')
   const pit = w.objects.find(o => o.kind === 'hole')
   trace(w, 'DR.....')
@@ -511,7 +541,7 @@ test('the Heart hunter can be drawn into the pit below the socket', () => {
 })
 
 test('the Heart requires the socket and every control even if a threat has gone', () => {
-  const w = createWorld(stageIds.indexOf('heart') + 1, 5, 'triangle')
+  const w = createWorld(stageNumber('heart'), 5, 'triangle')
   w.objects = w.objects.filter(obj => obj.kind !== 'spinner')
   Object.assign(w, w.exit)
   step(w)

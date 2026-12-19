@@ -2,17 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld, stageIds } from '../js/levels.js'
 import { ability, CLICK, inspectEnemy, sees, step, stepInspection, TICKS_PER_SECOND, WAKE_RADIUS } from '../js/simulation.js'
-
-function arena(...objects) {
-  const w = createWorld(stageIds.indexOf('survey') + 1, 2)
-  w.y = 7
-  w.objects = objects
-  return w
-}
-
-function advance(w, ticks) {
-  for (let i = 0; i < ticks; i++) step(w)
-}
+import { squareArena as arena, stageNumber, ticks as advance } from './helpers/simulation.mjs'
 
 test('all projectile sources fire together on the first tick, including the sniper without a prior lock', () => {
   const counts = { sentinel: 1, spinner: 2, sniper: 1, waves: 5, ring: 15, split: 4 }
@@ -30,7 +20,7 @@ test('all projectile sources fire together on the first tick, including the snip
 })
 
 test('both Mountain Railway rings rotate a three-spoke gap between volleys', () => {
-  const w = createWorld(stageIds.indexOf('railway') + 1)
+  const w = createWorld(stageNumber('railway'))
   const rings = w.objects.filter(o => o.kind === 'ring')
   assert.deepEqual(rings.map(o => [o.x, o.y]), [[2, 2], [10, 5]])
   for (const ring of rings) {
@@ -49,7 +39,7 @@ test('both Mountain Railway rings rotate a three-spoke gap between volleys', () 
 })
 
 test('the Tower opens with two aimed shots and four splitting shots, then staggers sniper locks', () => {
-  const w = createWorld(stageIds.indexOf('tower') + 1)
+  const w = createWorld(stageNumber('tower'))
   const snipers = w.objects.filter(o => o.kind === 'sniper')
   assert.equal(snipers.length, 2)
   for (const sniper of snipers) {
@@ -63,13 +53,13 @@ test('the Tower opens with two aimed shots and four splitting shots, then stagge
   assert.equal(snipers.filter(o => o.warn).length, 1)
   const first = snipers.find(o => o.warn)
   const start = { x: w.x, y: w.y }
-  for (let i = 0; i < CLICK; i++) step(w, [0, -1])
+  advance(w, CLICK, [0, -1])
   assert.deepEqual(first.last, start)
   assert.deepEqual(snipers.find(o => o !== first).last, { x: start.x, y: start.y - 1 })
 })
 
 test('a crate touching the Tower battlement stops the diagonal sniper shot', () => {
-  const w = createWorld(stageIds.indexOf('tower') + 1, 2)
+  const w = createWorld(stageNumber('tower'), 2)
   const sniper = w.objects.find(o => o.kind === 'sniper' && o.x === 2)
   Object.assign(w, { x: 1, y: 10 })
   w.objects.push({ kind: 'crate', x: 1, y: 9 })
@@ -197,7 +187,7 @@ test('a sleeper wakes inside three tiles and keeps chasing faster than the hunte
 
 test('a passing hunter wakes the forest sleeper in either object order, a stationary guard does not', () => {
   for (const reverse of [false, true]) {
-    const w = createWorld(stageIds.indexOf('forest') + 1)
+    const w = createWorld(stageNumber('forest'))
     const sleeper = w.objects.find(o => o.kind === 'sleeper')
     const hunter = w.objects.find(o => o.kind === 'hunter')
     // The hero stays just outside the circle while the hunter crosses its upper edge.
@@ -215,7 +205,7 @@ test('a passing hunter wakes the forest sleeper in either object order, a statio
 })
 
 test('inspecting the forest sleeper demonstrates waking without disturbing the live sleeper', () => {
-  const w = createWorld(stageIds.indexOf('forest') + 1)
+  const w = createWorld(stageNumber('forest'))
   const sleeper = w.objects.find(o => o.kind === 'sleeper')
   const demo = inspectEnemy(w, sleeper.id)
   for (let i = 0; i < 10 * CLICK; i++) stepInspection(demo)

@@ -45,7 +45,7 @@ const interludes = {
   quarry: ['memory hero.surprise', 'fitkey hero'],
   yard: ['unveiled hero.surprise'],
   heart: ['driven', 'collapse', 'blackout', 'refill', 'darkcity'],
-  passage: ['freerivers hero', 'valley hero'],
+  passage: ['freerivers hero'],
 }
 
 const greeting = 'greeting mentor.wave hero.wave child.wave'

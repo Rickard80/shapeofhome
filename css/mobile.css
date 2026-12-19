@@ -20,9 +20,6 @@
     .field, .board-river {
       left: calc(50% + (var(--action) - var(--pad)) / 2);
     }
-    .field {
-      margin-top: 0;
-    }
   }
 
   @media (orientation: portrait) {
@@ -34,10 +31,12 @@
     }
     .field {
       top: calc(var(--above) + var(--board-height) / 2);
-      margin-top: 0;
     }
   }
 
+  .field {
+    margin-top: 0;
+  }
   .key-label,
   .ability::before {
     display: none;

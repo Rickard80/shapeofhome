@@ -14,9 +14,6 @@
         z-index: 100;
         background: linear-gradient(#74cde1, #ffefbf 54%, #ffdb9d);
         color: #193f46;
-      }
-
-      #local-server {
         align-content: center;
         padding: 2rem;
         text-align: center;
@@ -26,6 +23,13 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="icons/traveller.svg" />
     <title>The Shape of Home</title>
     <link rel="stylesheet" href="css/world.css" />
+    <link rel="preload" href="css/cast.css" as="style" />
+    <link rel="preload" href="css/stage.css" as="style" />
+    <link rel="preload" href="css/story.css" as="style" />
+    <link rel="preload" href="css/journey.css" as="style" />
+    <link rel="preload" href="css/warrior.css" as="style" />
+    <link rel="preload" href="css/city.css" as="style" />
+    <link rel="preload" href="css/mobile.css" as="style" />
     <link rel="preload" href="css/style.css" as="style" />
   </head>
   <body>
@@ -39,7 +43,6 @@
       <i class="slope"></i>
       <i class="hilltop"></i>
       <i class="foreground"></i>
-      </i>
     </div>
     <div id="local-server" hidden>Open the playing field on the local server</div>
     <noscript>
@@ -54,20 +57,21 @@
       const game = document.createElement('home-journey')
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-      // Let the meadow paint while the rest of the game loads.
-      function loadStyles() {
+      // Fetch in parallel, then apply in document order while the meadow is visible.
+      function loadStylesheet(preloadObj) {
         return new Promise((resolve, reject) => {
           const link = document.createElement('link')
           link.rel = 'stylesheet'
-          link.href = 'css/style.css'
+          link.href = preloadObj.href
           link.onload = resolve
-          link.onerror = () => reject(Error('Game styles failed to load'))
+          link.onerror = () => reject(Error(`Failed to load ${link.href}`))
           document.head.append(link)
         })
       }
 
       try {
-        await Promise.all([loadStyles(), import('./js/app.js')])
+        const preloads = document.querySelectorAll('link[rel="preload"][as="style"]')
+        await Promise.all([...Array.from(preloads, loadStylesheet), import('./js/app.js')])
         document.body.append(game)
         if (!game.hasAttribute('ready')) throw Error('Game startup failed')
         fallback.remove()

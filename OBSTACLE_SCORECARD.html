@@ -315,43 +315,60 @@ const groups=[
 const rows=groups.flatMap(([group,items])=>items.map(([id,label,hint,stage])=>({group,id,label,hint,stage})))
 const storageKey='shape-of-home-obstacle-ratings-v1'
 const find=id=>document.getElementById(id)
+const scales=[
+ {id:'fun',title:'Fun'},
+ {id:'hard',title:'Hard to understand'},
+]
+const values=[1,2,3,4]
+const list=find('list')
+find('progress').max=rows.length
 let ratings={},saved=true
 try{
  const data=JSON.parse(localStorage.getItem(storageKey)||'{}')
- for(const {id} of rows)for(const scale of ['fun','hard']){
- const key=id+scale
- if([1,2,3,4].includes(data?.[key]))ratings[key]=data[key]
+ for(const {id} of rows)for(const scale of scales){
+  const key=id+scale.id
+  if(values.includes(data?.[key]))ratings[key]=data[key]
  }
 }catch{saved=false}
 function update(){
- const complete=rows.filter(({id})=>ratings[id+'fun']&&ratings[id+'hard']).length
+ const complete=rows.filter(({id})=>scales.every(scaleObj=>ratings[id+scaleObj.id])).length
  find('count').textContent=complete+' / '+rows.length+' rated'
  find('progress').value=complete
  find('message').textContent=saved?'Ratings stay in this browser on this device. Save a CSV to keep a separate copy.':'Browser storage unavailable. Save a CSV before leaving this page.'
 }
-function makeScale(id,label,scale,title){
+function makeScale(idStr,labelStr,scaleObj){
  const box=document.createElement('div')
  box.className='scale'
  box.setAttribute('role','group')
- box.setAttribute('aria-label',label+' · '+title)
- box.innerHTML='<b>'+title+'</b><div class="buttons"></div>'
- const key=id+scale
- for(let value=1;value<=4;value++){
+ box.setAttribute('aria-label',`${labelStr} · ${scaleObj.title}`)
+ box.innerHTML=`<b>${scaleObj.title}</b><div class="buttons"></div>`
+ const key=idStr+scaleObj.id
+ box.dataset.rating=key
+ for(const value of values){
   const button=document.createElement('button')
+  button.value=value
   button.textContent=value
   button.setAttribute('aria-pressed',String(ratings[key]===value))
-  button.onclick=()=>{
-   if(ratings[key]===value)delete ratings[key]
-   else ratings[key]=value
-   for(const option of box.querySelectorAll('button'))option.setAttribute('aria-pressed',String(+option.textContent===ratings[key]))
-   try{localStorage.setItem(storageKey,JSON.stringify(ratings));saved=true}catch{saved=false}
-   find('manual').hidden=true
-   update()
-  }
   box.lastElementChild.append(button)
  }
  return box
 }
+list.addEventListener('click',eventObj=>{
+ const button=eventObj.target.closest('[data-rating] button')
+ if(!button)return
+ const box=button.closest('[data-rating]')
+ const key=box.dataset.rating
+ const value=Number(button.value)
+ box.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false')
+ if(ratings[key]===value)delete ratings[key]
+ else{
+  ratings[key]=value
+  button.setAttribute('aria-pressed','true')
+ }
+ try{localStorage.setItem(storageKey,JSON.stringify(ratings));saved=true}catch{saved=false}
+ find('manual').hidden=true
+ update()
+})
 for(const [group,items] of groups){
  const heading=document.createElement('h2')
  heading.textContent=group
@@ -362,13 +379,17 @@ for(const [group,items] of groups){
   row.className='row'
   row.id=id
   row.innerHTML='<div class="item"><span class="name">'+label+'</span><small>'+hint+'</small><small class="place">'+stage+'</small></div>'
-  row.append(makeScale(id,label,'fun','Fun'),makeScale(id,label,'hard','Hard to understand'))
+  for(const scale of scales)row.append(makeScale(id,label,scale))
   sheet.append(row)
  }
- find('list').append(heading,sheet)
+ list.append(heading,sheet)
 }
 function exportRows(){
- return [['Category','Obstacle','First stage','Fun (1–4)','Hard to understand (1–4)'],...rows.map(({group,label,stage,id})=>[group,label,stage,ratings[id+'fun']??'',ratings[id+'hard']??''])]
+ const headers=scales.map(scaleObj=>`${scaleObj.title} (1–4)`)
+ const results=rows.map(({group,label,stage,id})=>[
+  group,label,stage,...scales.map(scaleObj=>ratings[id+scaleObj.id]??'')
+ ])
+ return [['Category','Obstacle','First stage',...headers],...results]
 }
 find('copy').onclick=async()=>{
  const data=exportRows().map(r=>r.join('\t')).join('\n')

@@ -52,9 +52,12 @@ story-panel nav .current {
   background: #ffdf88;
   scale: 1.36;
 }
-.skip {
+.skip,
+.next {
   position: absolute;
   bottom: 10%;
+}
+.skip {
   left: 4%;
 }
 .skip i {
@@ -63,8 +66,6 @@ story-panel nav .current {
   clip-path: polygon(0 0, 76% 50%, 76% 0, 100% 0, 100% 100%, 76% 100%, 76% 50%, 0 100%);
 }
 .next {
-  position: absolute;
-  bottom: 10%;
   right: 4%;
   background: var(--honey);
 }
@@ -375,11 +376,10 @@ story-panel nav .current {
   font-size: 1.2em;
 }
 .prop.gem {
-  top: 66%;
-  width: 7em;
-  height: 7em;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  background: linear-gradient(120deg, #9ff4ff 46%, #3174ba 47%);
+  top: 63%;
+  width: 9em;
+  height: 11em;
+  filter: drop-shadow(0 .15em #193456);
   animation: bob 2s infinite alternate;
 }
 .trinket .gem {
@@ -560,9 +560,11 @@ kbd {
   top: 50%;
 }
 .logs i {
-  height: 73%;
+  top: 54%;
+  height: 12%;
   width: 7%;
   left: calc(var(--n) * 16%);
+  border-top: 1.5em solid #d99a62;
   background: linear-gradient(90deg, #433e35, #865132);
   border-radius: 0 0 20% 20%;
 }
@@ -675,11 +677,6 @@ kbd {
 }
 .retreat .train {
   animation-direction: reverse;
-}
-.logs i {
-  top: 54%;
-  height: 12%;
-  border-top: 1.5em solid #d99a62;
 }
 .prop.peak {
   left: 50%;
@@ -796,8 +793,15 @@ kbd {
   }
 }
 .prop.cups {
-  top: 81%;
-  width: 17em;
+  z-index: 1;
+  width: 14em;
+  top: auto;
+  bottom: calc(7vh - 2em);
+  height: 4em;
+  translate: -50% 0;
+  @media (orientation: portrait) {
+    bottom: 15vh;
+  }
 }
 .cups i {
   height: 4em;
@@ -805,7 +809,20 @@ kbd {
   border-radius: 0 0 40% 40%;
   background: #fff1ca;
   border-top: 0.6em solid #783e2d;
+  box-shadow: 0 .2em .2em #5736296b;
+  &::after {
+    content: '';
+    position: absolute;
+    width: .56em;
+    height: 3em;
+    left: 36%;
+    bottom: 143%;
+    border-left: .35em solid #ffffffc7;
+    border-radius: 50%;
+    animation: steam 2s infinite;
+  }
 }
+@keyframes steam { to { translate: 20% -45%; opacity: 0; } }
 .cups i + i {
   right: 0;
 }
@@ -900,7 +917,7 @@ kbd {
 .withdraw .prop.home {
   left: 72%;
 }
-.offering .cast {
+:is(.offering, .offeringkey, .upstream) .cast {
   justify-content: center;
   gap: 7em;
 }
@@ -962,10 +979,6 @@ story-panel.celebration {
   .celebration .performer:has(.mentor) { left: 82%; bottom: .58em; font-size: 22em; }
 }
 .celebration .mentor { scale: -1 1; }
-.celebration .mouth {
-  height: 22%;
-  background: radial-gradient(ellipse at 50% 110%, #ff8880 45%, transparent 48%), #602433;
-}
 .celebration .drift i { background: #ff785b; }
 .celebration .drift i:nth-child(3n) { background: #ffcc32; }
 .celebration .drift i:nth-child(3n + 1) { background: #fffbe0; }

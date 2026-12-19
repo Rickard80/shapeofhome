@@ -658,19 +658,35 @@ stage-view[data-retry='open'] {
   border-radius: 8%;
   box-shadow: inset 0 0.13em #3d889e;
 }
-.piece.bridge i {
-  background: repeating-linear-gradient(#db9855 0 0.17em, #713d24 0.17em 0.2em);
-}
 .piece.gate.warning i {
   background: #ffad52;
 }
 .piece.portal i {
   border-radius: 50%;
-  background: repeating-conic-gradient(#785cca 0 20deg, #d0a6ff 20deg 35deg);
+  background: radial-gradient(circle, #301654 28%, transparent 59%),
+    repeating-conic-gradient(#6244ba 0 20deg, #d0a6ff 20deg 35deg);
   border: 0.07em solid #f7deff;
   box-shadow: inset 0 0 0.25em 0.11em #381271;
-  animation: spin 4s linear infinite;
+  animation: spin 4s linear infinite, rim 2s ease-in-out infinite;
 }
+.piece.portal.square-rim i {
+  border-radius: 20%;
+  border-color: #b7fffc;
+  background: radial-gradient(circle, #152e62 28%, transparent 59%),
+    repeating-conic-gradient(#326baf 0 20deg, #7aeeec 20deg 35deg);
+  animation: rim 2s -1s ease-in-out infinite;
+}
+@keyframes rim { 25% { scale: 1.16; filter: brightness(1.35); } }
+.piece.drawbridge i,
+.piece.bridge i {
+  background: repeating-linear-gradient(90deg, #eeb562 0 .15em, #874533 .16em .19em);
+  border-block: .07em solid #6c4137;
+  inset: 9% -3%;
+  transform-origin: left center;
+}
+.piece.drawbridge i { transform: perspective(2em) rotateY(-65deg); }
+.piece.bridge i { animation: lower .45s ease-out; }
+@keyframes lower { from { transform: perspective(2em) rotateY(-65deg); } }
 .piece.wind i {
   background: #fffbe2;
   rotate: var(--angle);
@@ -1080,9 +1096,6 @@ stage-controls {
   pointer-events: none;
   z-index: 16;
 }
-stage-controls button {
-  pointer-events: auto;
-}
 stage-controls nav {
   display: flex;
   align-items: center;
@@ -1094,6 +1107,7 @@ stage-controls nav {
   z-index: 16;
 }
 stage-controls button {
+  pointer-events: auto;
   border-radius: 0.8em;
   width: auto;
   height: clamp(28px, 5.6vmin, 54px);
@@ -1105,13 +1119,22 @@ stage-controls button {
     0 0.22em #d6be8f,
     0 0.32em 0.45em #203d5038;
 }
-stage-controls .home {
+stage-controls .home,
+stage-controls .restart {
   position: fixed;
   top: calc(2 * var(--gap));
-  left: calc(2 * var(--gap));
-  width: var(--control);
   height: var(--control);
   border-radius: 50%;
+}
+stage-controls .home {
+  left: calc(2 * var(--gap));
+  width: var(--control);
+}
+stage-controls .restart {
+  left: calc(3 * var(--gap) + var(--control));
+  min-width: var(--control);
+  font-size: calc(.6 * var(--control));
+  padding: 0;
 }
 button.home i {
   inset: 24%;

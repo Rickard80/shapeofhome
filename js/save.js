@@ -1,5 +1,5 @@
 import { stageIds, firstSoloStage, finalStage, stageOnRoute } from './levels.js'
-import { TRIANGLE_DAMAGE, endingFor } from './forms.js'
+import { endingFor, heroShape } from './forms.js'
 
 // Keep Live Preview's Act III playthrough separate from the main journey.
 const saveName = globalThis.location?.pathname?.endsWith('/stage-20.html')
@@ -39,8 +39,8 @@ export function restoreCheckpoint(record) {
       !Array.isArray(learned) || !learned.every((room) => ['F1', 'F2', 'S1'].includes(room)) ||
       ![null, 'F1', 'F2', 'S1'].includes(pending) ||
       (record.lessonSeen != null && record.lessonSeen !== pending) ||
-      (pending === 'S1' && damage < TRIANGLE_DAMAGE) ||
-      (pending?.startsWith('F') && (damage < 2 || damage >= TRIANGLE_DAMAGE)))
+      (pending === 'S1' && heroShape(damage) !== 'triangle') ||
+      (pending?.startsWith('F') && heroShape(damage) !== 'square'))
     throw Error('Invalid journey')
   const index = stageOnRoute({ id: savedStageId(id), warrior })
   return checkpoint(index, damage, seen === stage && stageIds[index - 1] === id ? index : 0, record)

@@ -88,7 +88,7 @@ A hit briefly stops the action, scatters fragments, drops a held crate, cancels 
 
 - Shots up to 1.5 tiles ahead in a narrow strip turn red, grow a broad tail and fly in the facing direction at their original speed. Side and rear shots remain dangerous. A redirected shot can take out a guard or its own emitter. Split descendants inherit the redirection.
 - Grab an adjacent crate and walk to push, pull or sidestep. The square faces the crate while holding it. Press again to drop it, including during cooldown. On release the square turns in the direction of its current or last step. A blocked crate releases on its last clear tile. A sideways step may still succeed, but the traveller cannot walk through the crate.
-- A crate fills a pit to make a bridge. A shoved enemy falls in and leaves the pit open. Crates provide cover and can cross checkpoints and completed checkmarks without activating them. The exit and companions still block crates.
+- A crate fills a pit to make a bridge. A shoved enemy falls in and leaves the pit open. Crates provide cover and can cross checkpoints and completed checkmarks without activating them. A held crate can move onto and across an open exit without ending the stage. Only the traveller can finish. Locked exits and companions block crates.
 
 **Triangle · Shatter.** Charge for two clicks. A dashed bar shows the path as the triangle moves and turns. On release, rush up to two tiles along the ground in one click. Break the first fragile wall, crate, enemy or emitter on contact and continue if the second tile is clear. A second target, permanent obstacle, closed gate, pit, shallows or opposing current stops the rush. Floor switches and portals work along the way. Shots remain dangerous. A hit before release interrupts the charge. Recovery lasts three clicks after release.
 
@@ -128,7 +128,7 @@ Teach obstacles that players will use again. When two obstacles call for the sam
 | Rescues and escorts | 4/3 | 5–6 · Stream and The Way Back. Pick up the boy and cross the orchard together. | Protect the warrior at the Outpost. |
 | Ordered switches | 4/3 | 12 · Shrine. Reach the bells in the order they light. | Engage the three controls at the Heart. |
 | Guardian | 4/3 | 17 · Hilltop. Draw it out and break pursuit by leaving its territory. | Choose a route past a second post at the city gates. |
-| Cracked walls | 4/3 | 16 · Battlefield uses cracked walls as cover. 22 · Quarry teaches both routes to break one with a charge. | Turn the charge downwards at the Yard. A triangle can break two shortcuts in Last Passage. |
+| Cracked walls | 4/3 | 16 · Battlefield uses cracked walls as cover. 22 · Quarry teaches both routes to break one with a charge. | Turn the charge downwards at the Yard. A triangle can break the crate and cracked wall in Last Passage. |
 | Crates | 3/4 | F1 · Storehouse. Move a box out of the passage and release it. | Reposition cover in a later crossing if still square. |
 | Crate bridges | 4/4 | F2 · Missing Span. Push the box into a pit and cross on it. | Recognise the same shortcut at Stepping Stones or in the Yard. |
 
@@ -142,8 +142,8 @@ Play the lesson in a separate space with only the new power available. Give each
 
 ```text
 9    .H.~~..~BDE   ~ river       H hero   E destination   B bell   D drawbridge
-F1   ##..#####     # solid wall  . floor
-     .H.C...E.     C crate
+F1   ##..####      # solid wall  . floor
+     .H.C...E      C crate
 F2   .H.C.O.E.     O pit
 S1   .H..X..E.     X cracked wall
 ```
@@ -153,7 +153,7 @@ These are walkable strips with impassable borders. Only F1 has two rows. Enlarge
 | Stage | What the player sees | Required action and feedback |
 | --- | --- | --- |
 | **9 · Warrior’s Garden** | The green warrior looks across a two-tile river. A leap silhouette reaches the far bank. The hero is still a circle because permanent damage starts later. | Step right to the brink. Dash right three tiles. Gather the warrior, walk to the next brink and Dash again. The raised drawbridge shortens the second leap to two tiles. Landing on the bell lowers the bridge. A normal step stops at either gap. |
-| **F1 · Storehouse** | A crate blocks a narrow passage. A two-tile recess directly above the hero’s approach and the crate leaves room for both to move sideways. | Face the crate, use Force to grab it, move up together, release it in the recess and walk back down. A straight shove leaves the box in the way. Let the player pull it back or restart this room. |
+| **F1 · Storehouse** | A crate blocks a narrow passage. A two-tile recess directly above the hero’s approach and the crate leaves room for both to move sideways. | Face the crate, use Force to grab it, move up together, release it in the recess and walk back down. Pushing straight ahead puts the crate on the open exit at the edge of the room. Keep the grip to pull it back to the recess. |
 | **F2 · Missing Span** | The same crate sits one floor tile before a pit. The opposite bank is empty. The demonstration ends before the box falls. | Grab the crate and push twice. It drops, the grip releases and the top settles flush with the path. Walk over the new bridge. There is no space to take the crate around the pit. |
 | **S1 · The Breach** | A cracked slab seals the corridor. Its split matches the one on the hero’s transformation panel. No charger or other moving object is present. | Approach within two tiles, face the slab and activate Shatter. Aim the dashed bar at the slab. The triangle rushes into it, breaking it on contact. Walk to the exit. A miss leaves the slab intact for another try. |
 
@@ -195,7 +195,7 @@ From Whispering Forest, go straight to Aqueduct. When Aqueduct clears, take the 
 | 13 | Whispering Forest | Pass a sleeping creature on a wide path. Beyond the trees a hunter follows by sight. Move away from the last place it saw you. Reach the clearing. |
 | 14 | Watermill | Admire the great wheel diverting the river. Ride a current into a sheltered bay. Watch the spinner turn between volleys and see the flow bend a shot before steering across to the millrace. |
 | 15 | Aqueduct | A sentinel fires into one of the familiar holes. Read where the shot reappears before crossing the far channel. The portal remains usable by the party. |
-| 16 | Battlefield | The memorial frames the warrior’s flashback. Cross a 13 × 9 battlefield between two spinners and two sentinels. Four cracked walls flank the timed gates. Follow a sentinel shot through the portal pair or cross on foot. |
+| 16 | Battlefield | The memorial frames the warrior’s flashback. Cross a 13 × 9 battlefield between two spinners and two sentinels. Four cracked walls provide cover. Follow a sentinel shot through the portal pair or cross on foot. |
 | 17 | Hilltop | Draw a guardian away from its post to reach a switch. Retreat beyond its boundary. Take the ridge to the summit and reveal the city, towers and railway together. |
 | 18 | Mountain Railway | Watch an expanding ring from a sheltered platform. Move through the opening, then find it again after it rotates. Leave room for the warrior if present. If he is still with the hero at the exit, show a single panel of them waving as he steps through the portal home. |
 
@@ -211,21 +211,21 @@ The traveller enters alone and works out a plan. At the start we see the city di
 
 | # | Stage | What the player sees and does |
 | --- | --- | --- |
-| 19 | Floodgates | Watch the second river run dry. Cross the two gated channels under alternating fans of shots. Eighteen arrows run outwards from the middle towards pits. Slip past the guardian to the switch and steer out of the eastward current before the second gate. |
-| 20 | City Gates | Skirt the guardian’s territory. The lower opening passes a sleeper. Beyond the wall, pass a sweeping beam from one shelter to the next. |
+| 19 | Floodgates | Watch the second river run dry. Cross the two gated channels under alternating fans of shots. Nineteen arrows point outwards towards shallows and pits. Slip past the guardian to the switch and steer out of the eastward current before the second gate. |
+| 20 | City Gates | Skirt the guardian’s territory. The upper approach delays waking the sleeper until the turn into the gap. Beyond the wall, pass a sweeping beam from one shelter to the next. |
 | 21 | Survey Station | An eye sounds the alarm. Read a rotating gap while crossing between pieces of hunter cover. Reach both switches and take the lift. |
 | 22 | Quarry | Step out of the first charge, pass through the breach and turn south. The switch lines up the second charge. After crossing, recall the warrior’s moving drill and imagine the diamond in its socket. |
 | 23 | Construction Yard | Dodge splitting shots and reach the west checkpoint before the east one. A crate can bridge the pit. Standing on the eastern checkpoint draws a charger through the cracked wall above it. The outer path stays open. Beyond the yard, reveal the enormous drill and its empty socket. |
 | 24 | Cartographer’s Tower | Dodge two snipers. Reach the west switch, cross above the split emitter to the east switch, then take the north lift. The lift leads straight into the opening panels of Heart of the City. |
 | 25 | Heart of the City | Lure the hunter into the pit or slip past it. Fit the diamond into the familiar socket near the southwest entrance. Reach the northwest control, the southeast control and finally the launch switch above the spinner. |
-| 26 | Last Passage | Escape past a sentinel, a sniper and a sweeping beam. Two walls cracked by the destruction give the triangle a direct route through the middle. Every form can use the timed gates. Follow the restored river back to the opening viewpoint. |
+| 26 | Last Passage | Escape past a sentinel, a sniper and a sweeping beam. The triangle can shatter a crate and a cracked wall to cross through the middle. Every form can use the timed gates. Follow the restored river back to the opening viewpoint. |
 | 27 | Home | Walk the original village in safety. Let the reactions play out as the player approaches. Finish at the place where the journey began. |
 
 **Pacing.** Scatter sticky ground across the eight challenges from Floodgates through Last Passage. Leave firm approaches to the hazards and keep Home clear. Quarry breaks up the firing patterns with two charges. The Yard turns the same puzzle through a right angle.
 
 **The climax.** Keep the diamond visibly seated. The first control spins up the drive and stops the waves. The second feeds the drill left and extinguishes the beam. The last switch clears the hunter and spinner and immediately starts the drill shaking. All controls remain mandatory even if a threat has already been cleared. As the last shots clear, the drill draws back slightly to the right, then shoots off the left edge. In the next panel it enters from the right and bores into the powerhouse at the centre of the screen. Show the powerhouse breaking apart, whole districts losing power, then water rushing back into the dry riverbed. Hold on the dark city before the escape.
 
-**The return to the overlook.** After Last Passage, repeat the opening panorama. The station is rubble, the city is dark and both gates are fully raised. Let the hero watch through the moment when the second gate closed before. Turn towards home and cut to the valley. The city story ends here. The village walk resolves the whole journey.
+**The return to the overlook.** After Last Passage, repeat the opening panorama. The station is rubble, the city is dark and both gates are fully raised. Let the hero watch through the moment when the second gate closed before. Turn towards home and cut to the village walk that resolves the journey.
 
 ## Teaching the hard parts
 
@@ -279,20 +279,20 @@ Use **Kishōtenketsu** within a board or across several short ones. **Ki** intro
 
 - **Ki.** Show one charger smashing through a cracked slab towards a fixed mark. A solid slab beside it stays intact. The broad targeting line stays fixed on the position chosen at the start of the warning.
 - **Shō.** Start opposite the first charger with a clear step above the traveller. The original timing still works. Slip behind the charger through the opening.
-- **Ten.** Turn south around the central wall. The second charger faces solid rock until the traveller approaches the lower lane. The switch marks a place to draw its aim.
-- **Ketsu.** Leave the switch after the lock, wait for the charger to pass and cross the second breach. A triangle can use Shatter. The [checked routes](#simulation-checks) include both a walk and a Shatter opening.
+- **Ten.** Turn south around the central wall. The second charger faces an open lane. The switch marks a place to draw its aim.
+- **Ketsu.** Leave the switch after the lock, wait for the charger to pass and cross the lower lane. A triangle can use Shatter. The [checked routes](#simulation-checks) include both a walk and a Shatter opening.
 
 ```text
 ....#.....#....     # solid rock
 ....#.....#....     X cracked wall
-....#.....#.o..     o opening dodge
+....#.....X.o..     o opening dodge
 ....#...C.X.H..     H traveller, C charger
-....#....~#~...     ~ sticky ground
-....#.###.#....
-....#.~~#.#.##.
-...##.....#....
-E.C.X..S..#....     S switch, E exit
-...##~....#....
+....#....~X~...     ~ sticky ground
+....#...#.#....
+....#.~~#.#....
+...#.......B...     B crate
+E.C....S...B...     S switch, E exit
+.....~....#....
 ....#.....#....
 ```
 
@@ -304,7 +304,7 @@ E.C.X..S..#....     S switch, E exit
 | **Stepping Stones** · Losing Dash strands the traveller | Make the long way around visible from the start. In the Force example a crate settles flush with a pit. | The second gap is reversed. The player chooses a takeoff, a crate approach or a walking route. Never put the only return behind a destructible crate. |
 | **Forest** · Breaking sight stops pursuit instantly | From safety, show a hunter tracking a stand-in. When a tree cuts the sightline, leave the last sighting marked. | Put the first hiding corner on the hunter’s search path. The player moves deeper behind cover, waits for it to turn home and crosses behind it. |
 | **Watermill** · The traveller can walk upstream | A current carries the traveller into a sheltered bay. The way out opens to the right. | A second flow bends a shot. The player waits on dry land before entering the current. |
-| **Battlefield** · The portal is safe once the first shot has passed | A southbound sentinel fires through the portal by the memorial. Watch its shot emerge beside the eastern gates. | Leave time for the warrior to clear the far rim before the next shot arrives. The walking route crosses the other sentinel’s northbound lane. |
+| **Battlefield** · The portal is safe once the first shot has passed | A southbound sentinel fires through the portal by the memorial. Watch its shot emerge near the upper edge of the battlefield. | Leave time for the warrior to clear the far rim before the next shot arrives. The walking route crosses the other sentinel’s northbound lane. |
 | **Railway** · The opening stays put | Look down from a sheltered platform as a ring expands past the track. | The next opening rotates. Choose a new crossing and let the follower clear it. |
 | **City Gates** · A beam’s warning is already lethal | A faint broken line sweeps past a sheltered bay, then becomes a thick continuous bar. Put the first waiting bay outside its reach. | The next path enters the sweep. The player follows behind the bar or waits out of range. Keep the full sweep visible. Ordinary walls do not stop the beam. |
 | **Yard** · A crate can complete a checkpoint | The ring leads to the western switch. Step onto it to release the first lift latch. | Cross the pit, reach the eastern checkpoint and step aside when the charger locks on. |
@@ -389,12 +389,14 @@ The [campaign replays](tests/campaign.test.mjs) use the actual stage layouts. Ea
 
 | Example | Reproducible crossing | Result and design consequence |
 | --- | --- | --- |
-| Hilltop | On an 11 × 9 board start (0,3), switch (3,3), guardian post (5,3), exit (10,3). Walk right three, left three, down four, right ten, up four. | The protected circle and both solo forms clear in 4.8 s. The detour leaves the post’s radius. |
+| Hilltop | Start at (0,3). Go right three to the switch, left three, up three, right eight, down three and right twice. | The protected circle and both solo forms clear in 4.6 s. The ridge takes them outside the guardian’s territory. |
 | Aqueduct | Start (1,3), exit (7,3), party together. A southbound sentinel at (2,0) fires into (2,2), paired with (6,1). Walk right six tiles. | The first shot launches at tick 1 and transfers at 36. Waiting 12 ticks catches the follower. The party can cross after waiting 35 through 109 ticks. The next shot launches at tick 108 and transfers at 143. Waiting 120 ticks catches the follower again. Waiting 142 through 217 ticks clears. |
-| Battlefield | From (0,4) go up twice and right three times. Both travellers appear at (8,5). Step down, wait four clicks, go right four and up twice. | The first shot passes through at tick 36. The party follows at tick 60 and reaches the exit in 3.2 s. The lower portal route and the upper walking route both work with opening waits of 0, 6 or 12 ticks. |
-| Floodgates | Start at (0,3). Walk down five, right twice, Dash right, hold right for four clicks, Dash right, then step right and up. | The circle clears both gaps and touches the switch in 3 s. All three forms can cross on foot in 6 s by steering up from (9,8) to (10,7). |
+| Battlefield | From (1,2) wait ten clicks, go down three and right twice. After the portal, go down twice, right four and down once. | The first shot emerges at (8,1) on tick 109. The party follows on tick 180 and finishes in 4.6 s. Both the portal and walking routes work with additional opening waits of 0, 6 or 12 ticks. |
+| Floodgates | From (0,3) go down six and right twice. Dash right, step up, hold right for five clicks, Dash right, then step right and up. | The circle clears both gaps and touches the switch in 3.6 s. All three forms can walk across in 7 s by waiting eight clicks at (2,8), going right six clicks and steering up to (9,7) before the second gate. |
+| City Gates | Go up twice, right six, down once and right eight. Wait three clicks before stepping down to the exit. | All forms clear in 4.4 s. Waiting only two clicks leaves the traveller in the beam. |
+| Survey Station | Go up eight to the first switch, down twice, right once and down six. Go right eleven through the second switch and up eight to the lift. | All forms clear in 7.4 s. |
 | Quarry | Start (12,3). Wait 36 ticks, step up, wait three clicks, go left once, down once and left six. Go down five and right twice to the switch. Wait four clicks, step up, wait three, go left once, down once and left six to (0,8). | All forms clear in 7.6 s. For the first breach alone, starting the sidestep after 58 ticks still works. Waiting 59 ticks is too late. |
-| Last Passage | Follow the upper gates or charge Shatter while moving east through each cracked wall. Wait out the beam and pass beneath its source. | The tested gate route leaves both slabs intact. The triangle breaks both with no damage. |
+| Last Passage | Go right four, down twice and right five through the lower gate. Go up four, down once and right three through the upper gate. Wait one click, go right four and down once. | All forms clear in 5.8 s with the crate and wall intact. An opening delay of up to four ticks works. Five ticks is too late for this route. The triangle can also shatter both obstacles and finish unharmed in 5.8 s. |
 
 On The Way Back, wait four clicks, step left three times, up once, left twice, down once and left twice. Let the current carry the pair down. On this route, waiting five clicks at the start catches the child. Waiting six catches the hero. Both return to the portal at (9,1) without damage or a restart. Step down onto the one-way arrow to reach (9,3). Cross again via the upper gap, follow the current down, walk left and turn up to the exit.
 

@@ -201,7 +201,7 @@ const shapeOfHome = [
     waves: [[14, 4]], beam: [[7, 8]], spinner: [[8, 5]], hunter: [[6, 12]],
     sticky: [[3, 8], [6, 4], [6, 5], [10, 7], [12, 3], [14, 10]],
     wall: [[10, 1], [9, 1], [9, 2], [5, 3], [4, 3], [11, 7], [11, 9], [10, 9], [5, 9], [5, 10]],
-    hole: [[3, 12]], route: [[2, 10, 'socket'], [2, 1], [15, 11], [8, 4]],
+    hole: [[3, 12],], route: [[2, 10, 'socket'], [2, 1], [15, 11], [8, 4]],
   },
   {
     id: 'passage', name: 'Last Passage', theme: 'escape',
@@ -221,8 +221,8 @@ const shapeOfHome = [
 
 const rooms = {
   F1: {
-    name: 'Storehouse', theme: 'yard', size: [9, 2], start: [1, 1], exit: [7, 1],
-    wall: Array.from({ length: 9 }, (_, x) => [x, 0]).filter(([x]) => x !== 2 && x !== 3),
+    name: 'Storehouse', theme: 'yard', size: [8, 2], start: [1, 1], exit: [7, 1],
+    wall: [[0, 0], [1, 0], [4, 0], [5, 0], [6, 0], [7, 0]],
     crate: [[3, 1]],
   },
   F2: {

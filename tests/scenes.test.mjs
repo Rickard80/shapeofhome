@@ -72,7 +72,7 @@ test('the solo act builds the traveller’s plan from the loss of the second riv
   assert.deepEqual(scenes(createWorld(20), true), [])
   assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'quarry' })), true), ['memory', 'fitkey'])
   assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'yard' })), true), ['unveiled'])
-  assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'passage' })), true), ['freerivers', 'valley'])
+  assert.deepEqual(scenes(createWorld(stageOnRoute({ id: 'passage' })), true), ['freerivers hero'])
 })
 
 test('Cartographer’s Tower has only the opening sniper demonstration', () => {

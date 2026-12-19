@@ -5,15 +5,16 @@ export const CLICK = 12
 export const WAKE_RADIUS = 3
 const volleyInterval = 1.8 * TICKS_PER_SECOND
 const warningStart = volleyInterval - 2 * CLICK
+const mimicDelay = 6
 export const needsRetry = (world) => world.triangleHits >= 4
 export const abilityReady = (world) =>
   world.powers && !world.event && !world.drilling &&
-  !(heroShape(world.damage) === 'circle' && partyTrapped(world)) &&
   (!world.cooldown || !!world.carried) &&
   !world.charge &&
   !world.move?.dash && !world.move?.shatter &&
   !world.done &&
-  !needsRetry(world)
+  !needsRetry(world) &&
+  !(heroShape(world.damage) === 'circle' && partyTrapped(world))
 export const DIRECTIONS = [
   [1, 0],
   [0, 1],
@@ -41,10 +42,11 @@ const tile = (point) => ({ x: Math.round(point.x), y: Math.round(point.y) })
 const ahead = (point, [dx, dy], length = 1) => ({ x: point.x + dx * length, y: point.y + dy * length })
 const inside = (w, p) => p.x >= 0 && p.y >= 0 && p.x < w.width && p.y < w.height
 const solid = (obj) => blockers.has(obj.kind) || (obj.kind === 'gate' && obj.active)
-const obstacle = (w, p) => w.objects.find((obj) => solid(obj) && at(obj, p))
+// Most tiles are empty. Check coordinates before looking up the object's rules.
+const obstacle = (w, p) => w.objects.find(obj => at(obj, p) && solid(obj))
 const on = (w, p, kindStr) => w.objects.find((obj) => obj.kind === kindStr && at(obj, p))
 const hazardAt = (w, p) => w.objects.find(obj => at(obj, p) && (obj.kind === 'hole' || sources.has(obj.kind)))
-const walkable = (w, p) => inside(w, p) && !obstacle(w, p) && !on(w, p, 'shallows') && !hazardAt(w, p)
+const safeLanding = (worldObj, pointObj) => !on(worldObj, pointObj, 'shallows') && !hazardAt(worldObj, pointObj)
 
 // A diagonal step can skip both solid tiles at their shared corner.
 function closedCorner(w, from, to) {
@@ -55,7 +57,7 @@ function closedCorner(w, from, to) {
 function partyTrapped(w) {
   const trapped = member => {
     const p = tile(member)
-    return on(w, p, 'wall') || on(w, p, 'gate')?.active
+    return w.objects.some(obj => at(obj, p) && (obj.kind === 'wall' || (obj.kind === 'gate' && obj.active)))
   }
   return trapped(w) || w.followers.some(trapped)
 }
@@ -124,6 +126,8 @@ function deflect(w, shot) {
 }
 
 function canPlace(w, obj, dest) {
+  const isCrate = obj.kind === 'crate'
+  if (at(w.exit, dest) && (!isCrate || !ready(w))) return false
   function occupies(other) {
     if (other === obj || other.kind === 'gone' || floor.has(other.kind)) return false
     if (other.kind === 'gate' && !other.active) return false
@@ -131,8 +135,7 @@ function canPlace(w, obj, dest) {
   }
   return (
     inside(w, dest) &&
-    !at(w.exit, dest) &&
-    (obj.kind === 'crate' || !w.route.some((goal) => at(goal, dest))) &&
+    (isCrate || !w.route.some((goal) => at(goal, dest))) &&
     !w.followers.some((f) => at(tile(f), dest)) &&
     !w.objects.some(occupies)
   )
@@ -183,7 +186,7 @@ export function ability(w) {
     for (let i = 1; i <= 3; i++) {
       const dest = ahead(origin, w.facing, i)
       if (!inside(w, dest) || obstacle(w, dest)) break
-      if (walkable(w, dest)) landing = dest
+      if (safeLanding(w, dest)) landing = dest
     }
     if (!landing) return
     startMove(w, landing, CLICK, true)
@@ -352,8 +355,12 @@ function moveGroup(w) {
       }
     }
   }
-  w.history.push({ x: w.x, y: w.y })
-  if (w.history.length > 6) w.history.shift()
+  rememberStep(w, { x: w.x, y: w.y })
+}
+
+function rememberStep(worldObj, pointObj) {
+  worldObj.history.push(pointObj)
+  if (worldObj.history.length > mimicDelay) worldObj.history.shift()
 }
 
 function warpParty(w, destination) {
@@ -394,6 +401,8 @@ export function sees(w, enemy) {
       x: enemy.x + ((w.x - enemy.x) * i) / samples,
       y: enemy.y + ((w.y - enemy.y) * i) / samples,
     })
+    // Keep the first sample, then test only when the sight line enters a new tile.
+    if (i > 1 && at(previous, p)) continue
     if (obstacle(w, p) || closedCorner(w, previous, p)) return false
     previous = p
   }
@@ -431,7 +440,6 @@ function moveEnemy(w, enemy) {
     return
   }
   const home = { x: enemy.homeX, y: enemy.homeY }
-  const d = distance(w, enemy)
   switch (enemy.kind) {
     case 'patrol': {
       const end = { x: enemy.a, y: enemy.b }
@@ -472,7 +480,7 @@ function moveEnemy(w, enemy) {
       enemy.timer = Math.max(0, enemy.timer - 1)
       break
     case 'sleeper':
-      if (d < WAKE_RADIUS) enemy.alert = true
+      if (distance(w, enemy) < WAKE_RADIUS) enemy.alert = true
       if (enemy.alert) approach(w, enemy, w, 0.54)
       break
     case 'guardian':
@@ -480,7 +488,7 @@ function moveEnemy(w, enemy) {
       approach(w, enemy, enemy.alert ? w : home, 0.41)
       break
     case 'mimic':
-      if (w.history.length === 6) approach(w, enemy, w.history[0], 0.92)
+      if (w.history.length === mimicDelay) approach(w, enemy, w.history[0], 0.92)
       break
   }
   if (on(w, tile(enemy), 'hole')) enemy.kind = 'gone'
@@ -543,7 +551,7 @@ function emit(w, obj) {
   }
 }
 
-function fly(w, shot, isDemo) {
+function fly(w, shot, { isDemo, hasWind, hasPortals }) {
   shot.age++
   if (shot.age > CLICK * 36) return false
   if (shot.kind === 'split' && shot.age === TICKS_PER_SECOND) {
@@ -552,7 +560,7 @@ function fly(w, shot, isDemo) {
     return false
   }
   const from = tile(shot)
-  const wind = on(w, from, 'wind')
+  const wind = hasWind ? on(w, from, 'wind') : undefined
   // Each arrow adds velocity once on entry, regardless of time spent on it.
   if (wind && wind !== shot.wind) {
     shot.vx += wind.a * 0.023
@@ -563,7 +571,7 @@ function fly(w, shot, isDemo) {
   shot.y += shot.vy
   const p = tile(shot)
   if (!inside(w, p) || obstacle(w, p) || closedCorner(w, from, p)) return false
-  const portal = on(w, p, 'portal')
+  const portal = hasPortals && on(w, p, 'portal')
   if (portal && !shot.warped) {
     // A portal captures shots at the tile edge, outside the normal hit radius.
     // Check the occupied entrance before moving the shot to the other end.
@@ -613,10 +621,21 @@ function beamHits(obj, p) {
 }
 
 function advanceShots(w, isDemo = false) {
-  const previous = w.shots
-  w.shots = []
-  for (const shot of previous) if (fly(w, shot, isDemo)) w.shots.push(shot)
-  w.objects = w.objects.filter((obj) => obj.kind !== 'gone')
+  if (w.shots.length) {
+    // Check once per tick so shots skip terrain searches on boards without these features.
+    const flight = {
+      isDemo,
+      hasWind: w.objects.some(obj => obj.kind === 'wind'),
+      hasPortals: w.objects.some(obj => obj.kind === 'portal'),
+    }
+    // Split shots add their children to the next tick's list during flight.
+    const previous = w.shots
+    w.shots = []
+    for (const shot of previous) if (fly(w, shot, flight)) w.shots.push(shot)
+  }
+  if (w.objects.some(obj => obj.kind === 'gone')) {
+    w.objects = w.objects.filter(obj => obj.kind !== 'gone')
+  }
 }
 
 function hazards(w) {
@@ -651,11 +670,9 @@ function hazards(w) {
 // Inspect only the selected actor. Leave movement, damage, objectives and
 // environmental timers out of the demonstration, including tutorial resets.
 export function inspectEnemy(world, id) {
-  const w = structuredClone(world)
+  const w = structuredClone({ ...world, shots: [], effects: [] })
   const enemy = w.objects.find((obj) => obj.id === id)
   if (!enemy || (!enemies.has(enemy.kind) && !sources.has(enemy.kind))) return null
-  w.shots = []
-  w.effects = []
   return { world: w, enemy, origin: { ...enemy }, elapsed: 0 }
 }
 
@@ -666,7 +683,7 @@ function examplePath(w, enemy) {
     const path = [origin]
     for (let i = 1; i <= 4; i++) {
       const point = ahead(origin, dir, i)
-      if (!walkable(w, point)) break
+      if (!inside(w, point) || obstacle(w, point) || !safeLanding(w, point)) break
       path.push(point)
     }
     if (path.length > longest.length) longest = path
@@ -684,7 +701,7 @@ function showTrigger(demo) {
       (enemy.kind === 'guardian' && distance(w, enemy) >= 3.5) ||
       (enemy.kind === 'hunter' && !enemy.alert && !enemy.timer) ||
       (enemy.kind === 'charger' && distance(enemy, demo.origin) < 0.1) ||
-      (enemy.kind === 'mimic' && w.history.length < 6)
+      (enemy.kind === 'mimic' && w.history.length < mimicDelay)
     if (waiting) demo.path = examplePath(w, enemy)
   }
   if (!demo.path) return
@@ -696,16 +713,21 @@ function showTrigger(demo) {
   const fraction = index % 1
   demo.ghost = { x: from.x + (to.x - from.x) * fraction, y: from.y + (to.y - from.y) * fraction }
   if (enemy.kind === 'mimic' && elapsed % CLICK === 0) {
-    w.history.push(demo.ghost)
-    if (w.history.length > 6) w.history.shift()
+    rememberStep(w, demo.ghost)
+  }
+}
+
+function advanceClock(worldObj) {
+  worldObj.tick++
+  if (worldObj.effects.length) {
+    worldObj.effects = worldObj.effects.filter(effectObj => --effectObj.life > 0)
   }
 }
 
 export function stepInspection(demo) {
   const { world: w, enemy } = demo
   demo.elapsed++
-  w.tick++
-  w.effects = w.effects.filter((fx) => --fx.life > 0)
+  advanceClock(w)
   if (sources.has(enemy.kind)) emit(w, enemy)
   else {
     showTrigger(demo)
@@ -766,8 +788,7 @@ function walkWithWind(w, dir) {
 
 export function step(w, dir) {
   if (w.done || w.event || needsRetry(w)) return
-  w.tick++
-  w.effects = w.effects.filter((fx) => --fx.life > 0)
+  advanceClock(w)
   if (w.cooldown) w.cooldown--
   if (w.immune) w.immune--
   if (!at(w, w.exit)) w.atLock = false

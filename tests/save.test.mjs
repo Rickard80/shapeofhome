@@ -81,6 +81,17 @@ async function writeOldProfile(saved, old) {
   saved.mirror = saved.current.sealed = btoa(String.fromCharCode(...iv, ...new Uint8Array(encrypted)))
 }
 
+test('a pending lesson can only resume in its matching form', () => {
+  for (const pending of ['F1', 'F2', 'S1']) {
+    for (const damage of [1, 2, 4, 5]) {
+      const record = checkpoint(10, damage, 10, { pending })
+      const matches = pending === 'S1' ? damage === 5 : damage === 2 || damage === 4
+      if (matches) assert.deepEqual(restoreCheckpoint(record), record)
+      else assert.throws(() => restoreCheckpoint(record), /Invalid journey/)
+    }
+  }
+})
+
 test('old City Gates saves remember a protected warrior after the move to Act III', () => {
   const old = { ...checkpoint(19, 0, 19), id: 'gates', warrior: null }
   const restored = restoreCheckpoint(old)

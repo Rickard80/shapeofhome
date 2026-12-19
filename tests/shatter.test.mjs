@@ -2,14 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createWorld } from '../js/levels.js'
 import { ability, abilityReady, CLICK, DIRECTIONS, shatterPath, step } from '../js/simulation.js'
+import { ticks } from './helpers/simulation.mjs'
 
 function arena(...objects) {
   const w = createWorld('S1', 5)
   return Object.assign(w, { x: 3, y: 3, height: 7, objects, dangerous: true })
-}
-
-function ticks(w, count, direction) {
-  for (let i = 0; i < count; i++) step(w, direction)
 }
 
 test('Shatter marks two tiles, then hits on entry in all four directions', () => {

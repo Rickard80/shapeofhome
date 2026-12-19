@@ -27,7 +27,8 @@ button.traveller {
   background: transparent;
   border-top: 0.031em solid currentColor;
 }
-.giggling .mouth {
+.giggling .mouth,
+.celebration .mouth {
   height: 22%;
   background: radial-gradient(ellipse at 50% 110%, #ff8880 45%, transparent 48%), #602433;
 }

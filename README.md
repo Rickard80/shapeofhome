@@ -37,7 +37,7 @@ While paused, every enemy has a dashed ring. Hover to highlight one or select it
 Walking off sticky ground takes twice as long as a normal step. Ground arrows carry you forward and block the way back. Early rivers are safe barriers. In dangerous stages, walking into a dark pit or a stationary enemy costs a hit and returns you to the last safe tile.
 
 - **Dash** becomes available in the Warrior’s Garden. Face a gap and leap up to three tiles. Your companion lands with you.
-- **Force** lets a square grab an adjacent crate. Push, pull or sidestep with it, then use Force again to let go. Facing a shot and using Force sends it back.
+- **Force** lets a square grab an adjacent crate. Push, pull or sidestep with it, then use Force again to let go. Crates can cross open exits. Only the traveller can finish the stage. Facing a shot and using Force sends it back.
 - **Shatter** shows a dashed bar as the triangle charges. Move and turn to aim, then rush up to two squares along the ground. Break the first fragile wall, crate, enemy or emitter in your path. Gaps stop you and shots can still hit you.
 
 A change of shape pauses your crossing for a demonstration and a short playable lesson. There are two rooms for Force and one for Shatter. The circular arrow in a lesson restarts that room. After the lessons, you restart the stage paused at its entrance with your new shape. If the old warrior transforms, you restart alone after his cutscene.

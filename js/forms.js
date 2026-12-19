@@ -1,7 +1,9 @@
+export const SQUARE_DAMAGE = 2
 export const TRIANGLE_DAMAGE = 5
+const abilities = { circle: 'dash', square: 'force', triangle: 'shatter' }
 
 export function heroShape(damage) {
-  return damage >= TRIANGLE_DAMAGE ? 'triangle' : damage >= 2 ? 'square' : 'circle'
+  return damage >= TRIANGLE_DAMAGE ? 'triangle' : damage >= SQUARE_DAMAGE ? 'square' : 'circle'
 }
 
 export function endingFor({ damage, warrior }) {
@@ -14,5 +16,5 @@ export function endingFor({ damage, warrior }) {
 }
 
 export function abilityName(damage) {
-  return { circle: 'dash', square: 'force', triangle: 'shatter' }[heroShape(damage)]
+  return abilities[heroShape(damage)]
 }

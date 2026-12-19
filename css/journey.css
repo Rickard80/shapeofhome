@@ -99,16 +99,6 @@ stage-controls .start-prompt {
   height: 1.48em;
   translate: 8% 0;
 }
-stage-controls .restart {
-  position: fixed;
-  top: calc(2 * var(--gap));
-  left: calc(3 * var(--gap) + var(--control));
-  border-radius: 50%;
-  min-width: var(--control);
-  height: var(--control);
-  font-size: calc(.6 * var(--control));
-  padding: 0;
-}
 .actor.soldier, .actor.veteran { --color: #82b851; }
 .follower .mentor { font-size: .73em; }
 .piece .child.giggling { animation-name: skip-step; }
@@ -188,27 +178,6 @@ stage-controls .restart {
   0%, 32% { translate: var(--from-x) var(--from-y); }
   100% { translate: 0; }
 }
-.piece.portal i {
-  background: radial-gradient(circle, #301654 28%, transparent 59%),
-    repeating-conic-gradient(#6244ba 0 20deg, #d0a6ff 20deg 35deg);
-  animation: spin 4s linear infinite, rim 2s ease-in-out infinite;
-}
-.piece.portal.square-rim i {
-  border-radius: 20%;
-  border-color: #b7fffc;
-  background: radial-gradient(circle, #152e62 28%, transparent 59%),
-    repeating-conic-gradient(#326baf 0 20deg, #7aeeec 20deg 35deg);
-  animation: rim 2s -1s ease-in-out infinite;
-}
-@keyframes rim { 25% { scale: 1.16; filter: brightness(1.35); } }
-.piece.drawbridge i, .piece.bridge i {
-  background: repeating-linear-gradient(90deg,#eeb562 0 .15em,#874533 .16em .19em);
-  border-block: .07em solid #6c4137;
-  inset: 9% -3%;
-}
-.piece.drawbridge i { transform: perspective(2em) rotateY(-65deg); transform-origin: left center; }
-.piece.bridge i { animation: lower .45s ease-out; transform-origin: left center; }
-@keyframes lower { from { transform: perspective(2em) rotateY(-65deg); } }
 .rope {
   width: 2.9em; height: .06em; background: #855634;
   rotate: -45deg; left: 4.5em; top: 5.5em; transform-origin: left;
@@ -316,7 +285,6 @@ stage-view[inert] .borer { z-index: 11; }
   60% { translate: 0; scale: 1.23 .75; opacity: 1; }
   82% { scale: .92 1.1; }
 }
-.prop.gem { top: 63%; width: 9em; height: 11em; filter: drop-shadow(0 .15em #193456); }
 .prop.banks, .prop.channels, .prop.chase, .prop.partition, .prop.branch,
 .prop.lock-on, .prop.chimes {
   width: 8em;
@@ -454,7 +422,6 @@ stage-view[inert] .borer { z-index: 11; }
   to { translate: 128% 0; rotate: 12deg; }
 }
 /* Keep the diamond at hand height, attached to its recipient after each pass. */
-:is(.offeringkey, .upstream) .cast { justify-content: center; gap: 7em; }
 :is(.offeringkey, .drain, .upstream) .performer { animation: none; }
 .performer > .jewel {
   font-size: var(--unit);
@@ -933,7 +900,6 @@ story-panel.withdraw {
   .prop.volley { bottom: 20%; }
   .prop.well { bottom: 19%; }
   .training .practice, .training .cast { bottom: 34%; }
-  .prop.banks { top: 55%; }
   .training .practice .prompt { left: 10%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -941,8 +907,7 @@ story-panel.withdraw {
   .spoke .bullet, .channels .bullet, .branch .bullet {
     animation: none;
   }
-  .leave .performer:last-child { scale: .6; }
-  .leave .performer:last-child { translate: 0 .2em; }
+  .leave .performer:last-child { scale: .6; translate: 0 .2em; }
   .channels .bullet { translate: 5em 1em; }
   .spoke .bullet { translate: 2.25em; }
   .branch .bullet { translate: 6em var(--spread,0); }
@@ -964,17 +929,7 @@ story-panel.withdraw {
   rotate: var(--gap-angle);
 }
 .piece.to-drive.active { visibility: hidden; }
-.chapter-home .villager[data-mood="fear"] .actor { animation: recoil .45s both; }
-
-.prop.cups { z-index: 1; width: 14em; top: auto; bottom: calc(7vh - 2em); height: 4em; translate: -50% 0; }
-.prop.cups i { box-shadow: 0 .2em .2em #5736296b; }
-.prop.cups i::after {
-  content:''; position:absolute; width: .56em; height: 3em; left: 36%; bottom: 143%;
-  border-left: .35em solid #ffffffc7; border-radius: 50%; animation: steam 2s infinite;
-}
-@keyframes steam { to { translate: 20% -45%; opacity: 0; } }
 @media (orientation: portrait) {
-  .prop.cups { bottom: 15vh; }
   .prop.banks { top: 65%; }
   .chapter-rabbit .earth { height: 55%; }
   .chapter-rabbit .prop.brook { top: 60.5%; height: 40%; }

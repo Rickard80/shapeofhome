@@ -1,9 +1,29 @@
-import { heroShape, TRIANGLE_DAMAGE } from './forms.js'
+import { heroShape, SQUARE_DAMAGE, TRIANGLE_DAMAGE } from './forms.js'
 export { heroShape, abilityName } from './forms.js'
 
 export const repeat = (count, draw) => Array.from({ length: count }, (_, index) => draw(index)).join('')
 
 export const drill = '<i class="borer"><i class="drill-head"></i></i>'
+export const bedroomFurniture = '<i class="windowpane"></i><i class="bed"></i>'
+export const sails = '<i class="sails"><i></i><i></i></i>'
+export const emitterCore = '<i class="core"></i>'
+export const laser = `<i class="laser"></i>${emitterCore}`
+
+const triangleColors = ['#ef5945', '#e56570', '#cb648c', '#ab70ad', '#8979c6', '#708dd5', '#529fdb']
+const wildThemes = new Set(['bedroom', 'village', 'orchard', 'stream', 'garden', 'falls', 'shrine', 'forest', 'mill', 'summit'])
+
+export function heroColor(damage) {
+  const index = Math.min(damage - TRIANGLE_DAMAGE, triangleColors.length - 1)
+  return triangleColors[index] ?? '#ffbf30'
+}
+
+export function isWild(themeStr) {
+  return wildThemes.has(themeStr)
+}
+
+export function palette(worldObj) {
+  return `${worldObj.theme} ${isWild(worldObj.theme) ? 'wild' : 'city'} chapter-${worldObj.id}`
+}
 
 export function riverFlow() {
   return `<i class="flow">${repeat(9, (index) => `<i style="--n:${index}"></i>`)}</i>`
@@ -25,7 +45,7 @@ export function controlLabel(key, action) {
 export function actor(roleStr = 'hero', { damage = 0, triangleHits = 0, form, carriesKey = false, wearsFlower = false } = {}, moodStr = '') {
   const shapeStr = roleStr === 'mentor' ? 'square' : roleStr === 'guard' ? 'triangle' : 'circle'
   const formStr = form ?? (roleStr === 'hero' ? heroShape(damage) : shapeStr)
-  const cracks = roleStr === 'mentor' ? 2 : formStr === 'triangle' ? triangleHits : formStr === 'square' ? Math.max(0, damage - 2) : damage
+  const cracks = roleStr === 'mentor' ? 2 : formStr === 'triangle' ? triangleHits : formStr === 'square' ? Math.max(0, damage - SQUARE_DAMAGE) : damage
   return `<i class="actor ${roleStr} ${formStr} ${moodStr}" data-damage="${cracks}">
     <i class="shoe"></i><i class="shoe other"></i>
     <i class="body">
@@ -47,8 +67,8 @@ export function mirrorGlass() {
 
 export const endingCards = {
   circle: { label: 'Circle with the villagers', damage: 0 },
-  square: { label: 'Square with the square warrior', damage: 2, warrior: 'square' },
-  squareTriangle: { label: 'Square stays home, triangle warrior climbs the mountain', damage: 2, warrior: 'triangle' },
+  square: { label: 'Square with the square warrior', damage: SQUARE_DAMAGE, warrior: 'square' },
+  squareTriangle: { label: 'Square stays home, triangle warrior climbs the mountain', damage: SQUARE_DAMAGE, warrior: 'triangle' },
   triangle: { label: 'Triangle alone', damage: TRIANGLE_DAMAGE },
   ruins: { label: 'Two triangles in the city ruins', damage: TRIANGLE_DAMAGE, warrior: 'triangle' },
 }
@@ -91,7 +111,7 @@ export function endingTiles(wins, finish, isLocal = false) {
 export function cottage(isMill = false) {
   return `<i class="cottage ${isMill ? 'mill' : ''}">
     <i class="chimney"></i><i class="roof"></i><i class="door"></i>
-    ${isMill ? '<i class="sails"><i></i><i></i></i>' : '<i class="window"></i>'}
+    ${isMill ? sails : '<i class="window"></i>'}
   </i>`
 }
 
@@ -119,12 +139,15 @@ function ridge(index) {
   </i>`
 }
 
-export function sky(withSun = false) {
-  return `<i class="sky">
-    ${withSun ? '<i class="prop sun"></i>' : ''}
+// The same distant landscape appears behind the title and every outdoor panel.
+const landscape = `
     ${repeat(7, (index) => `<i class="cloud cloud${index}"></i>`)}
     <i class="flock">${repeat(5, (index) => `<i style="left:${[0, 4, 8, -3, 6][index]}em;top:${[3, 1, 2, 1, -1][index]}em"></i>`)}</i>
-    ${repeat(3, ridge)}
+    ${repeat(3, ridge)}`
+
+export function sky(withSun = false) {
+  return `<i class="sky">
+    ${withSun ? '<i class="prop sun"></i>' : ''}${landscape}
   </i>`
 }
 

@@ -1,24 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { CLICK, DIRECTIONS, step } from '../js/simulation.js'
 import { finalStage, stageOnRoute } from '../js/levels.js'
 import { checkpoint, restoreWins } from '../js/save.js'
-
-// Exercise the real journey transitions without painting the field or panels.
-const elements = new Map()
-globalThis.customElements = { define: (name, element) => elements.set(name, element) }
-globalThis.HTMLElement = class {}
-globalThis.location = { hostname: 'example.test' }
-globalThis.history = { replaceState() {} }
-globalThis.document = { createElement: () => ({ configure() {}, paint() {}, depart() {} }) }
-await import('../js/app.js')
-const HomeJourney = elements.get('home-journey')
+import { playClicks } from './helpers/simulation.mjs'
+import { createJourney } from './helpers/journey.mjs'
 
 function journey(circle = 1) {
-  const game = new HomeJourney()
-  game.music.muted = true
-  game.main = {}
-  game.showScreen = () => {}
+  const game = createJourney()
   game.wins = { ...restoreWins(), circle }
   game.skipCutscenes = false
   const button = {
@@ -53,9 +41,7 @@ test('Upstream leads into a playable village departure before the Garden', async
   const villagers = w.objects.filter(o => o.kind === 'villager')
   assert.equal(villagers.length, 6)
   assert.ok(villagers.some(o => o.a === 'parent'))
-  for (const move of 'UUURRURRRRR') {
-    for (let tick = 0; tick < CLICK; tick++) step(w, DIRECTIONS['RDLU'.indexOf(move)])
-  }
+  playClicks(w, 'UUURRURRRRR')
   assert.ok(w.done)
   assert.ok(villagers.find(o => o.a === 'child').greeted)
   await game.resolveStage()
