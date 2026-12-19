@@ -1,6 +1,6 @@
 import { actor, endingCards, endingTiles, village } from './art.js'
 import { endingFor } from './forms.js'
-import { createWorld, finalStage, stageOnRoute } from './levels.js'
+import { createWorld, firstSoloStage, finalStage, stageChoices, stageOnRoute } from './levels.js'
 import {
   step,
   ability,
@@ -245,14 +245,53 @@ class HomeJourney extends HTMLElement {
     const { stage, name } = this.world
     const title = document.createElement('button')
     title.className = 'local-title'
-    title.disabled = stage === 1 || this.world.replay
-    if (!title.disabled) title.title = 'Go to previous stage'
+    title.disabled = !!this.world.replay
+    if (!title.disabled) {
+      title.title = (stage === 1 ? '' : 'Click for previous stage · ') + 'Right-click to choose a stage'
+      title.setAttribute('aria-haspopup', 'dialog')
+      title.addEventListener('contextmenu', (event) => {
+        event.preventDefault()
+        this.showStagePicker()
+      })
+    }
     title.textContent = `${stage} · ${name}`
     if (screen.scene) {
       const scene = screen.scene
       title.textContent += ` · ${scene[0].toUpperCase()}${scene.slice(1)} (${this.page + 1}/${scenes(this.world, this.after).length})`
     }
     this.main.append(title)
+  }
+
+  showStagePicker() {
+    if (!isLocal || this.world.replay || this.view?.inert || this.picker) return
+    const current = this.world.lesson ? this.record.stage : this.world.stage
+    const picker = document.createElement('dialog')
+    picker.className = 'stage-picker'
+    picker.setAttribute('aria-label', 'Choose a stage')
+    const acts = ['Act I', 'Act II', 'Act III'].map((label, index) => {
+      const choices = stageChoices.filter(({ act }) => act === index + 1)
+      return `<section><h3>${label}</h3>${choices.map(({ stage, name }) =>
+        `<button value="${stage}" ${stage === current ? 'aria-current="step"' : ''}>
+          <span>${stage}</span>${name}</button>`
+      ).join('')}</section>`
+    })
+    picker.innerHTML = `<form method="dialog">
+      <header><h2>Choose a stage</h2><button value="" aria-label="Close" autofocus>×</button></header>
+      <p>Start as a circle and replace the current checkpoint.</p>
+      <div>${acts.join('')}</div>
+    </form>`
+    picker.addEventListener('close', () => {
+      picker.remove()
+      this.picker = null
+      const choice = stageChoices.find(({ stage }) => stage === Number(picker.returnValue))
+      if (choice) this.start(checkpoint(choice.stage, 0, 0, { warrior: choice.warrior }))
+    })
+    this.held.clear()
+    this.buffer = null
+    this.picker = picker
+    this.append(picker)
+    picker.showModal()
+    picker.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }
 
   previousStage() {
@@ -264,10 +303,11 @@ class HomeJourney extends HTMLElement {
       this.start({ ...this.record, pending, lessonSeen: null })
       return
     }
-    // The garden requires Dash, and the square warrior leaves at City Gates.
+    // The garden requires Dash. Stepping back into Act II restores a protected warrior.
     if (id === 'outpost') return this.start(checkpoint(stage - 1))
-    this.start(checkpoint(stageOnRoute(this.world, -1), damage, 0, {
-      warrior: id === 'survey' && warrior === 'square' ? null : warrior,
+    const previous = stageOnRoute(this.world, -1)
+    this.start(checkpoint(previous, damage, 0, {
+      warrior: stage === firstSoloStage && warrior === 'square' ? null : warrior,
       learned: this.record?.learned,
     }))
   }
@@ -354,8 +394,7 @@ class HomeJourney extends HTMLElement {
       this.wins[finish]++
       this.persist({ finish })
     } else {
-      const warrior = w.id === 'gates' && !w.warrior ? 'square' : w.warrior
-      this.store(checkpoint(stageOnRoute(w, 1), w.damage, 0, { ...this.record, warrior }))
+      this.store(checkpoint(stageOnRoute(w, 1), w.damage, 0, this.record))
     }
     if (this.skipCutscenes) return this.nextStage()
     const previous = this.view
@@ -452,7 +491,7 @@ class HomeJourney extends HTMLElement {
   }
 
   keyDown(e) {
-    if (this.confirm.open || e.ctrlKey || e.metaKey || e.altKey) return
+    if (this.confirm.open || this.picker || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.target instanceof HTMLButtonElement && ['Enter', 'Space'].includes(e.code)) return
     const code = e.code
     if (!keys.has(code) && !['Escape', 'Enter', 'Space', 'ShiftLeft', 'ShiftRight'].includes(code)) return
@@ -596,6 +635,7 @@ class HomeJourney extends HTMLElement {
     this.frame = requestAnimationFrame((next) => this.loop(next))
     const delta = Math.min(100, time - this.last)
     this.last = time
+    if (this.picker) return
     const w = this.world
     if (!document.hidden) this.music.music(w, this.story?.scene, !!this.view && this.paused && !this.view.inert)
     const playing = this.view && !this.paused && time >= this.impactUntil

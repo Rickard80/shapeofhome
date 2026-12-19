@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createWorld } from '../js/levels.js'
+import { createWorld, stageIds } from '../js/levels.js'
 import { ability, CLICK, DIRECTIONS, step, TICKS_PER_SECOND } from '../js/simulation.js'
 
 const [right, down, left, up] = DIRECTIONS
@@ -11,7 +11,7 @@ function stride(w, dir) {
 }
 
 function arena() {
-  const w = createWorld(20, 2)
+  const w = createWorld(stageIds.indexOf('survey') + 1, 2)
   w.y = 7
   w.objects = []
   return w

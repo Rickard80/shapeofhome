@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createWorld, stageOnRoute } from '../js/levels.js'
+import { createWorld, finalStage, stageOnRoute } from '../js/levels.js'
 import { scenes } from '../js/scenes.js'
 import { checkpoint, restoreCheckpoint, restoreWins } from '../js/save.js'
 import { endingFor } from '../js/forms.js'
@@ -36,7 +36,8 @@ test('the warrior’s form chooses one crossing between Aqueduct and Hilltop', (
       assert.ok(intro.includes('morning young.sleep'))
       assert.equal(intro.at(-1), 'memorial hero mentor.sad')
     }
-    assert.deepEqual(panels(createWorld(19, 0, fate), true), fate ? [] : ['farewell', 'leave'])
+    assert.deepEqual(scenes(createWorld(18, 0, fate), true), fate ? [] : ['leave hero.wave mentor.wave'])
+    assert.equal(createWorld(19, 0, fate).followers.length, 0)
     assert.equal(createWorld(20, 0, fate).followers.length, 0)
   }
 })
@@ -47,26 +48,53 @@ test('older checkpoints off the current route open the correct introduction', ()
   assert.deepEqual(restoreCheckpoint(checkpoint(16, 2, 16, solo)), checkpoint(14, 2, 0, solo))
 })
 
+test('the solo act builds the traveller’s plan from the loss of the second river on either route', () => {
+  const stages = [
+    'floodgates', 'gates', 'survey', 'fields', 'quarry', 'yard',
+    'freight', 'tower', 'settlement', 'heart', 'passage', 'home',
+  ]
+  for (const warrior of ['square', 'triangle']) {
+    let w = createWorld(18, 0, warrior)
+    for (const id of stages) {
+      w = createWorld(stageOnRoute(w, 1), w.damage, warrior)
+      assert.equal(w.id, id)
+      assert.equal(w.followers.length, 0)
+      const saved = checkpoint(w.stage, w.damage, w.stage, w)
+      assert.deepEqual(restoreCheckpoint(saved), saved)
+    }
+    assert.equal(w.stage, finalStage)
+  }
+  const start = createWorld(19)
+  assert.equal(start.id, 'floodgates')
+  assert.deepEqual(scenes(start), ['headwaters hero', 'reseal hero.sad'])
+  assert.deepEqual(scenes(start, true), [])
+  assert.deepEqual(scenes(createWorld(20)), ['sweep hero'])
+  assert.deepEqual(scenes(createWorld(20), true), [])
+  assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'quarry' })), true), ['memory', 'fitkey'])
+  assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'yard' })), true), ['unveiled'])
+  assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'passage' })), true), ['freerivers', 'valley'])
+})
+
 test('Cartographer’s Tower teaches sniper targeting before play and reveals the map afterwards', () => {
-  const tower = createWorld(24)
+  const tower = createWorld(stageOnRoute({ id: 'tower' }))
   assert.deepEqual(panels(tower), ['crosshairs'])
-  assert.deepEqual(panels(tower, true), ['map', 'route', 'socket'])
+  assert.deepEqual(panels(tower, true), ['map', 'route', 'release'])
 })
 
 test('the drill destroys the city before the river returns, then the warrior’s fate shapes the welcome', () => {
-  assert.deepEqual(panels(createWorld(26), true), ['driven', 'collapse', 'blackout', 'refill', 'darkcity'])
+  assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'heart' })), true), ['driven', 'collapse', 'blackout', 'refill', 'darkcity'])
   for (const fate of ['square', 'triangle']) {
     for (const damage of [0, 1]) {
-      const circle = scenes(createWorld(28, damage, fate), true)
+      const circle = scenes(createWorld(finalStage, damage, fate), true)
       assert.deepEqual(circle, [
         'reunion hero.wave child.wave parent', 'offering child.wave hero',
         'celebration elder.giggling baker.wave parent.giggling child.giggling hero.wave mentor.giggling gardener.giggling neighbour.wave',
       ])
     }
   }
-  assert.deepEqual(panels(createWorld(28, 4, 'square'), true), ['greeting', 'scars', 'tea', 'sunset'])
-  assert.equal(panels(createWorld(28, 5, 'square'), true).at(-1), 'alone')
-  assert.deepEqual(scenes(createWorld(28, 5, 'triangle'), true).slice(-3), [
+  assert.deepEqual(panels(createWorld(finalStage, 4, 'square'), true), ['greeting', 'scars', 'tea', 'sunset'])
+  assert.equal(panels(createWorld(finalStage, 5, 'square'), true).at(-1), 'alone')
+  assert.deepEqual(scenes(createWorld(finalStage, 5, 'triangle'), true).slice(-3), [
     'company hero.sad mentor.wave', 'outward hero mentor', 'haven hero mentor',
   ])
 })
@@ -77,21 +105,21 @@ test('the square traveller stays in the village while the triangular warrior cli
     'ascent hero.wave mentor.sad', 'overlook mentor.sad',
   ]
   for (const damage of [2, 3, 4]) {
-    const world = createWorld(28, damage, 'triangle')
+    const world = createWorld(finalStage, damage, 'triangle')
     assert.equal(endingFor(world), 'squareTriangle')
     assert.deepEqual(scenes(world, true), farewell)
   }
   const { damage, warrior } = endingCards.squareTriangle
-  assert.deepEqual(scenes(createWorld(28, damage, warrior), true), farewell)
+  assert.deepEqual(scenes(createWorld(finalStage, damage, warrior), true), farewell)
 })
 
 test('the five title tiles count the two warrior forms separately after the traveller changes', () => {
   const wins = restoreWins()
   for (const warrior of ['square', 'triangle']) {
     for (const damage of [1, 2, 5]) {
-      const world = createWorld(28, damage, warrior)
+      const world = createWorld(finalStage, damage, warrior)
       const key = endingFor(world)
-      assert.equal(endingFor(checkpoint(28, damage, 28, world)), key)
+      assert.equal(endingFor(checkpoint(finalStage, damage, finalStage, world)), key)
       wins[key]++
     }
   }

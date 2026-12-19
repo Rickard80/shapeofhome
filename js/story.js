@@ -20,19 +20,62 @@ const props = {
   current: 'brook', transfer: 'channels', memorial: 'portrait',
   march: 'debris', warhit: 'volley', smoke: 'debris', boundary: 'chase',
   panorama: 'towers train', convoy: 'train', openingring: 'orbit', sweep: 'bar',
+  headwaters: 'basin', reseal: 'basin',
+  memory: 'blueprint', fitkey: 'blueprint', unveiled: 'rig', haulage: 'train',
   eye: 'lens', alarm: 'siren', fields: 'farms brook', pipes: 'brook', ram: 'partition',
   factory: 'towers crane', divide: 'branch', crosshairs: 'lock-on',
-  map: 'chart', route: 'chart routepath',
-  opening: 'peak fissure drill', socket: 'blueprint', driven: 'citadel',
+  map: 'chart', route: 'chart', release: 'thought',
+  opening: 'peak fissure rig', socket: 'blueprint', driven: 'citadel',
   collapse: 'citadel debris', blackout: 'ruinbase', darkcity: 'ruinbase', refill: 'brook',
-  escapeview: 'debris brook', valley: 'home sun brook',
-  intercept: 'danger', struck: 'danger', splinter: 'impact', leave: 'well', farewell: 'towers',
+  escapeview: 'debris brook', freerivers: 'basin', valley: 'home sun brook',
+  intercept: 'danger', struck: 'danger', splinter: 'impact', leave: 'well',
   squareturn: 'impact', triangleturn: 'impact', haul: 'practice', reflect: 'practice',
   smash: 'practice', span: 'practice', offering: 'home', celebration: 'home sun',
   greeting: 'home brook', scars: 'sun', tea: 'brook cups', sunset: 'sun brook cups',
   drop: 'basket', shutters: 'home', withdraw: 'home', alone: 'brook',
   parting: 'peak home trail', ascent: 'peak home trail', overlook: 'sun peak home ledge',
   company: 'brook', outward: 'home towers', haven: 'ruinbase campfire',
+}
+
+const descriptions = {
+  leave: 'The old warrior steps through a portal to go home.',
+  headwaters: 'The left wheel spins above a closed gate and a dry riverbed. The right wheel is still and water flows through the open gate.',
+  reseal: 'The traveller watches sadly as the right wheel starts spinning, the gate closes and the last river runs dry.',
+  memory: 'Remembering the warrior’s picture of the drill.',
+  fitkey: 'The traveller imagines fitting the diamond into the drill.',
+  unveiled: 'Beyond the yard stands the enormous drill with an empty socket.',
+  haulage: 'A freight train carries machinery through the city.',
+  map: 'On the map the drill faces the power station across the river.',
+  route: 'The traveller pictures the diamond driving the drill into the station.',
+  release: 'In the traveller’s plan, the ruined station lets both rivers flow.',
+  freerivers: 'Back at the overlook, the traveller waits. The gates stay open. Time to go home.',
+}
+
+// Keep the target recognisable from the first sighting to the actual impact.
+function powerhouse() {
+  return `<i class="powerhouse">
+    ${repeat(2, () => '<i class="facade"><i class="stack"></i></i>')}
+    <i class="generator"></i>
+  </i>`
+}
+
+function basin() {
+  return `<i class="watershed">
+    <i class="peaks"></i>${skyline()}
+    ${repeat(2, () => `<i class="tributary">
+      <i class="upwater"></i><i class="channel"><i class="torrent"></i></i>
+      <i class="conduit"><i></i></i>
+      <i class="sluice"><i class="shutter"></i></i>
+      <i class="turbine"><i class="rotor"></i></i>
+    </i>`)}
+    ${powerhouse()}
+    <i class="rubble"></i>
+  </i>`
+}
+
+function machine(hasKey) {
+  return `<i class="motor"><i class="slot"></i>${hasKey ? '<i class="key-stone"></i>' : ''}</i>
+    <i class="drill-head"></i>`
 }
 
 const instructions = {
@@ -92,7 +135,10 @@ function prop(kind, w, scene) {
       <i class="hoist"><i class="cable"></i><i class="sling"><i class="girder"></i></i></i>`,
     dream: () => actor('child', {}, scene === 'stroll' ? 'wave' : ''),
     train: () => repeat(5, () => '<i></i>'),
-    chart: () => '<i></i><i></i><i></i>',
+    basin,
+    rig: () => machine(false),
+    chart: () => `<i class="map-river"></i><i class="trajectory"></i>
+      ${powerhouse()}<i class="launcher">${machine(scene === 'route')}</i><i class="sparks"></i>`,
     windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,
     cups: () => '<i></i><i></i>',
     trail: () => '',
@@ -114,11 +160,10 @@ function prop(kind, w, scene) {
     },
     channels: () => source + rim + rim + bullet,
     well: () => rim,
-    thought: () => skyline() + '<i class="smokestack"></i>',
+    thought: () => scene === 'recognition' ? skyline() + '<i class="smokestack"></i>' : basin(),
     blueprint: () => {
-      const key = scene === 'drill' ? '' : '<i class="key-stone"></i>'
-      const machine = `<i class="motor"><i class="slot"></i>${key}</i><i class="drill-head"></i>`
-      return scene === 'drill' ? `<i class="machine">${machine}</i>` : machine
+      if (scene === 'drill' || scene === 'memory') return `<i class="machine">${machine(false)}</i>`
+      return machine(true)
     },
     portrait: mirrorGlass,
     volley: () => source + bullet,
@@ -136,10 +181,7 @@ function prop(kind, w, scene) {
     branch: () => source + bullet.repeat(3),
     'lock-on': () => piece('wall battlement') + piece('source sniper', '<i class="core"></i>') +
       piece('line') + piece('target') + actor('soldier', { form: 'square' }) + piece('bullet fast'),
-    citadel: () => `<i class="powerhouse">
-      ${repeat(2, () => '<i class="facade"><i class="stack"></i></i>')}
-      <i class="generator"></i>
-    </i>${drill}<i class="sparks"></i>`,
+    citadel: () => powerhouse() + drill + '<i class="sparks"></i>',
   }
   return `<i class="prop ${kind}">${parts[kind]?.() ?? repeat(7, (idx) => `<i style="--n:${idx}"></i>`)}</i>`
 }
@@ -157,7 +199,7 @@ function performer(role, w, scene) {
     state.carriesKey = true
   }
   const holdsKey = (name === 'mentor' && ['offeringkey', 'recognition', 'drill', 'drain'].includes(scene)) ||
-    (name === 'hero' && scene === 'upstream')
+    (name === 'hero' && ['upstream', 'fitkey', 'unveiled', 'map', 'route'].includes(scene))
   return `<i class="performer">${actor(name === 'veteran' ? 'mentor' : name, state, mood)}
     ${holdsKey ? '<b class="jewel"></b>' : ''}</i>`
 }
@@ -169,7 +211,9 @@ class StoryPanel extends HTMLElement {
     this.scene = scene
     const hint = instructions[scene]
     const valley = ['refill', 'valley', 'escapeview'].includes(scene)
-    const setting = scene === 'haven' ? 'city ruins' : valley ? 'wild village' : palette(w)
+    const sceneProps = props[scene].split(' ')
+    const setting = scene === 'haven' ? 'city ruins' : valley ? 'wild village' :
+      sceneProps.includes('basin') ? 'summit wild' : palette(w)
     this.className = setting + ' ' + scene + (hint ? ' training' : '')
     if (['intercept', 'struck', 'splinter'].includes(scene)) {
       const { kind, viaPortal } = w.warriorHit
@@ -177,17 +221,19 @@ class StoryPanel extends HTMLElement {
       if (viaPortal) this.classList.add('via-portal')
     }
     this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
-    const sceneProps = props[scene].split(' ')
+    this.classList.toggle('vista', sceneProps.includes('basin'))
+    this.classList.toggle('planning', ['memory', 'fitkey', 'map', 'route', 'release', 'socket'].includes(scene))
     this.classList.toggle('riverside', roles.length > 0 && sceneProps.includes('brook') && !sceneProps.includes('banks'))
     const indoors = sceneProps.includes('room')
     const city = !indoors && this.classList.contains('city') &&
-      !['valley', 'refill', 'escapeview', 'factory', 'farewell'].includes(scene)
+      !['valley', 'refill', 'escapeview', 'factory'].includes(scene)
     const cast = roles.map((role) => performer(role, w, scene))
     if (scene === 'withdraw') {
       const family = cast.splice(1)
       cast.push(`<i class="family">${family.join('')}</i>`)
     }
-    this.innerHTML = `<section class="shot" aria-label="${w.name}, panel ${index + 1} of ${list.length}${hint ? '. ' + hint : ''}">
+    const description = descriptions[scene] ?? hint
+    this.innerHTML = `<section class="shot" aria-label="${w.name}, panel ${index + 1} of ${list.length}${description ? '. ' + description : ''}">
       ${indoors ? '' : sky(sceneProps.includes('sun'))}
       ${city ? skyline() : ''}
       ${indoors ? '' : `<i class="earth">${city ? '' : flowers(95, 21, 80)}</i>`}

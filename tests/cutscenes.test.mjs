@@ -64,6 +64,32 @@ test('Upstream leads into a playable village departure before the Garden', async
   assert.equal(game.world.followers[0].role, 'mentor')
 })
 
+test('only a protected warrior gets a departure slide between Mountain Railway and Floodgates', async () => {
+  for (const warrior of [null, 'triangle']) {
+    const { game } = journey()
+    game.start(checkpoint(18, 0, 18, { warrior }))
+    await clear(game)
+    assert.equal(game.record.stage, 19)
+    assert.equal(game.record.warrior, warrior ?? 'square')
+    if (!warrior) {
+      assert.equal(game.world.id, 'railway')
+      assert.ok(game.story && game.after)
+      game.advance()
+    }
+    assert.equal(game.world.id, 'floodgates')
+    assert.ok(game.story && !game.after)
+    assert.equal(game.page, 0)
+    game.advance()
+    game.advance()
+    assert.ok(game.view && !game.story)
+    assert.equal(game.world.followers.length, 0)
+    await clear(game)
+    assert.equal(game.world.id, 'gates')
+    assert.equal(game.world.warrior, warrior ?? 'square')
+    assert.equal(game.world.followers.length, 0)
+  }
+})
+
 test('only a circle finish unlocks skipping, and cutscenes stay on until selected', async () => {
   const { game, button, toggle } = journey(0)
   for (const damage of [2, 1]) {
@@ -92,10 +118,10 @@ test('only a circle finish unlocks skipping, and cutscenes stay on until selecte
 test('skipping saves the next stage and counts the ending once, with replays still available', async () => {
   const { game, toggle } = journey()
   toggle()
-  game.start(checkpoint(19))
+  game.start(checkpoint(18))
   await clear(game)
   assert.equal(game.story, null)
-  assert.deepEqual(game.record, checkpoint(20, 0, 20, { warrior: 'square' }))
+  assert.deepEqual(game.record, checkpoint(19, 0, 19, { warrior: 'square' }))
   game.start(checkpoint(finalStage, 2, 0, { warrior: 'square' }))
   await clear(game)
   assert.equal(game.record, null)

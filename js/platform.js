@@ -143,10 +143,10 @@ export class Soundtrack {
       this.effectsPaused = paused
       this.effects.gain.setTargetAtTime(paused ? 0 : 1, this.ctx.currentTime, 0.008)
     }
-    const quiet = ['drain', 'match', 'blackout', 'darkcity', 'alone', 'triangleturn'].includes(scene)
+    const quiet = ['drain', 'match', 'freerivers', 'blackout', 'darkcity', 'alone', 'triangleturn'].includes(scene)
     const dark = world?.act === 3 && world.id !== 'home'
-    const river = ['stream', 'falls', 'mill', 'water', 'village'].includes(world?.theme) ||
-      ['refill', 'valley'].includes(scene)
+    const river = (scene !== 'reseal' && ['stream', 'falls', 'mill', 'water', 'village'].includes(world?.theme)) ||
+      ['headwaters', 'refill', 'freerivers', 'valley'].includes(scene)
     const dry = world?.id === 'quest' || ['drain', 'match', 'upstream', 'haven'].includes(scene)
     this.ambience(dry ? 'wind' : river ? 'water' : dark ? 'city' : 'wind')
     if (quiet !== this.quiet) {

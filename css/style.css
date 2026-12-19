@@ -3,6 +3,7 @@
 @import 'story.css';
 @import 'journey.css';
 @import 'warrior.css';
+@import 'city.css';
 @import 'mobile.css';
 
 :root {
@@ -531,8 +532,82 @@ dialog nav {
   justify-content: center;
   padding: 1rem;
 }
-dialog button:last-child {
+dialog nav button:last-child {
   background: var(--honey);
+}
+.stage-picker {
+  width: min(48rem, 94vw);
+  max-width: none;
+  padding: clamp(12px, 2.5vmin, 24px);
+  border-radius: 1.25rem;
+}
+.stage-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stage-picker h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.stage-picker header button {
+  width: 2rem;
+  height: 2rem;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 1.4rem;
+}
+.stage-picker p {
+  margin: .25rem 0 .75rem;
+  font-size: .875rem;
+}
+.stage-picker form > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .75rem;
+  max-height: calc(90dvh - 7rem);
+  padding: .25rem;
+  scroll-padding: .25rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.stage-picker h3 {
+  margin: 0 0 .25rem;
+  padding-left: .5rem;
+  font-size: .875rem;
+}
+.stage-picker section button {
+  width: 100%;
+  height: auto;
+  min-height: 2.25rem;
+  grid-template-columns: 2em 1fr;
+  justify-items: start;
+  text-align: left;
+  border-radius: .6rem;
+  padding: .3rem .5rem;
+  font: 600 .875rem/1.2 system-ui, sans-serif;
+  box-shadow: none;
+  scale: 1;
+}
+.stage-picker span {
+  font-variant-numeric: tabular-nums;
+  opacity: .75;
+}
+.stage-picker [aria-current] {
+  background: var(--honey);
+}
+.stage-picker section button:is(:hover, :focus-visible) {
+  background: var(--ink);
+  color: var(--cream);
+}
+.stage-picker button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .stage-picker form > div {
+    grid-template-columns: 1fr;
+  }
 }
 output {
   background: var(--cream);

@@ -121,15 +121,24 @@ const oldWarrior = [
       [6, 6], [7, 6], [8, 6], [11, 3], [12, 3]],
     route: [[4, 3], [11, 8]],
   },
+]
+
+const shapeOfHome = [
+  {
+    id: 'floodgates', name: 'Floodgates', theme: 'water',
+    size: [13, 7], start: [0, 2], exit: [12, 4],
+    shallows: [[3, 0], [3, 1], [9, 0], [9, 1], [9, 2], [9, 3]],
+    gate: [[3, 2], [9, 4]],
+    hole: [[3, 3], [3, 4], [3, 5], [3, 6], [9, 5], [9, 6]],
+    wall: [[5, 3], [6, 3], [7, 3]],
+    route: [[6, 5]],
+  },
   {
     id: 'gates', name: 'City Gates', theme: 'survey', destination: 'lift',
     size: [15, 9], start: [0, 4], exit: [14, 4],
     guardian: [[4, 4]], beam: [[12, 4]],
     wall: [...column(7, 9, 1, 7), [10, 2], [10, 6], [13, 4]],
   },
-]
-
-const shapeOfHome = [
   {
     id: 'survey', name: 'Survey Station', theme: 'survey', destination: 'lift',
     size: [15, 11], start: [1, 9], exit: [13, 1],
@@ -140,9 +149,9 @@ const shapeOfHome = [
   {
     id: 'fields', name: 'Terraced Fields', theme: 'terrace',
     size: [15, 9], start: [0, 5], exit: [14, 5],
-    waves: [[9, 0]], gate: [[4, 2], [4, 5]], sticky: [[3, 5], [3, 4]],
-    wall: [...column(4, 9, 2, 5), ...column(6, 9, 7), [10, 6], [11, 6], [12, 6]],
-    route: [[8, 7], [12, 2]],
+    waves: [[9, 0]], shallows: column(5, 9, 6, 7),
+    wall: [[7, 4], [8, 4], [10, 6], [11, 6], [12, 6]],
+    route: [[8, 7]],
   },
   {
     id: 'quarry', name: 'Quarry', theme: 'quarry',
@@ -156,6 +165,13 @@ const shapeOfHome = [
     hole: column(6, 11, 0, 10), wall: [[3, 6], [3, 7], [4, 8], [10, 5], [11, 5], [11, 6]],
   },
   {
+    id: 'freight', name: 'Freight Railway', theme: 'rail',
+    size: [13, 7], start: [0, 5], exit: [12, 1],
+    sentinel: [[8, 6, 0, -1]], route: [[6, 1]],
+    wind: [[2, 5, 1, 0], [3, 5, 1, 0], [9, 1, 1, 0], [10, 1, 1, 0]],
+    wall: [...column(3, 7, 5), ...column(10, 7, 1, 5), [5, 3], [7, 3], [9, 3]],
+  },
+  {
     id: 'tower', name: 'Cartographer’s Tower', theme: 'tower', destination: 'lift',
     size: [13, 11], start: [6, 10], exit: [6, 0],
     sniper: [[2, 9], [12, 6]], split: [[6, 4]],
@@ -167,7 +183,7 @@ const shapeOfHome = [
   {
     id: 'settlement', name: 'Lost Settlement', theme: 'ruins',
     size: [13, 9], start: [0, 4], exit: [12, 4],
-    ring: [[6, 4]], mimic: [[1, 1], [11, 7]],
+    mimic: [[1, 1]],
     wall: [[3, 2], [4, 2], [3, 3], [3, 5], [3, 6], [4, 6],
       [8, 2], [9, 2], [9, 3], [9, 5], [9, 6], [8, 6]],
     route: [[6, 8]],
@@ -212,9 +228,16 @@ const campaign = [lostChild, oldWarrior, shapeOfHome].flatMap((act, i) =>
   act.map((layout) => ({ ...layout, act: i + 1 })),
 )
 export const stageIds = campaign.map(({ id }) => id)
+export const firstSoloStage = campaign.findIndex(({ act }) => act === 3) + 1
 export const finalStage = campaign.length
 
-// Keep stage numbers stable for saves and the local stage picker.
+// A fresh circle reaches Watermill only if the warrior has already left.
+export const stageChoices = campaign.map(({ id, name, act }, index) => ({
+  stage: index + 1, name, act,
+  warrior: id === 'mill' ? 'triangle' : act === 3 ? 'square' : null,
+}))
+
+// Both paths use the same stage numbers in the picker. Saves follow their stable IDs.
 const mainRoute = stageIds.filter(id => id !== 'mill')
 const soloRoute = mainRoute.map(id => id === 'battlefield' ? 'mill' : id)
 

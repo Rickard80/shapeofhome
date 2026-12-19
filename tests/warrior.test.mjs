@@ -35,7 +35,7 @@ const routes = [
   ['stones', 'DDDDRRRRUR.', 'shot', 'sentinel'],
   ['stones', 'RRR', 'hole', 'hole'],
   ['shrine', 'RRRRRRRR', 'hole', 'hole'],
-  ['forest', 'RRRRRUUUU', 'enemy', 'hunter'],
+  ['forest', 'RRRRRDRRRRRUUUUULLLL', 'enemy', 'hunter'],
   ['forest', 'UUUUUURRUU', 'enemy', 'sleeper', 'struck'],
   ['mill', 'RRURRRRRDDL', 'shot', 'spinner'],
   ['mill', '...RRURRRRD', 'emitter', 'spinner'],
@@ -47,11 +47,22 @@ const routes = [
   ['railway', 'UUUUUURR', 'emitter', 'radial'],
   ['railway', 'RRRRRRRRRRRRRR....', 'shot', 'ring'],
   ['railway', '..RRRRRRURRRRUU', 'emitter', 'ring'],
-  ['gates', 'RRR', 'enemy', 'guardian'],
-  ['gates', 'UUURRRRRRRRDDD......', 'beam', 'beam'],
-  ['gates', 'UUURRRRRRRRRRDDD............', 'beam', 'beam', 'struck'],
-  ['gates', 'UUURRRRRRRRRRRRDDD', 'emitter', 'beam'],
 ]
+
+test('only the traveller faces the guardian and beam at City Gates', () => {
+  for (const [path, damage] of [
+    ['RRR', 1],
+    ['UUURRRRRRRRDDD......', 1],
+    ['UUURRRRRRRRRRDDD............', 0],
+    ['UUURRRRRRRRRRRRDDD', 1],
+  ]) {
+    const w = createWorld(stageIds.indexOf('gates') + 1, 0, 'square')
+    for (const c of path) {
+      for (let i = 0; i < CLICK; i++) step(w, DIRECTIONS['RDLU'.indexOf(c)])
+    }
+    assert.deepEqual([w.damage, w.warrior, w.event, w.followers.length], [damage, 'square', undefined, 0], path)
+  }
+})
 
 test('the first hit selects the hazard, impact and transformation on each crossing', () => {
   for (const [id, path, kind, source, event = 'intercept', viaPortal = false] of routes) {

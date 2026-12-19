@@ -1,7 +1,10 @@
-import { stageIds, finalStage, stageOnRoute } from './levels.js'
+import { stageIds, firstSoloStage, finalStage, stageOnRoute } from './levels.js'
 import { TRIANGLE_DAMAGE, endingFor } from './forms.js'
 
-const saveName = 'shape-of-home-v2'
+// Keep Live Preview's Act III playthrough separate from the main journey.
+const saveName = globalThis.location?.pathname?.endsWith('/stage-20.html')
+  ? 'shape-of-home-v2-stage-20'
+  : 'shape-of-home-v2'
 
 export function restoreWins(wins = { circle: 0, square: 0, squareTriangle: 0, triangle: 0, ruins: 0 }) {
   const { circle, square, squareTriangle, triangle, ruins } = wins
@@ -14,12 +17,15 @@ export function restoreWins(wins = { circle: 0, square: 0, squareTriangle: 0, tr
 export function checkpoint(stage = 1, damage = 0, seen = 0, previous = {}) {
   return {
     id: stageIds[stage - 1], stage, damage, seen,
-    warrior: previous.warrior ?? null,
+    warrior: previous.warrior ?? (stage >= firstSoloStage ? 'square' : null),
     learned: previous.learned ?? [],
     pending: previous.pending ?? null,
     lessonSeen: previous.lessonSeen ?? null,
   }
 }
+
+// Floodgates now opens Act III with the former Overlook introduction.
+const savedStageId = id => id === 'overlook' ? 'floodgates' : id
 
 export function restoreCheckpoint(record) {
   const { id, stage, damage, seen } = record
@@ -33,7 +39,7 @@ export function restoreCheckpoint(record) {
       (pending === 'S1' && damage < TRIANGLE_DAMAGE) ||
       (pending?.startsWith('F') && (damage < 2 || damage >= TRIANGLE_DAMAGE)))
     throw Error('Invalid journey')
-  const index = stageOnRoute(record)
+  const index = stageOnRoute({ id: savedStageId(id), warrior })
   return checkpoint(index, damage, seen === stage && stageIds[index - 1] === id ? index : 0, record)
 }
 
@@ -80,7 +86,7 @@ async function unseal(key, sealed) {
   const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12))
   const profile = JSON.parse(new TextDecoder().decode(data))
   // A removed stage should not prevent new journeys from saving.
-  if (profile.record && !stageIds.includes(profile.record.id)) profile.record = null
+  if (profile.record && !stageIds.includes(savedStageId(profile.record.id))) profile.record = null
   return validate(profile)
 }
 

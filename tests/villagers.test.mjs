@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createWorld } from '../js/levels.js'
+import { createWorld, finalStage } from '../js/levels.js'
 import { CLICK, DIRECTIONS, step } from '../js/simulation.js'
 
 const [, down, left, up] = DIRECTIONS
 
 test('the first step left from the Village exit triggers the gardener on both returns', () => {
   const { exit } = createWorld(2)
-  for (const [stage, damage] of [[7, 0], [28, 0], [28, 2], [28, 5]]) {
+  for (const [stage, damage] of [[7, 0], [finalStage, 0], [finalStage, 2], [finalStage, 5]]) {
     const w = createWorld(stage, damage)
     assert.deepEqual({ x: w.x, y: w.y }, exit)
     const gardener = w.objects.find(o => o.kind === 'villager' && o.x === 6 && o.y === 1)
@@ -20,7 +20,7 @@ test('the first step left from the Village exit triggers the gardener on both re
 
 test('Home villagers giggle once per approach, including diagonal re-entry', () => {
   for (const damage of [0, 1]) {
-    const w = createWorld(28, damage)
+    const w = createWorld(finalStage, damage)
     const child = w.objects.find((obj) => obj.kind === 'villager' && obj.x === 7)
     const gardener = w.objects.find((obj) => obj.kind === 'villager' && obj.x === 6)
     const events = []
@@ -61,7 +61,7 @@ test('Village villagers giggle on diagonal entry and again after leaving', () =>
 
 test('the last visit suppresses giggles for changed heroes and remembers the approach', () => {
   for (const damage of [2, 5]) {
-    const w = createWorld(28, damage, 'triangle')
+    const w = createWorld(finalStage, damage, 'triangle')
     for (let i = 0; i < 2 * CLICK; i++) step(w, down)
     assert.ok(w.objects.some(o => o.greeted))
     assert.ok(w.objects.every(o => o.giggleTick == null))

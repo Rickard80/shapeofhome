@@ -529,7 +529,7 @@ stage-view[inert] .borer { z-index: 11; }
 .refill .brook { width: 85%; left: 6%; height: 66%; top: 42%; }
 .refill .earth { height: 74%; }
 .prop.blueprint { background: repeating-linear-gradient(0deg,#4c7597 0 2em,#537fa2 2em 2.12em); }
-.blueprint .motor {
+:is(.blueprint, .rig, .launcher) .motor {
   inset: 12% 7% 12% 46%; border-radius: 2em;
   border: .8em solid #a9cad3; background: #314368; box-shadow: inset 0 0 0 .46em #162f4b;
 }
@@ -540,14 +540,14 @@ stage-view[inert] .borer { z-index: 11; }
 .motor .slot { background: #0c1932; outline: 1em solid white; scale: 1.22; }
 .motor .key-stone { animation: fit 3.5s ease-in-out infinite; }
 @keyframes fit { 0%,25%,100% { translate: var(--key-start, -130%) 0; } 55%,80% { translate: 0; } }
-.blueprint .drill-head { font-size: 7em; left: 14.5%; top: calc(50% - 1.35em); rotate: 90deg; }
+:is(.blueprint, .rig, .launcher) .drill-head { font-size: 7em; left: 14.5%; top: calc(50% - 1.35em); rotate: 90deg; }
 .blueprint .key-stone { --key-start: 120%; }
-.drill .machine { inset: 0 0 0 24%; }
-.drill .machine .drill-head { font-size: 5.4em; }
+:is(.drill, .memory) .machine { inset: 0 0 0 24%; }
+:is(.drill, .memory) .machine .drill-head { font-size: 5.4em; }
 .drill .mentor .mouth { background: var(--line); }
 @media (prefers-reduced-motion: no-preference) {
-  .drill .machine { animation: drill-return 2.4s infinite; }
-  .drill .machine .drill-head { animation: drive .38s linear infinite; }
+  :is(.drill, .memory) .machine { animation: drill-return 2.4s infinite; }
+  :is(.drill, .memory) .machine .drill-head { animation: drive .38s linear infinite; }
   .drill .mentor .mouth { animation: explain .42s ease-in-out 6; }
 }
 @keyframes drill-return {
@@ -606,8 +606,6 @@ stage-view[inert] .borer { z-index: 11; }
 .well .portal { inset: auto auto -.17em 0; }
 .leave .performer:last-child { animation: sink 2s .22s ease-in-out both; transform-origin: bottom; }
 @keyframes sink { 42% { transform: translateY(-42%); } 100% { transform: translateY(14%) scale(0); } }
-.farewell .performer:last-child { animation: nearby 1.3s both; }
-@keyframes nearby { to { translate: -86% -4%; } }
 .splinter .performer:only-child, .squareturn .performer:only-child, .triangleturn .performer:only-child {
   margin: 0; font-size: min(32vw, 46dvh);
 }
@@ -656,7 +654,7 @@ stage-view[inert] .borer { z-index: 11; }
   inset: 0;
   filter: drop-shadow(0 .75em #18263c) drop-shadow(0 1.2em .5em #13243b77);
 }
-.citadel .facade {
+.powerhouse .facade {
   bottom: 0; width: 50%; height: 88%;
   background:
     repeating-linear-gradient(90deg, #204563 0 .65em, transparent .65em 2.75em),
@@ -665,7 +663,7 @@ stage-view[inert] .borer { z-index: 11; }
   box-shadow: inset .5em 0 #77bcc5, inset 0 1em #173652;
   transform-origin: center bottom;
 }
-.citadel .facade + .facade { right: 0; scale: -1 1; }
+.powerhouse .facade + .facade { right: 0; scale: -1 1; }
 .facade::before {
   content: ''; position: absolute; inset: -4.5em 0 100% 34%;
   background: linear-gradient(#85d6da 0 12%, #264767 12% 35%, #467c98 35% 78%, #173652 78%);
@@ -698,7 +696,7 @@ stage-view[inert] .borer { z-index: 11; }
   font-size: 6.5em; left: 100%; top: 55%;
   translate: -38% -50%;
 }
-.citadel .sparks {
+:is(.citadel, .chart) .sparks {
   width: 17em; height: 17em; left: 100%; top: 55%; translate: -50% -50%;
   background: radial-gradient(#fffde2 15%, #ffdc61 40%, #ff7626 68%);
   clip-path: polygon(0 48%, 34% 39%, 11% 6%, 45% 28%, 53% 0, 61% 36%, 96% 9%,

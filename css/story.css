@@ -704,51 +704,6 @@ kbd {
   background: #555373;
   animation-duration: 2.6s;
 }
-.prop.drill {
-  width: 39em;
-  height: 25em;
-  left: 70%;
-  top: 47%;
-  background: repeating-linear-gradient(73deg, #b2bcca 0 3em, #56678f 3em 4em);
-  clip-path: polygon(0 50%, 100% 0, 100% 100%);
-  animation: drill-stroke 1.6s linear infinite;
-}
-@keyframes drill-stroke {
-  90% {
-    transform: translateX(20%);
-  }
-}
-.prop.chart {
-  width: 40em;
-  height: 22em;
-  background: #ffe5a7;
-  border: 0.7em solid #804c37;
-  rotate: -6deg;
-}
-.chart i {
-  width: 40%;
-  height: 60%;
-  left: 31%;
-  top: 10%;
-  background: #668d85;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-}
-.chart i:first-child {
-  left: 10%;
-  top: 25%;
-  scale: 0.7;
-}
-.chart i:last-child {
-  left: 54%;
-  top: 30%;
-}
-.prop.routepath {
-  width: 21em;
-  height: 12em;
-  border-left: 0.8em dashed #ee533e;
-  border-bottom: 0.8em dashed #ee533e;
-  rotate: -17deg;
-}
 .factory .towers { opacity: .48; }
 .factory .performer { font-size: 13em; }
 .prop.crane {
@@ -909,11 +864,6 @@ kbd {
   .prop.home {
     left: 56%;
   }
-}
-.opening .drill {
-  top: 58%;
-  scale: 0.75;
-  left: 76%;
 }
 .panorama .train {
   top: 63%;

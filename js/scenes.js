@@ -22,11 +22,13 @@ const introductions = {
   ],
   hilltop: ['boundary'],
   railway: ['convoy guard guard', 'openingring'],
+  floodgates: ['headwaters hero', 'reseal hero.sad'],
   gates: ['sweep hero'],
   survey: ['eye hero', 'alarm hero.fear guard guard'],
   fields: ['fields guard guard', 'pipes hero'],
   quarry: ['ram'],
   yard: ['factory guard guard', 'divide'],
+  freight: ['haulage hero'],
   tower: ['crosshairs'],
   heart: ['opening hero.surprise', 'socket hero'],
   passage: ['escapeview hero'],
@@ -42,9 +44,11 @@ const interludes = {
     'drill hero.surprise mentor', 'drain hero.sad mentor.sad', 'match hero mentor', 'upstream hero mentor',
   ],
   hilltop: ['panorama'],
-  tower: ['map hero', 'route hero.surprise', 'socket hero'],
+  quarry: ['memory hero.surprise', 'fitkey hero'],
+  yard: ['unveiled hero.surprise'],
+  tower: ['map hero', 'route hero.surprise', 'release hero'],
   heart: ['driven', 'collapse', 'blackout', 'refill', 'darkcity'],
-  passage: ['valley hero'],
+  passage: ['freerivers hero', 'valley hero'],
 }
 
 const greeting = 'greeting mentor.wave hero.wave child.wave'
@@ -74,7 +78,7 @@ const events = {
 export function scenes(w, after = false) {
   if (w.event) return events[w.event]
   if (!after) return introductions[w.id] ?? []
-  if (w.id === 'gates' && !w.warrior) return ['farewell hero mentor.wave', 'leave hero.wave mentor']
+  if (w.id === 'railway' && !w.warrior) return ['leave hero.wave mentor.wave']
   if (w.id === 'home') return endings[endingFor(w)]
   return interludes[w.id] ?? []
 }

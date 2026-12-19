@@ -4,7 +4,7 @@ import { createWorld, stageIds } from '../js/levels.js'
 import { ability, CLICK, inspectEnemy, sees, step, stepInspection, TICKS_PER_SECOND, WAKE_RADIUS } from '../js/simulation.js'
 
 function arena(...objects) {
-  const w = createWorld(20, 2)
+  const w = createWorld(stageIds.indexOf('survey') + 1, 2)
   w.y = 7
   w.objects = objects
   return w
@@ -182,7 +182,7 @@ test('a passing hunter wakes the forest sleeper in either object order, a statio
     const hunter = w.objects.find(o => o.kind === 'hunter')
     // The hero stays just outside the circle while the hunter crosses its upper edge.
     Object.assign(w, { x: 0, y: 1 })
-    Object.assign(hunter, { x: 6, y: 1 })
+    Object.assign(hunter, { x: sleeper.x + 2.4, y: 1 })
     w.objects.push({ kind: 'guardian', x: 4, y: 2, homeX: 4, homeY: 2 })
     if (reverse) w.objects.reverse()
     advance(w, 4)
@@ -190,7 +190,7 @@ test('a passing hunter wakes the forest sleeper in either object order, a statio
     step(w)
     assert.equal(sleeper.alert, true)
     step(w)
-    assert.ok(sleeper.x < 3)
+    assert.ok(sleeper.x < sleeper.homeX)
   }
 })
 
