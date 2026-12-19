@@ -24,8 +24,11 @@ export function checkpoint(stage = 1, damage = 0, seen = 0, previous = {}) {
   }
 }
 
-// Floodgates now opens Act III with the former Overlook introduction.
-const savedStageId = id => id === 'overlook' ? 'floodgates' : id
+// Resume a retired crossing at the next surviving stage, including its introduction.
+const successors = new Map([
+  ['overlook', 'floodgates'], ['fields', 'quarry'], ['freight', 'tower'], ['settlement', 'heart'],
+])
+const savedStageId = id => successors.get(id) ?? id
 
 export function restoreCheckpoint(record) {
   const { id, stage, damage, seen } = record

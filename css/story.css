@@ -676,12 +676,6 @@ kbd {
 .retreat .train {
   animation-direction: reverse;
 }
-.prop.farms {
-  width: 100%;
-  top: 65%;
-  height: 38%;
-  background: repeating-linear-gradient(160deg, #9bc36e 0 2em, #6b914e 2em 4em);
-}
 .logs i {
   top: 54%;
   height: 12%;

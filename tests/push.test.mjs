@@ -161,16 +161,45 @@ test('a gate closing mid-stride stops the crate before it enters the gate', () =
   assert.deepEqual(position(w.objects[0]), [4, 3])
 })
 
-test('a carried crate latches the plate after the player lets go', () => {
-  const plate = { kind: 'plate', x: 5, y: 3 }
-  const w = yard(plate)
+test('a carried crate crosses checkpoints and checkmarks without activating them', () => {
+  const w = yard()
+  const crate = w.objects[0]
+  w.route = [{ x: 5, y: 3 }, { x: 6, y: 3 }]
   ability(w)
   stride(w, right)
-  assert.ok(plate.active)
+  assert.deepEqual(position(crate), [5, 3])
+  assert.equal(w.next, 0)
+  stride(w, right)
+  assert.deepEqual(position(crate), [6, 3])
+  assert.equal(w.next, 1)
   stride(w, left)
+  assert.deepEqual(position(crate), [5, 3])
+  assert.equal(w.carried, crate)
+  assert.equal(w.next, 1)
+})
+
+test('sidestepping onto a later checkpoint keeps the grip and leaves the route unchanged', () => {
+  const w = yard()
+  w.route = [{ x: 1, y: 1 }, { x: 4, y: 4 }]
   ability(w)
-  assert.ok(plate.active)
-  assert.equal(w.carried, null)
+  stride(w, down)
+  assert.equal(w.carried, w.objects[0])
+  assert.deepEqual(position(w.carried), [4, 4])
+  assert.equal(w.next, 0)
+})
+
+test('the exit blocks a crate whether locked or open', () => {
+  for (const next of [0, 1]) {
+    const w = yard()
+    w.exit = { x: 5, y: 3 }
+    w.route = [w.exit]
+    w.next = next
+    ability(w)
+    stride(w, right)
+    assert.deepEqual(position(w.objects[0]), [4, 3])
+    assert.deepEqual(position(w), [3, 3])
+    assert.equal(w.carried, null)
+  }
 })
 
 test('a crate still fills a hole and becomes a bridge', () => {

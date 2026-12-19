@@ -60,11 +60,6 @@
   --light: #abc3cc;
   --soil: #7799a6;
 }
-.terrace {
-  --sky: #89bfa6;
-  --light: #c7cb88;
-  --soil: #8fa87d;
-}
 .quarry {
   --sky: #c08c69;
   --edge: #755663;
@@ -623,6 +618,9 @@ stage-view[data-retry='open'] {
   background: #803d42;
   clip-path: polygon(51% 0, 31% 55%, 55% 61%, 42% 100%, 65% 54%, 43% 46%, 60% 0);
 }
+.field .piece.crate {
+  z-index: 4;
+}
 .piece.crate i {
   background:
     linear-gradient(45deg, transparent 43%, #ffd986 44% 56%, transparent 57%),
@@ -662,19 +660,6 @@ stage-view[data-retry='open'] {
 }
 .piece.bridge i {
   background: repeating-linear-gradient(#db9855 0 0.17em, #713d24 0.17em 0.2em);
-}
-.piece.plate i {
-  background: #f7d99880;
-  border: 0.04em dashed #996044;
-}
-.piece.plate i {
-  border: 0.09em double #fff4b1;
-  background: #905434;
-  border-radius: 50%;
-  box-shadow: 0 0.09em #4f3d42;
-}
-.piece.plate.active i {
-  background: #4ddea1;
 }
 .piece.gate.warning i {
   background: #ffad52;
@@ -1299,9 +1284,6 @@ button.home i {
 }
 .survey .terrain {
   border: 0.09em dashed #27667c48;
-}
-.terrace .terrain {
-  background: repeating-linear-gradient(0deg, #647f523b 0 0.48em, transparent 0.48em 1em);
 }
 .quarry .terrain,
 .ruins .terrain {

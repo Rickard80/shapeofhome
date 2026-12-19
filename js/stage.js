@@ -34,12 +34,10 @@ export function landmarks(w) {
     forest: 'pine',
     summit: 'spire',
     survey: 'dish',
-    terrace: 'mill',
     quarry: 'drill',
     tower: 'spire',
     yard: 'crane',
     water: 'arch',
-    ruins: 'ruin',
     rail: 'train',
     engine: 'cog',
     escape: 'drill',
@@ -92,8 +90,7 @@ function icon(obj, w, reaction) {
   if (kind === 'child') return actor(kind, { carriesKey: true }, reaction ?? 'wave')
   if (kind === 'exit' && w.destination === 'parent') return actor('parent', {}, w.followers.length ? 'wave' : 'sad')
   if (kind === 'exit') {
-    const count = w.route.length + w.objects.filter((item) => item.kind === 'plate').length
-    return '<i></i>' + repeat(count, (n) => `<b class="bolt" style="--n:${n}"></b>`)
+    return '<i></i>' + repeat(w.route.length, (n) => `<b class="bolt" style="--n:${n}"></b>`)
   }
   if (kind === 'villager') {
     const role = obj.a ?? townsfolk[(obj.id - 4) % 4]
@@ -323,10 +320,9 @@ export class StageView extends HTMLElement {
       node.style.setProperty('--angle', Math.atan2(obj.b, obj.a) + 'rad')
     if (layerStr === 'fx') node.style.setProperty('--progress', 1 - obj.life / CLICK)
     if (obj.kind === 'exit') {
-      const completed = w.next + w.objects.filter((item) => item.kind === 'plate' && item.active).length
-      if (node.completed !== completed) {
-        node.completed = completed
-        node.querySelectorAll('.bolt').forEach((el, i) => el.classList.toggle('free', i < completed))
+      if (node.completed !== w.next) {
+        node.completed = w.next
+        node.querySelectorAll('.bolt').forEach((el, i) => el.classList.toggle('free', i < w.next))
       }
     }
   }

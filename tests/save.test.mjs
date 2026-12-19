@@ -99,7 +99,16 @@ test('old saves keep their progress through the Act III reorder', async t => {
     ['floodgates', 20, 19, 19],
     ['gates', 19, 20, 20],
     ['survey', 22, 21, 21],
-    ['home', 31, 30, 30],
+    ['fields', 22, 22, 0],
+    ['quarry', 23, 22, 22],
+    ['yard', 24, 23, 23],
+    ['freight', 25, 24, 0],
+    ['tower', 26, 24, 24],
+    ['settlement', 27, 25, 0],
+    ['heart', 28, 25, 25],
+    ['passage', 29, 26, 26],
+    ['home', 30, 27, 27],
+    ['home', 31, 27, 27],
   ]) {
     const record = { ...checkpoint(stage, 3, stage, state), id }
     await writeOldProfile(saved, { ...data, record })

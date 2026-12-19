@@ -15,7 +15,7 @@ function advance(w, ticks) {
 }
 
 test('all projectile sources fire together on the first tick, including the sniper without a prior lock', () => {
-  const counts = { sentinel: 1, spinner: 2, sniper: 1, radial: 10, waves: 5, ring: 15, split: 4 }
+  const counts = { sentinel: 1, spinner: 2, sniper: 1, waves: 5, ring: 15, split: 4 }
   for (const [kind, count] of Object.entries(counts)) {
     const source = { kind, id: 2, x: 3, y: 3, a: 1, b: 0 }
     const w = arena(source)
@@ -25,6 +25,25 @@ test('all projectile sources fire together on the first tick, including the snip
       assert.deepEqual(source.last, { x: w.x, y: w.y })
       assert.equal(w.shots[0].kind, 'fast')
       assert.ok(w.shots[0].vx < 0 && w.shots[0].vy > 0)
+    }
+  }
+})
+
+test('both Mountain Railway rings rotate a three-spoke gap between volleys', () => {
+  const w = createWorld(stageIds.indexOf('railway') + 1)
+  const rings = w.objects.filter(o => o.kind === 'ring')
+  assert.deepEqual(rings.map(o => [o.x, o.y]), [[2, 2], [10, 5]])
+  for (const ring of rings) {
+    const demo = inspectEnemy(w, ring.id)
+    for (let volley = 1; volley <= 2; volley++) {
+      for (let i = 0; i < 9 * CLICK && demo.enemy.count !== volley; i++) stepInspection(demo)
+      const shots = demo.world.shots.filter(shot => shot.age === 1)
+      assert.equal(shots.length, 15)
+      for (const [i, shot] of shots.entries()) {
+        const angle = volley + (i + 3) * Math.PI / 9
+        assert.ok(Math.abs(shot.vx * TICKS_PER_SECOND - 2.5 * Math.cos(angle)) < 1e-10)
+        assert.ok(Math.abs(shot.vy * TICKS_PER_SECOND - 2.5 * Math.sin(angle)) < 1e-10)
+      }
     }
   }
 })
@@ -108,8 +127,9 @@ test('every stage uses 2.5 tiles per second except for the 6.9-speed sniper', ()
   for (const [i, id] of stageIds.entries()) {
     const w = createWorld(i + 1)
     step(w)
-    if (id === 'mill' || id === 'heart') {
-      const shots = w.shots.filter(shot => shot.source === 'spinner')
+    for (const spinner of w.objects.filter(o => o.kind === 'spinner')) {
+      const shots = w.shots.filter(shot => shot.source === 'spinner' &&
+        Math.round(shot.x) === spinner.x && Math.round(shot.y) === spinner.y)
       assert.equal(shots.length, 2, id)
       assert.ok(Math.abs(shots[0].vx + shots[1].vx) < 1e-9, id)
       assert.ok(Math.abs(shots[0].vy + shots[1].vy) < 1e-9, id)

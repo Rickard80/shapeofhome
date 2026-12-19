@@ -43,8 +43,8 @@ const routes = [
   ['aqueduct', 'RU.', 'shot', 'sentinel', 'intercept', true],
   ['aqueduct', 'RUR', 'shot', 'sentinel', 'struck', true],
   ['hilltop', 'RRRR', 'enemy', 'guardian'],
-  ['railway', 'UUUUUUUU......', 'shot', 'radial'],
-  ['railway', 'UUUUUURR', 'emitter', 'radial'],
+  ['railway', 'UUUUU', 'shot', 'ring'],
+  ['railway', '.........UUUUUURR', 'emitter', 'ring'],
   ['railway', 'RRRRRRRRRRRRRR....', 'shot', 'ring'],
   ['railway', '..RRRRRRURRRRUU', 'emitter', 'ring'],
 ]
@@ -81,7 +81,7 @@ test('the first hit selects the hazard, impact and transformation on each crossi
     assert.match(panel.innerHTML, /mentor square sad" data-damage="2"/)
     const prop = kind === 'enemy' ? 'enemy ' + source : kind === 'hole' ? 'hole' : 'source ' + source
     assert.ok(panel.innerHTML.includes('class="piece ' + prop), label)
-    const shots = kind === 'shot' ? ({ ring: 15, radial: 10 }[source] ?? 1) : 0
+    const shots = kind === 'shot' ? (source === 'ring' ? 15 : 1) : 0
     assert.equal(panel.innerHTML.match(/class="piece bullet"/g)?.length ?? 0, shots, label)
     assert.equal(panel.innerHTML.includes('class="piece portal"'), viaPortal, label)
     assert.equal(panel.innerHTML.includes('class="laser"'), kind === 'beam', label)

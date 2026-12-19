@@ -25,10 +25,8 @@ const introductions = {
   floodgates: ['headwaters hero', 'reseal hero.sad'],
   gates: ['sweep hero'],
   survey: ['eye hero', 'alarm hero.fear guard guard'],
-  fields: ['fields guard guard', 'pipes hero'],
   quarry: ['ram'],
   yard: ['factory guard guard', 'divide'],
-  freight: ['haulage hero'],
   tower: ['crosshairs'],
   heart: ['opening hero.surprise', 'socket hero'],
   passage: ['escapeview hero'],
@@ -46,7 +44,6 @@ const interludes = {
   hilltop: ['panorama'],
   quarry: ['memory hero.surprise', 'fitkey hero'],
   yard: ['unveiled hero.surprise'],
-  tower: ['map hero', 'route hero.surprise', 'release hero'],
   heart: ['driven', 'collapse', 'blackout', 'refill', 'darkcity'],
   passage: ['freerivers hero', 'valley hero'],
 }

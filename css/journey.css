@@ -235,12 +235,6 @@ stage-controls .restart {
 }
 .goal.rescued, .goal.bell.active { filter: drop-shadow(.04em .04em #22655d) drop-shadow(-.04em -.04em #22655d); }
 .goal.bell.active i::before { display: none; }
-.piece.plate i {
-  inset: 22% 5%; border-radius: 22%;
-  background: repeating-linear-gradient(90deg,#995745 0 .11em,#bc7542 .11em .18em);
-  box-shadow: 0 .14em #513842;
-}
-.piece.plate.active i { translate: 0 .1em; box-shadow: 0 .03em #24525b; }
 .piece.territory { z-index: 1; }
 .piece.territory i {
   inset: -300%; background: #fffad530; border-radius: 50%;

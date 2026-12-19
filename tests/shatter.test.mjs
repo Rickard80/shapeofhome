@@ -92,13 +92,13 @@ test('shots can hit the triangle during Shatter', () => {
   assert.equal(abilityReady(w), false)
 })
 
-test('Shatter presses a plate along the way and leaves no landing ring', () => {
-  const plate = { kind: 'plate', x: 4, y: 3 }
-  const w = arena(plate)
+test('Shatter activates an intermediate checkpoint and leaves no landing ring', () => {
+  const w = arena()
+  w.route = [{ x: 4, y: 3 }]
   w.followers.push({ x: 2, y: 3, role: 'child' })
   ability(w)
   ticks(w, 3 * CLICK)
-  assert.ok(plate.active)
+  assert.equal(w.next, 1)
   assert.deepEqual([w.x, w.followers[0].x], [5, 4])
   assert.ok(!w.effects.some(f => f.kind === 'land'))
 })

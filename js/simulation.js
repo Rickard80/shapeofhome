@@ -23,13 +23,12 @@ export const DIRECTIONS = [
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
 export const gridDistance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))
 const blockers = new Set(['wall', 'tree', 'crate', 'fragile', 'drawbridge', 'monument'])
-const floor = new Set(['plate', 'hole', 'bridge', 'wind', 'sticky'])
+const floor = new Set(['hole', 'bridge', 'wind', 'sticky'])
 export const enemies = new Set(['patrol', 'hunter', 'charger', 'guardian', 'mimic', 'sleeper'])
 export const sources = new Set([
   'spinner',
   'sentinel',
   'sniper',
-  'radial',
   'waves',
   'ring',
   'split',
@@ -60,7 +59,7 @@ function partyTrapped(w) {
   }
   return trapped(w) || w.followers.some(trapped)
 }
-export const nextCheckpoint = (w) => w.route[w.next] ?? w.objects.find((obj) => obj.kind === 'plate' && !obj.active)
+export const nextCheckpoint = (w) => w.route[w.next]
 export const ready = (w) => !nextCheckpoint(w)
 
 function effect(w, p, kindStr) {
@@ -133,7 +132,7 @@ function canPlace(w, obj, dest) {
   return (
     inside(w, dest) &&
     !at(w.exit, dest) &&
-    !w.route.some((goal) => at(goal, dest)) &&
+    (obj.kind === 'crate' || !w.route.some((goal) => at(goal, dest))) &&
     !w.followers.some((f) => at(tile(f), dest)) &&
     !w.objects.some(occupies)
   )
@@ -378,13 +377,6 @@ function updateFloor(w, obj) {
       if (contact(w, obj, 0.61)) warpParty(w, mate(w, obj))
       break
     }
-    case 'plate':
-      if (!obj.active && ((!w.move && at(w, obj)) || on(w, obj, 'crate'))) {
-        // A plate locks down once fully depressed, even if its weight moves away.
-        obj.active = true
-        effect(w, obj, 'star')
-      }
-      break
     case 'gate': {
       const cycle = (w.tick + obj.x * CLICK) % (CLICK * 9)
       obj.warn = cycle >= CLICK * 3 && cycle < CLICK * 5
@@ -544,10 +536,10 @@ function emit(w, obj) {
     case 'split':
       for (let i = 0; i < 4; i++) fire(w, obj, angle + (i * Math.PI) / 2, obj.kind)
       break
-    default: {
-      const count = obj.kind === 'ring' ? 18 : 10
-      for (let i = 0; i < count; i++) if (count === 10 || i > 2) fire(w, obj, (i * tau) / count + obj.count)
-    }
+    case 'ring':
+      // Leave the first three spokes empty and rotate the gap each volley.
+      for (let i = 3; i < 18; i++) fire(w, obj, (i * tau) / 18 + obj.count)
+      break
   }
 }
 

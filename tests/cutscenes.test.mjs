@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { CLICK, DIRECTIONS, step } from '../js/simulation.js'
-import { finalStage } from '../js/levels.js'
+import { finalStage, stageOnRoute } from '../js/levels.js'
 import { checkpoint, restoreWins } from '../js/save.js'
 
 // Exercise the real journey transitions without painting the field or panels.
@@ -88,6 +88,17 @@ test('only a protected warrior gets a departure slide between Mountain Railway a
     assert.equal(game.world.warrior, warrior ?? 'square')
     assert.equal(game.world.followers.length, 0)
   }
+})
+
+test('clearing Cartographer’s Tower goes directly to the Heart introduction', async () => {
+  const { game } = journey()
+  game.start(checkpoint(stageOnRoute({ id: 'tower' })))
+  game.advance()
+  assert.ok(game.view)
+  await clear(game)
+  assert.equal(game.world.id, 'heart')
+  assert.ok(game.story && !game.after)
+  assert.equal(game.page, 0)
 })
 
 test('only a circle finish unlocks skipping, and cutscenes stay on until selected', async () => {

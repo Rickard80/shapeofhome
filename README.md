@@ -4,7 +4,7 @@
 
 A child goes missing. A little yellow circle ties on a red scarf and sets out from the village. The trail leads through orchards and over waterfalls, all the way to a city of machines.
 
-*The Shape of Home* is a wordless puzzle adventure told across three acts. Each journey visits 29 of the 30 main stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
+*The Shape of Home* is a wordless puzzle adventure told across three acts. Each journey visits 26 of the 27 main stages. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. The journey leaves its mark on the traveller. Take enough hits and the circle grows corners. Each new shape changes what you can do, and the shape you bring home changes how the story ends.
 
 ## Play locally
 
@@ -16,7 +16,7 @@ python3 -m http.server 8419 --bind 127.0.0.1
 
 Open [The Shape of Home](http://127.0.0.1:8419/) to start the journey. The [playing field](http://127.0.0.1:8419/#play) skips straight to the current stage.
 
-On localhost, right-click the stage name at the top of the game to choose any of the 30 stages. Choosing a stage replaces the current checkpoint and starts you as an undamaged circle. Press Esc to cancel. Left-click the name to go back one stage. Act III starts at **19 · Floodgates**.
+On localhost, right-click the stage name at the top of the game to choose any of the 27 stages. Choosing a stage replaces the current checkpoint and starts you as an undamaged circle. Press Esc to cancel. Left-click the name to go back one stage. Act III starts at **19 · Floodgates**.
 
 ## Controls
 
@@ -34,7 +34,7 @@ Each crossing starts paused. The glowing ring marks your next objective. Move or
 
 While paused, every enemy has a dashed ring. Hover to highlight one or select it to keep the highlight and dim other enemy types. During play, a stone gate that closes on anyone in the party stops everyone until it opens again. Standing on a portal offers no protection from enemies or shots.
 
-Ground arrows carry you forward and block the way back. Early rivers are safe barriers. In dangerous stages, walking into a dark pit or a stationary enemy costs a hit and returns you to the last safe tile.
+Walking off sticky ground takes twice as long as a normal step. Ground arrows carry you forward and block the way back. Early rivers are safe barriers. In dangerous stages, walking into a dark pit or a stationary enemy costs a hit and returns you to the last safe tile.
 
 - **Dash** becomes available in the Warrior’s Garden. Face a gap and leap up to three tiles. Your companion lands with you.
 - **Force** lets a square grab an adjacent crate. Push, pull or sidestep with it, then use Force again to let go. Facing a shot and using Force sends it back.
@@ -50,7 +50,7 @@ Progress is saved in this browser. Continue resumes the current stage with your 
 
 ## Design and verification
 
-The [game design document](GAME_DESIGN.md) covers the three acts, puzzles and endings, including spoilers. Run `npm test` with Node.js 18 or later to replay the campaign routes and check powers, party state, timing, cutscene branches and checkpoint restoration.
+The [obstacle inventory](OBSTACLE_AUDIT.md) lists stage placements and explanatory slides. The [game design document](GAME_DESIGN.md) covers the three acts, puzzles and endings, including spoilers. Run `npm test` with Node.js 18 or later to replay the campaign routes and check powers, party state, timing, cutscene branches and checkpoint restoration.
 
 ## How it was made
 

@@ -50,8 +50,8 @@ test('older checkpoints off the current route open the correct introduction', ()
 
 test('the solo act builds the traveller’s plan from the loss of the second river on either route', () => {
   const stages = [
-    'floodgates', 'gates', 'survey', 'fields', 'quarry', 'yard',
-    'freight', 'tower', 'settlement', 'heart', 'passage', 'home',
+    'floodgates', 'gates', 'survey', 'quarry', 'yard',
+    'tower', 'heart', 'passage', 'home',
   ]
   for (const warrior of ['square', 'triangle']) {
     let w = createWorld(18, 0, warrior)
@@ -75,10 +75,10 @@ test('the solo act builds the traveller’s plan from the loss of the second riv
   assert.deepEqual(panels(createWorld(stageOnRoute({ id: 'passage' })), true), ['freerivers', 'valley'])
 })
 
-test('Cartographer’s Tower teaches sniper targeting before play and reveals the map afterwards', () => {
+test('Cartographer’s Tower has only the opening sniper demonstration', () => {
   const tower = createWorld(stageOnRoute({ id: 'tower' }))
   assert.deepEqual(panels(tower), ['crosshairs'])
-  assert.deepEqual(panels(tower, true), ['map', 'route', 'release'])
+  assert.deepEqual(panels(tower, true), [])
 })
 
 test('the drill destroys the city before the river returns, then the warrior’s fate shapes the welcome', () => {

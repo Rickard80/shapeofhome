@@ -21,10 +21,9 @@ const props = {
   march: 'debris', warhit: 'volley', smoke: 'debris', boundary: 'chase',
   panorama: 'towers train', convoy: 'train', openingring: 'orbit', sweep: 'bar',
   headwaters: 'basin', reseal: 'basin',
-  memory: 'blueprint', fitkey: 'blueprint', unveiled: 'rig', haulage: 'train',
-  eye: 'lens', alarm: 'siren', fields: 'farms brook', pipes: 'brook', ram: 'partition',
+  memory: 'blueprint', fitkey: 'blueprint', unveiled: 'rig',
+  eye: 'lens', alarm: 'siren', ram: 'partition',
   factory: 'towers crane', divide: 'branch', crosshairs: 'lock-on',
-  map: 'chart', route: 'chart', release: 'thought',
   opening: 'peak fissure rig', socket: 'blueprint', driven: 'citadel',
   collapse: 'citadel debris', blackout: 'ruinbase', darkcity: 'ruinbase', refill: 'brook',
   escapeview: 'debris brook', freerivers: 'basin', valley: 'home sun brook',
@@ -44,10 +43,6 @@ const descriptions = {
   memory: 'Remembering the warrior’s picture of the drill.',
   fitkey: 'The traveller imagines fitting the diamond into the drill.',
   unveiled: 'Beyond the yard stands the enormous drill with an empty socket.',
-  haulage: 'A freight train carries machinery through the city.',
-  map: 'On the map the drill faces the power station across the river.',
-  route: 'The traveller pictures the diamond driving the drill into the station.',
-  release: 'In the traveller’s plan, the ruined station lets both rivers flow.',
   freerivers: 'Back at the overlook, the traveller waits. The gates stay open. Time to go home.',
 }
 
@@ -102,11 +97,10 @@ function danger({ kind, source = 'sentinel', viaPortal }) {
   if (kind === 'emitter') return emitter(source)
   if (kind === 'beam') return piece('source beam active', '<i class="laser"></i><i class="core"></i>')
   if (viaPortal) return emitter(source) + rim + rim + bullet
-  if (source === 'radial' || source === 'ring') {
-    const ring = source === 'ring'
+  if (source === 'ring') {
     // Aim one spoke at the warrior while keeping the ring's three-shot gap.
-    return emitter(source) + repeat(ring ? 15 : 10, (i) =>
-      `<i class="ray" style="rotate:${ring ? (i - 2) * 20 : i * 36}deg">${bullet}</i>`)
+    return emitter(source) + repeat(15, (i) =>
+      `<i class="ray" style="rotate:${(i - 2) * 20}deg">${bullet}</i>`)
   }
   return emitter(source) + bullet
 }
@@ -137,8 +131,6 @@ function prop(kind, w, scene) {
     train: () => repeat(5, () => '<i></i>'),
     basin,
     rig: () => machine(false),
-    chart: () => `<i class="map-river"></i><i class="trajectory"></i>
-      ${powerhouse()}<i class="launcher">${machine(scene === 'route')}</i><i class="sparks"></i>`,
     windtrail: () => `<kbd>${controlLabel('Shift', 'dash')}</kbd>`,
     cups: () => '<i></i><i></i>',
     trail: () => '',
@@ -160,7 +152,7 @@ function prop(kind, w, scene) {
     },
     channels: () => source + rim + rim + bullet,
     well: () => rim,
-    thought: () => scene === 'recognition' ? skyline() + '<i class="smokestack"></i>' : basin(),
+    thought: () => skyline() + '<i class="smokestack"></i>',
     blueprint: () => {
       if (scene === 'drill' || scene === 'memory') return `<i class="machine">${machine(false)}</i>`
       return machine(true)
@@ -199,7 +191,7 @@ function performer(role, w, scene) {
     state.carriesKey = true
   }
   const holdsKey = (name === 'mentor' && ['offeringkey', 'recognition', 'drill', 'drain'].includes(scene)) ||
-    (name === 'hero' && ['upstream', 'fitkey', 'unveiled', 'map', 'route'].includes(scene))
+    (name === 'hero' && ['upstream', 'fitkey', 'unveiled'].includes(scene))
   return `<i class="performer">${actor(name === 'veteran' ? 'mentor' : name, state, mood)}
     ${holdsKey ? '<b class="jewel"></b>' : ''}</i>`
 }
@@ -222,7 +214,7 @@ class StoryPanel extends HTMLElement {
     }
     this.style.setProperty('--hue', colors[Math.min(w.damage - TRIANGLE_DAMAGE, 6)] ?? '#ffbf30')
     this.classList.toggle('vista', sceneProps.includes('basin'))
-    this.classList.toggle('planning', ['memory', 'fitkey', 'map', 'route', 'release', 'socket'].includes(scene))
+    this.classList.toggle('planning', ['memory', 'fitkey', 'socket'].includes(scene))
     this.classList.toggle('riverside', roles.length > 0 && sceneProps.includes('brook') && !sceneProps.includes('banks'))
     const indoors = sceneProps.includes('room')
     const city = !indoors && this.classList.contains('city') &&

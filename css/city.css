@@ -1,0 +1,401 @@
+/* The same two waterways in the opening, the traveller’s thoughts and the return. */
+.vista {
+  --unit: min(1vw, 1.64dvh);
+  --ledge: max(13%, 4dvh + var(--control) + 10px);
+}
+.vista .earth { display: none; }
+.vista .shot::before {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(#698788, #40726b 48%, #244548);
+  z-index: 1;
+}
+.vista .basin {
+  width: 100em;
+  height: 100%;
+  top: 50%;
+  z-index: 2;
+}
+.watershed {
+  inset: 0;
+  overflow: hidden;
+  --water: linear-gradient(90deg, #22708e, #30b7cb 24%, #80eee1 52%, #31b6ce 80%, #297490);
+  --steel: repeating-linear-gradient(#436088 0 1.5em, #82a4b8 1.5em 1.85em, #223e5b 1.85em 2.4em);
+}
+.watershed .peaks {
+  inset: 4% 0 54%;
+  clip-path: polygon(0 42%, 12% 1%, 22% 30%, 29% 15%, 50% 75%, 68% 22%, 79% 40%, 90% 0, 100% 42%, 100% 100%, 0 100%);
+  background: linear-gradient(#fff5cf 10%, #91b9b8 11%, #508599 50%, #304e70);
+}
+.watershed .skyline {
+  left: 20%;
+  top: auto;
+  bottom: 48%;
+  height: min(37%, 26em);
+  width: 60%;
+  font-size: .64em;
+  overflow: hidden;
+}
+.watershed .powerhouse {
+  font-size: .86em;
+  width: 26em;
+  height: 28em;
+  inset: auto auto 37% 50%;
+  translate: -50% 0;
+}
+.tributary { inset: 0 50% 0 0; }
+.tributary + .tributary { left: 50%; right: 0; scale: -1 1; }
+.upwater, .channel {
+  background: var(--water);
+  top: 12%;
+  left: 15%;
+  width: 43%;
+  height: 47%;
+  clip-path: polygon(10% 0, 28% 0, 48% 24%, 39% 37%, 83% 61%, 95% 100%, 35% 100%, 36% 72%, 6% 40%, 23% 24%);
+}
+.channel {
+  left: 12%;
+  width: 86%;
+  top: 59%;
+  height: 45%;
+  background: repeating-linear-gradient(169deg, #bc835a 0 2em, #d7ad72 2em 3em, #a87756 3em 3.35em);
+  clip-path: polygon(20% 0, 50% 0, 53% 14%, 44% 34%, 83% 59%, 89% 78%, 75% 100%, 14% 100%, 38% 74%, 2% 46%, 3% 29%, 21% 13%);
+}
+.torrent, .upwater::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(175deg, transparent 0 2.4em, #edfffaaa 2.5em 2.8em, transparent 3em 6em);
+}
+.torrent {
+  background-color: #3ab8d2;
+  box-shadow: inset 0 1.4em #22558499;
+  clip-path: inset(100% 0 0);
+}
+.conduit {
+  inset: calc(60% - 12em) 0 auto 42%;
+  height: 6em;
+  background: #193550;
+  padding: .8em;
+  border-radius: 2em;
+  box-shadow: inset 0 .45em #a0bec3, 0 .6em #1b253999;
+}
+.conduit i {
+  inset: 18% 0;
+  background: repeating-linear-gradient(115deg, #34bbcc 0 2.5em, #dafff9 2.6em 3.35em, #2698b9 3.5em 6em);
+}
+.turbine {
+  width: 11em;
+  height: 11em;
+  top: calc(60% - 14.5em);
+  left: 61%;
+  border-radius: 50%;
+  background: #1b324b;
+  box-shadow: 0 0 0 .55em #8baec1, 0 .7em 0 .7em #213a53;
+}
+.rotor {
+  inset: 4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffffda 8%, #ba692d 9% 21%, #293852 22% 29%, transparent 30%),
+    repeating-conic-gradient(#ffcb68 0 21deg, #c5723a 22deg 29deg, transparent 30deg 45deg);
+}
+.sluice {
+  inset: auto auto 40% 24%;
+  width: 34%;
+  height: 13em;
+  background: linear-gradient(90deg, #273c5c 10%, transparent 10% 90%, #273c5c 90%);
+}
+.sluice::after {
+  content: '';
+  position: absolute;
+  inset: 3% -5% auto;
+  height: 2em;
+  border: .38em solid #263551;
+  background: repeating-linear-gradient(-50deg, #efb75c 0 1.7em, #3c4656 1.7em 3.4em);
+}
+.sluice .shutter {
+  inset: 14% 8% 0;
+  background: var(--steel);
+  border: .6em solid #213a55;
+  box-shadow: inset 0 -1em #f79b45, 0 .55em #11293788;
+}
+.vista .cast {
+  width: 100em;
+  z-index: 3;
+  padding: 0;
+}
+.vista .cast::before {
+  content: '';
+  position: absolute;
+  inset: calc(96% - var(--ledge)) 69% -10% -55%;
+  background: radial-gradient(ellipse at 86% 0, #ebd882, #89a95b 23%, #345748 65%);
+  border-radius: 0 50% 28% 0;
+}
+.vista .performer:only-child {
+  position: absolute;
+  margin: 0;
+  left: 9%;
+  bottom: var(--ledge);
+  font-size: min(13em, 15dvh);
+  animation: none;
+}
+.vista .face { translate: 8% -7%; }
+.vista .scarf, .planning .scarf, :is(.opening, .unveiled) .scarf { scale: -1 1; }
+.reseal .face { translate: 8% 5%; }
+
+/* Final poses are also the reduced-motion storyboards. */
+:is(.release, .freerivers) .watershed {
+  & .skyline i { background: #243650; }
+  & .powerhouse { display: none; }
+  & .rubble {
+    inset: 44% 37% 37%;
+    background: linear-gradient(135deg, #495371, #152741);
+    clip-path: polygon(0 100%, 15% 47%, 35% 68%, 42% 6%, 56% 35%, 76% 21%, 82% 72%, 96% 58%, 100% 100%);
+  }
+}
+.headwaters .tributary + .tributary,
+:is(.release, .freerivers) .tributary {
+  & .conduit i { background: #31455b; }
+  & .rotor { filter: saturate(.32); }
+  & .torrent { clip-path: none; }
+  & .shutter { translate: 0 -91%; }
+}
+.freerivers .face { translate: -10% 0; }
+.freerivers .scarf { scale: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .upwater::before, .torrent { animation: runoff 1.1s linear infinite; }
+  .headwaters .tributary:has(+ .tributary), .reseal .tributary {
+    & .rotor { animation: turbine-spin 1.7s linear infinite; }
+    & .conduit i { animation: diversion .8s linear infinite; }
+  }
+  .reseal .tributary + .tributary {
+    & .shutter { animation: slam .64s .35s ease-in both; }
+    & .torrent { animation: runoff 1.1s linear infinite, run-dry .9s .86s ease-in both; }
+  }
+  .freerivers .face { animation: look-home 3.4s both; }
+  .freerivers .scarf { animation: turn-home 3.4s steps(1) both; }
+  .freerivers .hero { animation: homeward 3.4s both; }
+}
+@keyframes turbine-spin { to { rotate: 1turn; } }
+@keyframes runoff { to { background-position: 0 6.02em; } }
+@keyframes diversion { to { background-position: 6.62em 0; } }
+@keyframes run-dry { from { clip-path: inset(0); } }
+@keyframes slam {
+  from { translate: 0 -91%; }
+  80% { translate: 0; }
+  90% { translate: 0 -6%; }
+}
+@keyframes look-home {
+  0%, 54% { translate: 8% -7%; }
+  67% { translate: 7% 7%; }
+  80%, 100% { translate: -10% 0; }
+}
+@keyframes turn-home { 0%, 73% { scale: -1 1; } }
+@keyframes homeward {
+  0%, 65% { translate: 0; }
+  74% { translate: 0 -7%; }
+  85% { translate: 0; }
+  94% { translate: -14% -6%; }
+  100% { translate: -24% 0; }
+}
+
+/* The warrior’s picture language, now anchored to the lone traveller. */
+.planning {
+  --unit: min(1.23vw, 1.64dvh);
+  --bubble: min(2.02vw, 1.8dvh);
+  --cast-bottom: calc(50% - 10.5 * var(--unit) - 11.5 * var(--bubble));
+}
+.planning .cast {
+  width: min(95vw, 43 * var(--bubble));
+  justify-content: flex-start;
+  padding: 0;
+}
+.planning .performer:only-child {
+  font-size: 17em;
+  position: absolute;
+  left: 17%;
+  bottom: var(--cast-bottom);
+  margin: 0;
+  animation: none;
+}
+.planning .face { translate: 7% -9%; }
+:is(.planning, .unveiled) .performer > .jewel {
+  left: 78%;
+  bottom: 17%;
+  width: 42%;
+  height: 51%;
+}
+.planning .prop:is(.thought, .blueprint, .chart) {
+  font-size: var(--bubble);
+  width: 43em;
+  height: 23em;
+  top: auto;
+  bottom: calc(var(--cast-bottom) + 21 * var(--unit));
+  translate: -50% 0;
+}
+.planning .prop:is(.blueprint, .thought, .chart)::after {
+  content: '';
+  position: absolute;
+  inset: 100% auto auto 28%;
+  width: 5em;
+  height: 2.8em;
+  background: #fffdf0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.planning .watershed {
+  font-size: .42em;
+  border-radius: 5em;
+  background: linear-gradient(#85c7db, #f8edc0 45%, #739687 45%, #35685d);
+}
+.planning .shot > .skyline { opacity: .43; }
+.planning .shot > .earth { height: max(53%, 40vh); }
+.planning .motor .key-stone { animation: none; translate: 0; }
+.prop.rig {
+  width: 43em;
+  height: 23em;
+  font-size: min(1.56vw, 2.25dvh);
+  left: 61%;
+  top: 36%;
+  filter: drop-shadow(0 1em .3em #15284880);
+}
+.rig .motor {
+  border-radius: .7em;
+  background:
+    repeating-linear-gradient(-45deg, #fab956 0 1.2em, #392f46 1.2em 2.4em) 0 96% / 100% 10% no-repeat,
+    linear-gradient(#627b94, #293e5e);
+}
+.rig .slot { background: #101933; }
+.rig::after {
+  content: '';
+  position: absolute;
+  inset: 88% -12% 1% 34%;
+  background: repeating-linear-gradient(90deg, #192e48 0 1em, #46748a 1em 4em);
+  border-block: .6em solid #162840;
+}
+:is(.opening, .unveiled) .performer:only-child {
+  margin-right: 58%;
+  font-size: min(17vw, 23dvh);
+}
+:is(.opening, .unveiled) .face { translate: 8% -10%; }
+.haulage .train { top: 44%; }
+.haulage .train i:not(:first-child) {
+  border-top: 0;
+  background: repeating-linear-gradient(90deg, #c88851 0 2em, #694550 2em 2.5em);
+}
+.haulage .train i:nth-child(even)::before {
+  content: '';
+  position: absolute;
+  width: 8em;
+  height: 8em;
+  bottom: 70%;
+  left: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #32445e 24%, #a9bdc6 25% 52%, transparent 53%),
+    repeating-conic-gradient(#93a4b9 0 14deg, transparent 14deg 30deg);
+}
+
+/* The survey map stays still until the hero imagines the launch. */
+.prop.chart {
+  background:
+    repeating-linear-gradient(90deg, #975c371c 0 .11em, transparent .11em 3em),
+    repeating-linear-gradient(0deg, #975c371c 0 .11em, transparent .11em 3em),
+    radial-gradient(#ffefbd, #eac280);
+  border: .65em solid #824e39;
+  box-shadow: inset 0 0 0 .4em #ffecaa, 0 .6em #38263466;
+}
+.map .chart::after { display: none; }
+.route .chart { border-radius: 2.7em; border-color: #fffdf0; }
+.map-river {
+  inset: 0 30% 0 20%;
+  background: #3a97b6;
+  clip-path: polygon(0 0, 18% 0, 46% 28%, 42% 60%, 85% 77%, 66% 100%, 46% 100%, 64% 79%, 25% 66%, 29% 30%);
+}
+.chart .powerhouse {
+  inset: 22% auto auto 6%;
+  font-size: .45em;
+  width: 26em;
+  height: 28em;
+}
+.chart .launcher {
+  left: 52%;
+  top: 25%;
+  width: 20em;
+  height: 11em;
+}
+.launcher .drill-head { font-size: 3.25em; }
+.launcher .motor { border-width: .4em; border-radius: .8em; }
+.route .trajectory {
+  left: 34%;
+  width: 21%;
+  top: 50%;
+  border-top: .6em dashed #a94532;
+}
+.route .trajectory::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1.6em;
+  width: 2.6em;
+  height: 2.6em;
+  rotate: 45deg;
+  border: solid #a94532;
+  border-width: 0 0 .7em .7em;
+}
+.chart .sparks { left: 34%; top: 50%; font-size: .64em; }
+@media (prefers-reduced-motion: no-preference) {
+  .planning:not(.map) .prop { animation: imagine .47s ease-out both; }
+  .fitkey .face { animation: consider 1.8s both; }
+  .fitkey .performer > .jewel { animation: examine .9s ease-out both; }
+  :is(.fitkey, .socket) .motor .key-stone { animation: seat 1s .95s ease-in-out both; }
+  .unveiled .shot { animation: reveal .85s ease-out; }
+  .route .motor .key-stone { animation: seat .72s .4s ease-in-out both; }
+  .route .drill-head { animation: drive .38s 1.12s linear 3; }
+  .route .launcher { animation: aim-at-plant 1s 1.15s ease-in forwards; }
+  .route .trajectory { animation: fade-track .5s 1.15s forwards; }
+  .route .powerhouse { animation: plant-impact .45s 2s, topple 1.1s 2.22s forwards; }
+  .route .sparks { animation: strike-sparks .38s 2s; }
+  .release .hero { animation: decide .65s .55s; }
+}
+@keyframes imagine {
+  from { transform: translate(-13%, 18%) scale(.6); opacity: 0; }
+  75% { transform: scale(1.02); }
+}
+@keyframes consider {
+  0%, 15% { translate: 7% -8%; }
+  38%, 66% { translate: 9% 9%; }
+}
+@keyframes examine { from { translate: -25% 50%; scale: .58; } }
+@keyframes seat { from { translate: 0 100%; } }
+@keyframes aim-at-plant {
+  25% { translate: 5% 0; }
+  85% { translate: -42% 0; animation-timing-function: ease-out; }
+  to { translate: -57% 0; }
+}
+@keyframes fade-track { to { opacity: 0; } }
+@keyframes decide { 40% { transform: scale(1.07, .87); } 75% { transform: scale(.97, 1.04); } }
+
+/* In play the gate and conveyor cues always follow the simulation. */
+.chapter-floodgates .piece.gate.active i {
+  background: repeating-linear-gradient(#436088 0 .17em, #82a4b8 .17em .23em, #223e5b .23em .29em);
+  border-bottom: .1em solid #f79b45;
+}
+.chapter-floodgates .piece.gate::before {
+  content: '';
+  position: absolute;
+  inset: -.07em 0 auto;
+  height: .16em;
+  border: .025em solid #263551;
+  background: repeating-linear-gradient(-50deg, #efb75c 0 .15em, #3c4656 .15em .3em);
+}
+.chapter-floodgates .piece.gate.warning i { opacity: .86; border-width: .1em; }
+.chapter-freight .terrain::before { top: 1.07em; }
+.chapter-freight .terrain::after { bottom: 1.07em; }
+.chapter-freight .piece.wind::before {
+  content: '';
+  position: absolute;
+  inset: 9% 0;
+  background: #443651;
+  border-block: .08em solid #e6ac64;
+}
