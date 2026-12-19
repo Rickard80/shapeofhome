@@ -26,7 +26,6 @@ export function landmarks(w) {
     mill: 'mill',
     orchard: 'apple',
     garden: 'shrine',
-    falls: w.id === 'stones' ? null : 'falls',
     shrine: 'shrine',
     forest: 'pine',
     summit: 'spire',
@@ -162,8 +161,13 @@ export class StageView extends HTMLElement {
     this.style.setProperty('--cols', world.width)
     this.style.setProperty('--rows', world.height)
     this.style.setProperty('--wake-radius', WAKE_RADIUS)
+    if (world.id === 'F2') {
+      const pit = world.objects.find(obj => obj.kind === 'hole' || obj.kind === 'bridge')
+      this.style.setProperty('--pit-column', pit.x)
+    }
     this.innerHTML = `${landmarks(world)}
       ${world.id === 'rabbit' ? `<i class="brook board-river" aria-hidden="true">${riverFlow()}</i>` : ''}
+      ${world.id === 'F2' ? '<i class="chasm" aria-hidden="true"><i></i><i></i></i>' : ''}
       <div class="field">${ground(world)}</div>
       ${drift()}
       <stage-controls></stage-controls>`

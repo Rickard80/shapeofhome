@@ -17,7 +17,7 @@
       --board-width: calc(100vw - var(--action) - var(--pad) - 2 * var(--pad-inset) - 48px);
       --cell: min(var(--board-width) / var(--cols), 78dvh / var(--rows));
     }
-    .field, .board-river {
+    .field, .board-river, .chasm {
       left: calc(50% + (var(--action) - var(--pad)) / 2);
     }
   }

@@ -365,11 +365,6 @@ stage-view[data-retry='open'] {
   background: #2b456b;
   animation: spin 10s linear infinite;
 }
-.land.falls {
-  border-radius: 0;
-  background: repeating-linear-gradient(90deg, #81ddd9 0 1em, #b9ffee 1em 1.3em);
-  height: 21em;
-}
 .field {
   position: absolute;
   left: 50%;

@@ -304,6 +304,65 @@ stage-view[inert] .borer { z-index: 11; }
 .board-river .flow {
   box-shadow: inset 0.6em 0 0.8em #eaffcf73, inset -0.6em 0 0.8em #eaffcf73;
 }
+/* Missing Span. Carry the break through the ground and its raised trim. */
+.chapter-F2 {
+  --pit-offset: calc((var(--pit-column) + .5 - var(--cols) / 2) * var(--cell));
+}
+.chapter-F2 .ground {
+  --lip: calc(50% + var(--pit-offset) - .5em);
+  mask: linear-gradient(90deg, black var(--lip), transparent 0 calc(var(--lip) + 1em), black 0);
+  mask-clip: no-clip;
+}
+.chasm {
+  inset: -8% auto -8% 50%;
+  translate: -50% 0;
+  margin-left: var(--pit-offset);
+  width: max(30vw, 3.8 * var(--cell));
+  pointer-events: none;
+  background: linear-gradient(100deg, #609b83, #b4db97 65%, #e1efb5);
+  clip-path: polygon(
+    21% 0, 17% 10%, 25% 14%, 23% 19%, 8% 24%, 12% 31%, 6% 34%,
+    17% 39%, 14% 45%, 22% 49%, 15% 56%, 18% 60%, 5% 66%, 9% 71%,
+    0 75%, 12% 83%, 9% 89%, 18% 94%, 14% 100%,
+    96% 100%, 91% 93%, 94% 87%, 80% 82%, 83% 76%, 75% 73%, 86% 68%,
+    84% 64%, 97% 58%, 90% 51%, 93% 46%, 81% 41%, 86% 34%, 76% 30%,
+    79% 25%, 93% 19%, 89% 13%, 97% 9%, 88% 0
+  );
+}
+/* Recede in steps from the grassy rim to the shadowed floor. */
+.chasm::before, .chasm > i, .chasm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+}
+.chasm::before {
+  scale: .96 1;
+  translate: 0 1%;
+  background: linear-gradient(90deg, #365962, #678481 75%, #a5b799);
+}
+.chasm > i {
+  scale: .9 1;
+  translate: 0 2.5%;
+  background:
+    repeating-linear-gradient(96deg, #17274642 0 4%, transparent 4% 11%, #ffe3af29 11% 13%, transparent 13% 17%),
+    linear-gradient(90deg, #334a61, #50607a 55%, #968181);
+}
+.chasm > i + i {
+  scale: .73 1;
+  translate: 0 5%;
+  background:
+    repeating-linear-gradient(85deg, #131e384a 0 7%, transparent 7% 16%),
+    linear-gradient(90deg, #23334d, #424a6a 74%, #625e76);
+}
+.chasm::after {
+  scale: .54 1;
+  translate: 0 6%;
+  background:
+    radial-gradient(ellipse at 42% 5%, #486382, transparent 33%),
+    radial-gradient(ellipse at 60% 88%, #414e72, transparent 38%),
+    #132037;
+}
 .chapter-rabbit .earth { height: 66%; }
 .chapter-rabbit .banks { left: calc(50% + .26em); }
 .chapter-rabbit .prop.brook {
