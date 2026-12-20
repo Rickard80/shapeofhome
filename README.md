@@ -6,7 +6,7 @@
 
 A child goes missing. A little yellow circle ties on a red scarf and sets out from the village. The trail leads through orchards and over waterfalls, all the way to a city of machines.
 
-*The Shape of Home* is a wordless puzzle adventure told across three acts. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. Take enough hits and the circle grows corners. Each new shape changes how you cross the next room. The shapes the two friends bring home determine which of five endings you see.
+*The Shape of Home* is a wordless puzzle adventure told across three acts. The first rescue brings the boy home. When the river dries up, the traveller sets out again with an old warrior. Take enough hits and the circle grows corners. Each new shape changes how you cross the next stage. The shapes the two friends bring home determine which of five endings you see.
 
 Each puzzle fits on one screen. Pause to study the hazards, find a gap and leave enough time for your companion to follow. You can finish the whole journey without taking a hit.
 
@@ -49,20 +49,13 @@ Each crossing starts paused. Move or use your power to begin. If you pause the g
 - **Force** lets a square grab a crate directly ahead. Push, pull or sidestep with it, then use Force again to let go. A crate can fill a pit, provide cover or cross an open exit. A locked exit blocks it. Only the traveller can finish the stage. You can also use Force to shove a moving enemy or send a shot back.
 - **Shatter** shows a dashed bar as the triangle charges. Move and turn to aim, then rush up to two squares along the ground. Break the first fragile wall, crate, enemy or emitter in your path. Gaps stop you and shots can still hit you.
 
-<details>
-<summary>Storehouse hint · How do I clear a crate from the exit?</summary>
-
-Keep holding the crate and walk backwards. Pull it back under the recess, step up together and let go. Step back down and walk to the exit. If you already dropped the crate, face it and use Force to grab it again.
-
-</details>
-
 The warrior takes the first hit to either of you while he travels with you. If he transforms, you restart the crossing alone. Your own second hit turns you into a square and your fifth turns you into a triangle. Each change brings a demonstration and a playable lesson, then returns you to the stage entrance. Force has two lesson rooms and Shatter has one. The circular arrow in a lesson restarts just that room.
 
 As a triangle, you restart the stage if you take four hits in one attempt. You keep your shape and colour. The visible cracks clear when you retry or enter the next stage.
 
 ## Progress and endings
 
-Each journey visits **26 of the 27 main stages**. After Aqueduct you cross Battlefield with the warrior or Watermill alone. Both routes meet at Hilltop. The power lessons are extra rooms.
+Each journey visits **26 of the 27 main stages**. After Aqueduct, if the green warrior is still with you, you cross Battlefield, Otherwise Watermill alone. Both routes meet at Hilltop. The power lessons are extra stages where you can't get hurt.
 
 The grey pictures at the top left of the title screen hint at possible endings. Each picture fades into colour the first time you reach that ending. Its number shows how often you’ve reached it. Select a numbered picture to replay the ending without changing your totals or saved journey. Finish the panels or press Esc to return to the title. On localhost you can also select grey pictures to preview every ending.
 
@@ -88,9 +81,11 @@ node --test tests/campaign.test.mjs tests/push.test.mjs
 
 ## Design and playtesting
 
-- The [game design document](GAME_DESIGN.md) covers the three acts, [tested solutions](GAME_DESIGN.md#simulation-checks) and all five endings. **Contains spoilers.**
+- The [game design document](GAME_DESIGN.md) covers the three acts, and all five endings. **Contains spoilers.**
 - The [obstacle inventory](OBSTACLE_AUDIT2.md) lists stage placements, repeat appearances and which rules the story panels demonstrate.
+- The designer used the [obstacle scorecard](https://rickard80.github.io/shapeofhome/OBSTACLE_SCORECARD.html) to rate 33 obstacles and four puzzles on how fun they were and how hard they were to understand. The ratings helped decide which ideas to cut and which needed clearer introductions.
 - The [playtest guide](GAME_DESIGN.md#review-and-playtests) and [questionnaire script](PlaytestForm.gs) support sessions with new players.
+- The [project retrospective](RETROSPECTIVE.md) looks at how player feedback shaped the game, what automated tests missed and why playtesting should have started earlier. **Contains spoilers.**
 
 ## How it was made
 
